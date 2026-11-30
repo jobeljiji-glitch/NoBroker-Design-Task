@@ -113,3 +113,55 @@
 .cal-strip__note { font-size: 11px; line-height: 13px; min-height: 13px; }
 .card .stepper { margin: 0 -10px; }
 .stepper__label { letter-spacing: -.4px; }
+
+/* ---------- Inset-grouped list: one white container, hairlines inset past the leading image ---------- */
+.stack-list.ui-group { gap: 0; border-radius: 16px; background: var(--bg); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; --inset: 84px; }
+.ui-group > * { position: relative; border-radius: 0 !important; box-shadow: none !important; background: transparent; }
+.ui-group > * + *::before { content: ''; position: absolute; top: 0; left: var(--inset); right: 0; height: 1px; background: var(--line); }
+.ui-group--ask { --inset: 62px; }
+
+/* My Loans rows */
+.loan-card { padding: 12px 14px; }
+.loan-card__top { align-items: center; }
+.loan-card__img { width: 56px; height: 56px; border-radius: 12px; overflow: hidden; }
+.loan-card__text { gap: 2px; }
+.loan-card__title { -webkit-line-clamp: 1; }
+.loan-card__meta { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+
+/* Ask rows: quote as subhead, hint as a plain teal footnote, no tinted pill */
+.ask-card { gap: 6px; padding: 14px 16px 10px; }
+.ask-card__head .t-caption { font-size: 13px; }
+.ask-card__text { font-size: var(--fs-subhead); line-height: var(--lh-subhead); padding-left: 46px; }
+.ask-card__hint { background: none; padding: 0 0 0 46px; font-weight: 600; }
+.ask-card__foot { padding-left: 46px; }
+.ask-card__glyph { color: var(--ink-300); }
+
+/* ---------- Read-only availability (item detail): plain labels + a small dot, no boxed cells ---------- */
+.avail-strip { display: flex; gap: 0; overflow-x: auto; margin: 0 calc(var(--page-x) * -1); padding: 2px calc(var(--page-x) - 4px); list-style: none; scrollbar-width: none; }
+.avail-strip::-webkit-scrollbar { display: none; }
+.avail-strip__day { flex: 0 0 48px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0; }
+.avail-strip__wd { font-size: 11px; line-height: 14px; font-weight: 500; color: var(--ink-500); }
+.avail-strip__d { font-size: 15px; line-height: 20px; font-weight: 600; color: var(--ink-900); }
+.avail-strip__day.is-off .avail-strip__d { color: var(--ink-300); text-decoration: line-through; }
+.avail-strip__dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--success); }
+.avail-strip__dot.is-off, .avail-strip__day.is-off .avail-strip__dot { background: var(--ink-300); }
+.cal-legend { gap: 6px; margin-top: 4px; }
+.cal-legend .avail-strip__dot + * { margin-right: 8px; }
+.cal-legend .avail-strip__dot.is-off { margin-left: 10px; }
+.stack-list.ui-group:empty { display: none; }
+
+/* ---------- Handover code: flat card, quiet digits; the code itself is the hero ---------- */
+.otp { gap: 10px; padding: 20px 16px; border-radius: 16px; box-shadow: inset 0 0 0 1px var(--line); }
+.otp__label { color: var(--ink-500); }
+.otp__digits { gap: 8px; }
+.otp__digit { width: 52px; height: 64px; border-radius: 12px; box-shadow: none; }
+.otp__sub { font-size: var(--fs-subhead); line-height: var(--lh-subhead); }
+.ask-card__meta { white-space: nowrap; }
+.ask-card__actions .btn--tertiary { padding: 0 6px; }
+/* narrow phones: Ask-row actions wrap under the meta line; stepper gets the last few pixels */
+.ask-card__foot { flex-wrap: wrap; row-gap: 4px; }
+.ask-card__actions { margin-left: auto; }
+@media (max-width: 380px) {
+  .card .stepper { margin: 0 -13px; }
+  .stepper__label { letter-spacing: -.5px; }
+}

@@ -93,7 +93,7 @@ export function PickupScreen() {
     const all = slots.every((_, i) => shots[i])
     body = (
       <>
-        <p className="t-body pk-lead">{slots.length === 1 ? 'One photo, lined up with the owner\'s.' : `${slots.length} quick photos, each lined up with the owner's.`} It protects you: anything already there is on record.</p>
+        <p className="t-subhead t-muted pk-lead">{slots.length === 1 ? 'One photo' : `${slots.length} photos`}, lined up with the owner's. What's already there stays on record.</p>
         {slots.length > 1 && (
           <div className="pk-thumbs">
             {slots.map((s, i) => (
@@ -108,13 +108,13 @@ export function PickupScreen() {
         <PhotoCapture key={slot} slotLabel={`${slots[slot].label} · ${slot + 1} of ${slots.length}`} ghost={slots[slot].ghost} sample={slots[slot].sample} value={shots[slot]} onCapture={(c) => capture(slot, c)} />
       </>
     )
-    cta = <StickyCTA note={all ? undefined : copy.pickup.lineUp}><Button full disabled={!all} onClick={() => setStep('check')} data-demo="pk-next">Next: what's included</Button></StickyCTA>
+    cta = <StickyCTA><Button full disabled={!all} onClick={() => setStep('check')} data-demo="pk-next">Next: what's included</Button></StickyCTA>
   } else if (step === 'check') {
     const missingNow = Object.entries(included).filter(([, v]) => !v).map(([k]) => k)
     body = (
       <>
         <h2 className="t-h1">Is everything there?</h2>
-        <p className="t-body t-muted pk-lead">The owner listed {item.included.length} {item.included.length === 1 ? 'thing' : 'things'}.</p>
+        <p className="t-subhead t-muted pk-lead">The owner listed {item.included.length} {item.included.length === 1 ? 'thing' : 'things'}.</p>
         <div className="pk-list">
           {editList
             ? item.included.map((x) => <ChecklistRow key={x} label={x} checked={!!included[x]} onToggle={() => toggle(x)} sub={!included[x] ? 'Noted as missing' : undefined} />)
@@ -131,7 +131,7 @@ export function PickupScreen() {
     body = (
       <>
         <h2 className="t-h1">Any new marks?</h2>
-        <p className="t-body t-muted pk-lead">Tap the photo where you see one. Amber pins are already on record from the owner.</p>
+        <p className="t-subhead t-muted pk-lead">Tap the photo where you see one. Amber pins are already on record.</p>
         {slots.length > 1 && (
           <div className="pk-tabs">{slots.map((s, i) => <button key={s.slot} className={clsx('chip chip--filter', i === markPhoto && 'is-selected')} onClick={() => setMarkPhoto(i)}>{s.label}</button>)}</div>
         )}

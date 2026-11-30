@@ -54,7 +54,7 @@ export function AskComposer() {
       </label>
 
       <div className="ask-cats">
-        <span className="t-micro t-muted">Looks like</span>
+        <span className="ask-label">Looks like</span>
         <div className="reason-chips">
           {categories.map((c) => (
             <button key={c.id} className={clsx('chip chip--filter', c.id === category && 'is-selected')} onClick={() => setPicked(c.id)}>{c.label}</button>

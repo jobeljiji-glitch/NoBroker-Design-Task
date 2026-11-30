@@ -33,3 +33,16 @@
 .ask-help__steps { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
 .ask-help__steps li { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border-radius: 12px; background: var(--bg-soft); font-size: 15px; color: var(--ink-900); }
 .ask-help__steps svg { color: var(--brand); flex-shrink: 0; }
+/* P16b composer: sentence-case labels, calmer input */
+.ask-field > .t-micro { text-transform: none; font-size: 13px; line-height: 18px; letter-spacing: 0; font-weight: 600; color: var(--ink-700); }
+.ask-field textarea { font-size: 17px; line-height: 23px; font-weight: 500; }
+/* P16b Ask live: calmer radar header, replies as one grouped list */
+.ask-live { padding: 20px 16px 16px; }
+.ask-count { font-size: var(--fs-amount); line-height: var(--lh-amount); }
+.ask-quote { font-size: 15px; line-height: 21px; }
+.ui-group--replies { --inset: 80px; }
+.ui-group .reply { box-shadow: none; border-radius: 0; background: transparent; }
+.ask-label { font-size: 13px; line-height: 18px; font-weight: 600; color: var(--ink-700); }
+/* grouped Ask rows: meta never wraps; actions keep to the right */
+.ui-group .ask-card__foot { padding-left: 46px; }
+.ui-group .ask-card__meta { white-space: nowrap; }

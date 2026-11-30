@@ -67,11 +67,13 @@ export function IssueScreen() {
     body = (
       <>
         <h2 className="t-h1">Something not right?</h2>
-        <p className="t-body t-muted pk-lead">You can raise it until {until}. Most things are settled without any money changing hands.</p>
+        <p className="t-subhead t-muted pk-lead">You can raise it until {until}. Most things settle without any money moving.</p>
         <Card tone="share" className="iss-letgo">
-          <span className="iss-letgo__icon"><HandHeartIcon size={24} weight="fill" /></span>
-          <span><b>{copy.issue.letGo.title}</b><span className="t-caption"> {copy.issue.letGo.body}</span></span>
-          <Button size="M" onClick={() => { useHood.getState().release(loan.id); toast({ text: 'Let go. Deposit released. That\'s neighbourly.', tone: 'success' }); navigate(`/library/loan/${loan.id}`, { replace: true, state: { dir: 'back' } }) }}>Let it go · release deposit</Button>
+          <span className="iss-letgo__row">
+            <span className="iss-letgo__icon"><HandHeartIcon size={22} weight="fill" /></span>
+            <span className="iss-letgo__text"><b className="t-body-strong">{copy.issue.letGo.title}</b><span className="t-subhead t-muted">{copy.issue.letGo.body}</span></span>
+          </span>
+          <Button size="M" full onClick={() => { useHood.getState().release(loan.id); toast({ text: 'Let go. Deposit released. That\'s neighbourly.', tone: 'success' }); navigate(`/library/loan/${loan.id}`, { replace: true, state: { dir: 'back' } }) }}>Let it go · release deposit</Button>
         </Card>
         <div className="iss-compare"><BeforeAfterSlider before={before} after={after} beforeLabel="At pickup" afterLabel="Returned" /></div>
       </>

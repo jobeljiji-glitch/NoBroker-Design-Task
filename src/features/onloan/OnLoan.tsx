@@ -25,11 +25,11 @@ export function DuePanel({ loan, item, owner, now, side }: { loan: Loan; item: I
   const unit = abs >= 2 * DAY ? 'days' : abs >= HOUR ? (Math.round(abs / HOUR) === 1 ? 'hour' : 'hours') : 'min'
   return (
     <Card tone="white" className="loan-sec due-panel">
-      <DueRing progress={(ms(now) - start) / Math.max(1, end - start)} value={value} unit={unit} caption={over ? 'late' : 'left'} tone={over ? 'overdue' : soon ? 'due_soon' : 'on_loan'} size={116} />
+      <DueRing progress={(ms(now) - start) / Math.max(1, end - start)} value={value} unit={unit} caption={over ? 'late' : 'left'} tone={over ? 'overdue' : soon ? 'due_soon' : 'on_loan'} size={96} />
       <div className="due-panel__text">
         <span className="t-micro t-muted">{over ? 'Was due' : 'Due back'}</span>
-        <span className="t-h2">{whenPhrase(loan.to, now)}</span>
-        <span className="t-caption t-muted">{loan.handover === 'desk' ? `Tower ${owner.tower} desk, 7 am–11 pm` : `At ${owner.flat}`}</span>
+        <span className="t-body-strong tnum">{dayTime(loan.to)}</span>
+        <span className="t-caption t-muted">{whenPhrase(loan.to, now)}</span>
         {loan.extension?.status === 'pending' && <span className="t-caption due-panel__ext">{side === 'borrower' ? `Waiting for ${owner.firstName} · asked till ${dayTime(loan.extension.newTo)}` : `Asked to keep it till ${dayTime(loan.extension.newTo)}`}</span>}
       </div>
       {side === 'borrower' && item.ownerNote && (
@@ -136,20 +136,24 @@ export function ReturnReview({ loan, item }: { loan: Loan; item: Item }) {
   const after = loan.checks.return?.photos ?? []
   const ticks = loan.checks.return?.ticks
   const due = addHours(loan.returnedAt ?? loan.to, 24)
+  const [angle, setAngle] = useState(0)
+  const i = Math.min(angle, slots.length - 1)
+  const s = slots[i]
   return (
     <section className="section loan-sec">
-      <div className="section__head"><h2 className="t-h2">At pickup vs returned</h2></div>
-      <div className="stack-list">
-        {slots.map((s, i) => (
-          <div key={s.slot} className="rr">
-            <BeforeAfterSlider
-              before={before[i]?.src || s.sample || item.photos[0]} after={after[i]?.src || before[i]?.src || item.photos[0]}
-              beforeLabel="At pickup" afterLabel="Returned"
-              pins={[...item.knownMarks.filter((m) => m.photo === i).map((m) => ({ ...m, kind: 'known' as const })), ...(loan.checks.pickup?.newMarks ?? []).filter((m) => m.photo === i).map((m) => ({ ...m, kind: 'new' as const }))]}
-            />
-            <span className="t-caption t-muted">{s.label} · drag to compare</span>
-          </div>
-        ))}
+      <div className="section__head"><h2 className="t-h2">At pickup vs returned</h2><span className="t-caption t-muted">Drag to compare</span></div>
+      {slots.length > 1 && (
+        <div className="rr-angles" role="tablist" aria-label="Angle">
+          {slots.map((x, n) => <button key={x.slot} role="tab" aria-selected={n === i} className={clsx('chip chip--filter', n === i && 'is-selected')} onClick={() => setAngle(n)}>{x.label}</button>)}
+        </div>
+      )}
+      <div className="rr">
+        <BeforeAfterSlider
+          key={s.slot}
+          before={before[i]?.src || s.sample || item.photos[0]} after={after[i]?.src || before[i]?.src || item.photos[0]}
+          beforeLabel="At pickup" afterLabel="Returned"
+          pins={[...item.knownMarks.filter((m) => m.photo === i).map((m) => ({ ...m, kind: 'known' as const })), ...(loan.checks.pickup?.newMarks ?? []).filter((m) => m.photo === i).map((m) => ({ ...m, kind: 'new' as const }))]}
+        />
       </div>
       {ticks && (
         <div className="rr-ticks">
@@ -180,20 +184,23 @@ export function ClosedPanel({ loan, item, owner, me }: { loan: Loan; item: Item;
   const sent = loan.stickerSent
   return (
     <>
-      <div className="closed-stats">
-        {loan.deposit.amount > 0 && (
-          <Card tone="share" className="closed-stat">
-            <span className="t-micro">{loan.deposit.status === 'released' ? 'Deposit released' : 'Deposit'}</span>
-            <b className="tnum"><Counter to={loan.deposit.releasedAmount ?? loan.deposit.amount} /></b>
-            <span className="t-caption">Back with you · nothing was paid</span>
-          </Card>
-        )}
-        <Card tone="white" className="closed-stat">
-          <span className="t-micro t-muted">On time</span>
-          <b className="tnum">{me.stats.onTimeReturns}/{me.stats.totalReturns}</b>
-          <span className="t-caption t-muted">Only lenders see this, when you ask</span>
-        </Card>
-      </div>
+      <Card tone="white" className="loan-sec closed-summary">
+        <dl className="closed-summary__stats">
+          {loan.deposit.amount > 0 && (
+            <div className="is-trust">
+              <dt>{loan.deposit.status === 'released' ? 'Deposit released' : 'Deposit'}</dt>
+              <dd className="t-amount"><Counter to={loan.deposit.releasedAmount ?? loan.deposit.amount} /></dd>
+              <span className="t-caption t-muted">Nothing was paid</span>
+            </div>
+          )}
+          <div>
+            <dt>On time</dt>
+            <dd className="t-amount">{me.stats.onTimeReturns}/{me.stats.totalReturns}</dd>
+            <span className="t-caption t-muted">Only lenders see it</span>
+          </div>
+        </dl>
+        <p className="closed-summary__impact t-subhead">{copy.closed.saved(inr(item.estValue))}. One less {item.short ?? 'thing'} bought for two uses.</p>
+      </Card>
 
       <Card tone="white" className="loan-sec">
         <span className="t-micro t-muted">Say thanks to {owner.firstName}</span>
@@ -210,7 +217,7 @@ export function ClosedPanel({ loan, item, owner, me }: { loan: Loan; item: Item;
       </Card>
 
       <Card tone="white" className="loan-sec closed-row">
-        <span className="t-body-strong">{copy.closed.asDescribed}</span>
+        <span className="t-body-strong closed-row__q">{copy.closed.asDescribed}</span>
         <span className="closed-yn">
           {(['yes', 'no'] as const).map((v) => (
             <button key={v} className={clsx('chip chip--filter', described === v && 'is-selected')} onClick={() => { setDescribed(v); toast({ text: v === 'yes' ? 'Thanks! Private, just helps us.' : 'Thanks. Support may follow up, privately.' }) }}>{v === 'yes' ? 'Yes' : 'Not quite'}</button>
@@ -219,11 +226,6 @@ export function ClosedPanel({ loan, item, owner, me }: { loan: Loan; item: Item;
         <span className="t-caption t-muted">Private. {owner.firstName} never sees this.</span>
       </Card>
 
-      <Card tone="brand" className="loan-sec closed-impact">
-        <span className="t-micro">Your impact</span>
-        <b>{copy.closed.saved(inr(item.estValue))}</b>
-        <span className="t-caption">One less {item.short ?? 'thing'} bought for two uses.</span>
-      </Card>
 
       {offer && !hideOffer && (
         <div className="closed-offer">

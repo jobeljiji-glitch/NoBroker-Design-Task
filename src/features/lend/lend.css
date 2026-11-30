@@ -53,3 +53,9 @@
 .st-count { background: var(--bg-soft); }
 .st-count b { color: var(--ink-900); }
 .st-count b { font-size: var(--fs-amount); line-height: var(--lh-amount); }
+/* P16b listing: one-row progress (labels moved to a single "Step n of 5" line), sentence-case field labels */
+.ls-progress { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+.ls-progress .pk-progress__seg b { display: none; }
+.ls-stepname { margin: 6px 0 12px; }
+.ls-field > .t-micro, .ask-field > .t-micro, .ls-row > .t-micro { text-transform: none; font-size: 13px; line-height: 18px; letter-spacing: 0; font-weight: 600; color: var(--ink-700); }
+.pk-progress.ls-progress { grid-template-columns: repeat(5, 1fr); gap: 4px; margin-bottom: 0; }

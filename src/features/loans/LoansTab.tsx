@@ -48,18 +48,18 @@ export function LoansTab() {
 
       {needsYou.length > 0 && (
         <Section title="Needs you" className="explore-sec">
-          <div className="stack-list">{needsYou.map((l) => <LoanCard key={l.id} loan={l} side={side} />)}</div>
+          <div className="stack-list ui-group">{needsYou.map((l) => <LoanCard key={l.id} loan={l} side={side} />)}</div>
         </Section>
       )}
       {active.length > 0 && (
         <Section title="Active" className="explore-sec">
-          <div className="stack-list">{active.map((l) => <LoanCard key={l.id} loan={l} side={side} />)}</div>
+          <div className="stack-list ui-group">{active.map((l) => <LoanCard key={l.id} loan={l} side={side} />)}</div>
         </Section>
       )}
       {side === 'lending' && <ShelfSections meId={me.id} />}
       {past.length > 0 && (
         <Section title="Past" className="explore-sec">
-          <div className="stack-list">{past.map((l) => <LoanCard key={l.id} loan={l} side={side} />)}</div>
+          <div className="stack-list ui-group">{past.map((l) => <LoanCard key={l.id} loan={l} side={side} />)}</div>
         </Section>
       )}
     </Screen>

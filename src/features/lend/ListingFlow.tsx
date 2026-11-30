@@ -237,9 +237,10 @@ export function ListingFlow() {
     <Screen top={<TopBar title={ask ? `For ${asker?.firstName ?? 'a neighbour'}` : base ? 'List it' : 'Lend something'} subtitle={step === 'done' ? undefined : title || undefined} right={<IconButton icon={XIcon} label="Close" onClick={back} />} />} bottom={cta}>
       {step !== 'done' && (
         <div className="pk-progress ls-progress">
-          {STEPS.map((s, i) => <button key={s} disabled={i >= idx} onClick={() => setStep(s)} className={clsx('pk-progress__seg', i < idx && 'is-done', i === idx && 'is-current')}><i /><b>{STEP_LABEL[s]}</b></button>)}
+          {STEPS.map((s, i) => <button key={s} disabled={i >= idx} onClick={() => setStep(s)} className={clsx('pk-progress__seg', i < idx && 'is-done', i === idx && 'is-current')} aria-label={STEP_LABEL[s]}><i /><b>{STEP_LABEL[s]}</b></button>)}
         </div>
       )}
+      {step !== 'done' && <p className="t-caption t-muted ls-stepname">Step {idx + 1} of {STEPS.length} · {STEP_LABEL[step]}</p>}
       {body}
     </Screen>
   )

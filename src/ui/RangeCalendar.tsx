@@ -131,16 +131,16 @@ export function AvailabilityStrip({ now, unavailable, days = 14 }: { now: string
   })
   return (
     <div className="cal">
-      <ul className="cal-strip cal-strip--read" aria-label="Availability, next two weeks">
+      <ul className="avail-strip" aria-label="Availability, next two weeks">
         {list.map((c) => (
-          <li key={c.k} className={clsx('cal-strip__day', c.reason ? 'is-off' : 'is-free')} aria-label={`${keyLabel(c.k)}, ${c.reason ?? 'free'}`}>
-            <span className="cal-strip__wd">{c.k === today ? 'Today' : WEEKDAYS_SHORT[weekdayOf(c.k)]}</span>
-            <span className="cal-strip__d tnum">{dateOf(c.k)}</span>
-            <span className="cal-strip__note">{c.reason ?? 'Free'}</span>
+          <li key={c.k} className={clsx('avail-strip__day', c.reason ? 'is-off' : 'is-free')} aria-label={`${keyLabel(c.k)}, ${c.reason ?? 'free'}`}>
+            <span className="avail-strip__wd">{c.k === today ? 'Today' : WEEKDAYS_SHORT[weekdayOf(c.k)]}</span>
+            <span className="avail-strip__d tnum">{dateOf(c.k)}</span>
+            <i className="avail-strip__dot" aria-hidden />
           </li>
         ))}
       </ul>
-      <p className="cal-legend t-caption" aria-hidden><span className="cal-legend__free" /> Free <span className="cal-legend__off" /> Booked or away</p>
+      <p className="cal-legend t-caption" aria-hidden><i className="avail-strip__dot" /> Free <i className="avail-strip__dot is-off" /> Booked or away</p>
     </div>
   )
 }

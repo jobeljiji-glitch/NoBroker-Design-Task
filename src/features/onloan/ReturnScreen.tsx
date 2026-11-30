@@ -35,6 +35,7 @@ export function ReturnScreen() {
   const [codeAsked, setCodeAsked] = useState(wantCode)
   if (wantCode !== codeAsked) { setCodeAsked(wantCode); if (wantCode && step !== 'done') setStep('code') }
   const [slot, setSlot] = useState(0)
+  const [cmp, setCmp] = useState(0)
   const [shots, setShots] = useState<(Capture | undefined)[]>([])
   const [cleaned, setCleaned] = useState(false)
   const [charged, setCharged] = useState(false)
@@ -73,7 +74,7 @@ export function ReturnScreen() {
     const all = slots.every((_, i) => shots[i])
     body = (
       <>
-        <p className="t-body pk-lead">Same angles as at pickup. The faint photo is what you took then.</p>
+        <p className="t-subhead t-muted pk-lead">Same angles as at pickup. The faint photo is yours from then.</p>
         <PhotoCapture key={slot} slotLabel={`${slots[slot].label} · ${slot + 1} of ${slots.length}`} ghost={pickupPhotos[slot]?.src || slots[slot].ghost} sample={slots[slot].sample} value={shots[slot]} onCapture={(c) => capture(slot, c)} />
       </>
     )
@@ -82,14 +83,15 @@ export function ReturnScreen() {
     body = (
       <>
         <h2 className="t-h1">Looks the same?</h2>
-        <p className="t-body t-muted pk-lead">Drag to compare. Anything you noted at pickup is pinned, so it's not counted against you.</p>
-        <div className="stack-list">
-          {slots.map((s, i) => (
-            <BeforeAfterSlider key={s.slot}
-              before={pickupPhotos[i]?.src || s.ghost || item.photos[0]} after={shots[i]?.src || s.sample || item.photos[0]} beforeLabel="At pickup" afterLabel="Now"
-              pins={[...item.knownMarks.filter((m) => m.photo === i).map((m) => ({ ...m, kind: 'known' as const })), ...(loan.checks.pickup?.newMarks ?? []).filter((m) => m.photo === i).map((m) => ({ ...m, kind: 'new' as const }))]} />
-          ))}
-        </div>
+        <p className="t-subhead t-muted pk-lead">Drag to compare. Marks you noted at pickup are pinned, so they don't count.</p>
+        {slots.length > 1 && (
+          <div className="rr-angles" role="tablist" aria-label="Angle">
+            {slots.map((x, n) => <button key={x.slot} role="tab" aria-selected={n === cmp} className={clsx('chip chip--filter', n === cmp && 'is-selected')} onClick={() => setCmp(n)}>{x.label}</button>)}
+          </div>
+        )}
+        <BeforeAfterSlider key={slots[cmp].slot}
+          before={pickupPhotos[cmp]?.src || slots[cmp].ghost || item.photos[0]} after={shots[cmp]?.src || slots[cmp].sample || item.photos[0]} beforeLabel="At pickup" afterLabel="Now"
+          pins={[...item.knownMarks.filter((m) => m.photo === cmp).map((m) => ({ ...m, kind: 'known' as const })), ...(loan.checks.pickup?.newMarks ?? []).filter((m) => m.photo === cmp).map((m) => ({ ...m, kind: 'new' as const }))]} />
         <div className="rt-ticks">
           <ChecklistRow label={copy.return.cleaned} sub={item.hygiene ? 'Needed for this one: it\'s used close to the skin' : undefined} checked={cleaned} onToggle={() => setCleaned((v) => !v)} />
           {(item.battery || item.category === 'tools') && <ChecklistRow label={copy.return.charged} sub="Battery topped up for the next neighbour" checked={charged} onToggle={() => setCharged((v) => !v)} />}

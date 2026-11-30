@@ -299,6 +299,40 @@ No flows, logic, routes or `data-demo` targets changed (the `.deposit`, `.book-m
 - Wireframes (`src/features/wireframes/`) were not edited. They share the tokens, so they pick up the new type scale.
 - My first "before" screenshots of guided-demo states caught hand-off cards; the screenshot script was fixed to drive the runner directly for the "after" set.
 
+## P16b layout pass (done)
+Same rules as P16: no flow, logic, route or `data-demo` changes (`.cam__view`, `.due-panel`, `.hero`, `.loan-bar`, `.iss-letgo`, `.stickers`, `.ask-card`, `.st-grid`, `.guard`, `[data-demo="pk-missing"]`, `.otp` are all still in place). Before/after screenshots cover 27 states at 402×874, including in-flow states: pickup list and code, return compare, owner review, closed, issue, request card, Ask live, every listing step and the guard. 360×800 was re-shot after.
+
+**Per screen**
+- **Item detail · availability**: the boxed day cells are gone. Plain weekday + date labels with a 6 px dot (green free, grey booked, booked dates struck through), and the legend uses the same dots.
+- **Pickup check**: the lead is one subhead line, not two sentences. The sticky note "Line it up with the owner's photo" is removed (the viewfinder already says it). The included-items and marks leads are subhead.
+- **Pickup / collect / drop code (`OtpBlock`)**: flat card with a hairline (no heavy shadow), label in ink instead of brand, 52×64 digit wells without the coloured underline, subhead helper text.
+- **On loan (both sides)**: the due panel no longer repeats the hero. It shows the exact due time ("Mon, 7 Dec, 20:00") + relative phrase; the place line is dropped because the hero has it. The ring is 96 px (was 116). Extend / Problem / Message are light text buttons in one row, not three grey tiles.
+- **Return check**: the lead is one line. The **compare step shows one angle at a time** with angle chips (was three stacked sliders, ~660 px).
+- **Owner return review**: same one-angle-at-a-time comparison, with "Drag to compare" moved into the section header.
+- **Closed**: the deposit and on-time tiles plus the pink "Your impact" card became **one summary card** (two stats with a divider, impact as one line under them). "Was it as described?" is one row with the Yes / Not quite chips on the right. The NoBroker offer row is neutral grey.
+- **Issue claim**: the lead is one line. "Let it go" is an icon + title + one line row with a full-width button.
+- **Ask composer**: sentence-case labels ("What do you need?", "Looks like"), and the input text is 17/23 medium (was 18 semibold).
+- **Ask live**: smaller count (amount size), and the replies sit in **one inset-grouped list**.
+- **Ask inbox**: every section is an inset-grouped list. The quote is subhead, indented under the name. The "You ticked a tent" hint is a plain teal line (no tinted pill). The meta never wraps, and actions wrap under it on 360 px.
+- **My Loans (both tabs)**: Needs you / Active / Past are **inset-grouped rows**: 56 px thumb, title, one subhead line, then status chip + "Step 4 of 6". The compact segmented stepper in each row is gone. Shelf grid unchanged.
+- **Lender flow**:
+  - Listing progress is one row of 5 segments plus a single "Step 2 of 5 · Details" line (the labels used to wrap onto two rows).
+  - Field labels are sentence case instead of uppercase eyebrows.
+  - Starter-30, rules, availability and preview use the shared styles (neutral reach stat from P16).
+- **Request card / guard / profile / notifications**: shared styles only. They were already in the target shape after P15/P16; checked at both widths.
+- **Shared**:
+  - New `.ui-group` inset-grouped list (one white container, hairlines inset past the leading image).
+  - Narrow-phone stepper fit (labels no longer touch at 360).
+  - The Ask-row action buttons wrap instead of clipping.
+
+**Verified**: build passes, **90 tests pass**, lint has no errors, zero console errors. Demo audit **26/26 at 402×874, 360×800 and 1440×900**.
+
+**Decisions**
+- The due panel keeps the ring (the on-loan screen's main status, demo target 4.3) but carries the exact due time, so hero + panel no longer say the same sentence twice.
+- One-angle-at-a-time comparison with chips, instead of a carousel: fewer gestures to discover, and the chips show how many angles there are.
+- The Ask composer's day strip stays boxed: it's an interactive picker, unlike the read-only availability strip.
+- The guard tablet stays dark: it represents the existing guard app.
+
 ## Final punch list (what's left / known issues)
 - **Live camera on a real phone over HTTPS** (ghost overlay with `getUserMedia`) is still untested on a device; desktop and headless runs use the sample photos and gallery picker.
 - ~~Confirm Lighthouse on the live URL~~ → **live Pages URL, mobile, default throttling: performance 90, accessibility 100** (FCP 2.0 s, LCP 2.1 s, CLS 0). Live link verified logged out: both phones, guided demo, og.png 200, no console errors.

@@ -54,3 +54,33 @@
 /* P16: neutral tip, quieter extension line */
 .due-panel__tip { background: var(--bg-soft); color: var(--ink-700); }
 .due-panel__tip svg { color: var(--ink-500); }
+
+/* P16b: one comparison at a time */
+.rr-angles { display: flex; gap: 8px; overflow-x: auto; margin: 0 calc(var(--page-x) * -1) 10px; padding: 0 var(--page-x); scrollbar-width: none; }
+.rr-angles .chip { flex-shrink: 0; }
+.rr-ticks { margin-top: 12px; }
+.rr-window { margin-top: 8px; }
+
+/* P16b closed: one summary card, impact as one line, compact question row */
+.closed-summary { padding: 0; overflow: hidden; }
+.closed-summary__stats { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); }
+.closed-summary__stats > div { display: flex; flex-direction: column; gap: 2px; padding: 14px 16px; }
+.closed-summary__stats > div + div { border-left: 1px solid var(--line); }
+.closed-summary__stats dt { font-size: 13px; line-height: 18px; color: var(--ink-500); font-weight: 500; }
+.closed-summary__stats dd { margin: 0; color: var(--ink-900); }
+.closed-summary__stats .is-trust dd { color: var(--share); }
+.closed-summary__impact { margin: 0; padding: 12px 16px; border-top: 1px solid var(--line); color: var(--ink-700); }
+.closed-row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 12px; }
+.closed-row .t-caption { grid-column: 1 / -1; }
+
+/* P16b on loan: the due panel adds the exact time (the hero already says where); actions as light text buttons */
+.due-panel { padding: 14px 16px; gap: 14px; }
+.due-panel__text { gap: 2px; }
+.loan-actions { gap: 0; }
+.loan-act { flex-direction: row; justify-content: center; gap: 6px; min-height: 44px; padding: 0 4px; border-radius: 10px; background: none; font-size: 14px; font-weight: 600; color: var(--ink-700); }
+.loan-act svg { color: var(--ink-700); width: 18px; height: 18px; }
+.loan-act:active { background: var(--bg-soft); }
+.loan-act:disabled { color: var(--ink-300); }
+.loan-act:disabled svg { color: var(--ink-300); }
+.closed-offer { background: var(--bg-soft); box-shadow: none; }
+.closed-offer svg { color: var(--ink-500); }

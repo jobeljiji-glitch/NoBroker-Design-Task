@@ -56,7 +56,7 @@ export function AskTab() {
 
       {canHelp.some((h) => h.listed) && (
         <Section title={copy.lender.inbox.have} className="explore-sec">
-          <div className="stack-list">
+          <div className="stack-list ui-group ui-group--ask">
             {canHelp.filter((h) => h.listed).map((h) => {
               const a = asks.find((x) => x.id === h.askId)
               const it = items.find((i) => i.id === h.itemId)
@@ -75,7 +75,7 @@ export function AskTab() {
 
       {canHelp.some((h) => !h.listed) && (
         <Section title={copy.lender.inbox.might} className="explore-sec">
-          <div className="stack-list">
+          <div className="stack-list ui-group ui-group--ask">
             {canHelp.filter((h) => !h.listed).map((h) => {
               const a = asks.find((x) => x.id === h.askId)
               const it = items.find((i) => i.id === h.itemId)
@@ -94,13 +94,13 @@ export function AskTab() {
 
       {mine.length > 0 && (
         <Section title="Your Asks" className="explore-sec">
-          <div className="stack-list">{mine.map((a) => card(a, { primary: a.state === 'matched' ? 'Found one' : 'Open', onPrimary: () => navigate(`/library/ask/${a.id}`) }))}</div>
+          <div className="stack-list ui-group ui-group--ask">{mine.map((a) => card(a, { primary: a.state === 'matched' ? 'Found one' : 'Open', onPrimary: () => navigate(`/library/ask/${a.id}`) }))}</div>
         </Section>
       )}
 
       {others.length > 0 && (
         <Section title={copy.lender.inbox.other} className="explore-sec">
-          <div className="stack-list">{others.map((a) => card(a, { secondary: 'Can you help?', onSecondary: () => navigate(`/library/ask/${a.id}`) }))}</div>
+          <div className="stack-list ui-group ui-group--ask">{others.map((a) => card(a, { secondary: 'Can you help?', onSecondary: () => navigate(`/library/ask/${a.id}`) }))}</div>
         </Section>
       )}
     </Screen>

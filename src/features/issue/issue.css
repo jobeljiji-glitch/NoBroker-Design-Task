@@ -33,3 +33,11 @@
 .sup-rules b { color: var(--ink-900); }
 .problem-card { display: flex; gap: 10px; }
 .problem-card svg { color: var(--warning); flex-shrink: 0; }
+
+/* P16b: let-go as a row + full-width action */
+.iss-letgo { gap: 12px; padding: 14px 16px; margin-top: 12px; }
+.iss-letgo__row { display: flex; gap: 12px; align-items: flex-start; }
+.iss-letgo__icon { width: 40px; height: 40px; border-radius: 12px; background: var(--share-50); flex-shrink: 0; }
+.iss-letgo__text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.iss-letgo .btn { align-self: stretch; }
+.iss-compare { margin-top: 16px; }

@@ -110,7 +110,7 @@ export function AskLive() {
       <h2 className="t-h2 ask-replies-title">{ask.replies.length ? `${ask.replies.length} ${ask.replies.length === 1 ? 'reply' : 'replies'}` : 'Waiting for replies…'}</h2>
       {!ask.replies.length && <p className="t-caption t-muted">Most Asks get a reply within the hour. We'll ping you.</p>}
 
-      <div className="stack-list">
+      <div className="stack-list ui-group ui-group--replies">
         <AnimatePresence initial={false}>
           {ask.replies.map((r) => {
             const who = residents.find((x) => x.id === r.residentId)
