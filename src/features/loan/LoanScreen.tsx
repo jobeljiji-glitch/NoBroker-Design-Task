@@ -160,19 +160,16 @@ export function LoanScreen() {
             ? <InfoRow icon={MapPinIcon} tone="share">Tower {owner.tower} desk{loan.shelfSlot ? ` · shelf ${loan.shelfSlot}` : ''} · 7 am–11 pm</InfoRow>
             : <InfoRow icon={DoorOpenIcon}>Doorstep{ownerRevealed ? ` · ${owner.flat}` : ''} · {loan.slotLabel}</InfoRow>}
           {loan.note && <p className="loan-note">“{loan.note}”{side === 'owner' ? '' : ' · your note'}</p>}
+          {(side !== 'owner' || loan.state !== 'requested') && (
+            <div className="loan-person">
+              {side === 'owner'
+                ? <PersonRow person={borrower} revealed sub={`Borrower · ${borrower.flat} · ${borrower.occupancy === 'owner' ? 'Owner' : 'Tenant'}`} />
+                : <PersonRow person={owner} revealed={ownerRevealed} sub={ownerRevealed ? `Owner · ${owner.flat} · since ${new Date(owner.residentSince).getFullYear()}` : ownerDisplay(owner, false).sub} />}
+              {side === 'borrower' && !ownerRevealed && loan.state === 'requested' && <p className="t-caption t-muted loan-reveal">You'll see their name and flat once they say yes.</p>}
+            </div>
+          )}
         </Card>
       </Section>
-
-      {side !== 'owner' || loan.state !== 'requested' ? (
-        <Section title={side === 'owner' ? 'Borrower' : 'Owner'} className="loan-sec">
-          <Card tone="white">
-            {side === 'owner'
-              ? <PersonRow person={borrower} revealed sub={`${borrower.flat} · ${borrower.occupancy === 'owner' ? 'Owner' : 'Tenant'}`} />
-              : <PersonRow person={owner} revealed={ownerRevealed} sub={ownerRevealed ? `${owner.flat} · resident since ${new Date(owner.residentSince).getFullYear()}` : ownerDisplay(owner, false).sub} />}
-            {side === 'borrower' && !ownerRevealed && loan.state === 'requested' && <p className="t-caption t-muted loan-reveal">You'll see their name and flat once they say yes.</p>}
-          </Card>
-        </Section>
-      ) : null}
 
       {(loan.deposit.amount > 0 || loan.price > 0) && !(closedEarly && side === 'owner') && (
         <Section title={side === 'owner' ? 'Deposit (held for you)' : 'Deposit'} className="loan-sec">
@@ -182,9 +179,13 @@ export function LoanScreen() {
         </Section>
       )}
 
-      <Section title="Timeline" className="loan-sec">
-        <ol className="loan-timeline">
-          {(showAll ? events : events.slice(0, 4)).map((e, n) => (
+      <Section className="loan-sec">
+        <button className="loan-history" onClick={() => setShowAll((v) => !v)} aria-expanded={showAll}>
+          <span className="t-body-strong">{showAll ? 'Hide history' : 'Show history'}</span>
+          <span className="t-caption t-muted">{events.length} {events.length === 1 ? 'update' : 'updates'}</span>
+        </button>
+        {showAll && <ol className="loan-timeline">
+          {events.map((e, n) => (
             <li key={n} className="loan-timeline__row">
               <span className="loan-timeline__dot" />
               <span className="loan-timeline__text">
@@ -194,8 +195,7 @@ export function LoanScreen() {
               <span className="t-caption t-muted tnum">{dayTime(e.at)}</span>
             </li>
           ))}
-        </ol>
-        {events.length > 4 && !showAll && <Button variant="tertiary" size="S" onClick={() => setShowAll(true)}>Show all {events.length}</Button>}
+        </ol>}
       </Section>
 
       <button className="loan-help" onClick={() => toast({ text: 'Hood Library support replies within a few hours. Not in this prototype.' })}>

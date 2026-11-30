@@ -18,3 +18,6 @@ export * from './EmptyState'
 export * from './GuardTabletCard'
 export { iconByName } from './icons'
 export * from './Confetti'
+
+// P16: shared-component refinements load last so they win over the kit's original styles.
+import './refine.css'

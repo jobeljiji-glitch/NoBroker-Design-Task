@@ -255,6 +255,50 @@ An audit script walked all 26 steps at 402×874 with **Next only**. For each ste
 | 6.1–6.6 scenarios | no target (bubble at the bottom covering the CTAs) | 6.1 amber hero · 6.2 the owner's note / support buttons · 6.3 "Let it go" first rung · 6.4 "Something's missing?" (new `data-demo="pk-missing"`) · 6.5 the declined hero · 6.6 Request to borrow (narration says to tap it to see the pay-and-refund sheet) |
 Also: the Ask card's primary button ("Lend it", "Add photos & lend") was still teal; it is brand red now (P15 C5).
 
+## P16 visual refinement (done)
+No flows, logic, routes or `data-demo` targets changed (the `.deposit`, `.book-modes`, `.cam__view`, `.due-panel`, `.hero`, `.loan-bar` demo targets were kept on the new markup). Before/after screenshots of 26 states at 402×874 were taken and compared side by side; 360×800 was checked after.
+
+**Tokens and shared components**
+- **Type scale** (`tokens.css`): title-large 26/32, title 20/26, headline 17/22, body 15/21, subhead 14/19 (new), footnote 13/18, caption 11/14 (+0.3), amount 22/28 tabular (new), otp 36/44 at 0.24em. The old class names map onto the new scale (`t-display` = title-large, `t-h1` = title, `t-h2` = headline, `t-caption` = footnote, `t-micro` = caption), so every screen moved at once; new aliases are `t-title-large`, `t-title`, `t-headline`, `t-subhead`, `t-footnote`, `t-amount`.
+- **`src/ui/refine.css`** (loaded last from `ui/index.ts`):
+  - Nav bar title 17/22 semibold; tab labels 11/13 medium.
+  - Section header is headline + optional text action, 12 px to content, 24 px between sections.
+  - Cards use a hairline *or* a shadow, never both; brand/info/share tints removed (amber kept for overdue).
+  - Status hero is a white surface with a 40 px tinted icon well and a subhead line (amber surface only when overdue).
+  - Buttons: L = 48 px, no shadow; secondary is a 1 px outline.
+  - Sticky bar: 72 px + safe area, white, top hairline, button ≥ 140 px next to a summary.
+  - Tags neutral by default; filter-chip selection in ink, not brand.
+  - Row and info-row icons sit in neutral grey wells.
+  - Empty states: 96 px art, headline, one subhead line.
+  - Calendar selection and the loan stepper use ink (brand stays on primary buttons, active tab, NEW, coach ring).
+  - Notification icons neutral except amber "due" ones.
+  - Nothing under 11 px (stepper labels, badges, calendar notes, guard tag, photo pins).
+- **Item cards**: "Free · ₹800 held" is one footnote line (deposit in teal) instead of 2–3 chips; at most one status chip per card.
+
+**Per screen (removed / compacted)**
+- **NBH home**: Library banner is white with a hairline, without the 3-photo stack, and has a shorter line ("25 things to borrow from neighbours"). The "How it works" strip is removed (it repeated the banner). Service tiles are smaller (24 px icon in a 44 px well, 13 px label, hairline). Notice icons are neutral.
+- **Explore**: the subtitle under the large title and the "Ready at your desk today" explainer paragraph are removed. The tinted "Can't find it?" card is now a slim row. The asking strip's leftover "I have one" became "Can you help?" (P15 B4 consistency).
+- **Ask / My Loans / Profile**: subtitles under the large titles are removed. Ask cards' action buttons are now secondary (one primary per screen: "New Ask"). The lead-card icons use neutral wells.
+- **Item detail**: head chips cut from 4 to 2 (condition, size). "How it works" (5 icon rows) became a **2×2 facts grid** (Lend · Deposit · Price · Handover) plus one approval line. Known marks are one footnote line with ⓘ (the explanation moved to a toast). The NoBroker offer is a slim one-line row. Included-items list and owner note are at subhead/body size.
+- **Booking sheet**: the month calendar became a **date row** (Pick up Sat 5 Dec → Return by 8 pm Mon 7 Dec) that opens a calendar sheet. Handover is two compact radio rows in one group. "Ready for you from" chips are one horizontal row, and its paragraph became a one-line meta. The note collapsed into "+ Add a note for the owner". **The sheet fits at 874 px without scrolling.** The P15 "Return by … Change" chips are gone (the date row covers the return day).
+- **Review**: item tags became one footnote line. The tinted deposit card with its ledger became **one deposit line with ⓘ**, which opens a sheet with the ledger and the reason. Protection is 3 checklist lines. The consent line stays as a footnote above the CTA.
+- **Loan detail (all states)**: the hero is white and calmer. Details and counterpart merged into **one grouped card** (item · when · where · person). The **timeline is collapsed** behind "Show history · n updates". The due-panel tip is neutral. The stepper is ink, with 11 px labels and a little more width so "Requested / Approved" don't touch at 360.
+- **Pickup / return / closed / issue**: no structural changes. They pick up the new scale, the neutral cards and the 48 px buttons.
+- **Profile**: avatar 64, name 20/26, meta 14/19, stats at 17 px, then the existing badges and inset-grouped lists.
+- **Notifications**: neutral icon wells.
+- **Lender flow**: the starter-30 reach stat is neutral (number at amount size). Listing, rules and preview take the shared styles.
+- **Guard view**: shared styles only.
+- **Demo chrome**: bubble title 15/20 semibold and text 14/19, so it stays lighter than the app. Welcome title 22/28 and hand-off title 20/26.
+
+**Verified**: build passes, **90 tests pass**, lint has no errors, zero console errors. Demo audit **26/26 at 402×874, 360×800 and 1440×900** (ring on target, bubble off the target, target fully visible).
+
+**Decisions**
+- Kept the Library banner's red app-icon tile: it is the module's glyph (like an app icon), not a decorative tint. Everything else on the banner is neutral.
+- Teal stays where it signals trust or status: the deposit amount, the "Recommended" desk badge, verified seal, on-time stats, selected handover icon and ticked starter tiles.
+- The due ring card is kept as is (it is the on-loan screen's main status) and is still the 4.3 demo target.
+- Wireframes (`src/features/wireframes/`) were not edited. They share the tokens, so they pick up the new type scale.
+- My first "before" screenshots of guided-demo states caught hand-off cards; the screenshot script was fixed to drive the runner directly for the "after" set.
+
 ## Final punch list (what's left / known issues)
 - **Live camera on a real phone over HTTPS** (ghost overlay with `getUserMedia`) is still untested on a device; desktop and headless runs use the sample photos and gallery picker.
 - ~~Confirm Lighthouse on the live URL~~ → **live Pages URL, mobile, default throttling: performance 90, accessibility 100** (FCP 2.0 s, LCP 2.1 s, CLS 0). Live link verified logged out: both phones, guided demo, og.png 200, no console errors.

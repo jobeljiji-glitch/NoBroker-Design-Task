@@ -112,3 +112,10 @@
 .demo-strip__btn--resume { background: var(--brand-50); color: var(--brand-600); }
 .demo-strip__btn::after { content: ''; position: absolute; inset: -8px -2px; }
 .surface.surface--strip { --safe-top: 0px; }
+
+/* P16: demo chrome on the app's type scale, lighter than the app */
+.coach__title { font-size: 15px; line-height: 20px; font-weight: 600; letter-spacing: 0; }
+.coach__text { font-size: 14px; line-height: 19px; }
+.coach__count { font-size: 12px; font-weight: 600; }
+.welcome__title { font-size: 22px; line-height: 28px; }
+.handoff-card__inner b { font-size: 20px; line-height: 26px; }

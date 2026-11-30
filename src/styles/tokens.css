@@ -26,13 +26,17 @@
 
   /* Type */
   --font: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --fs-display: 28px; --lh-display: 34px;
-  --fs-h1: 22px;      --lh-h1: 28px;
-  --fs-h2: 18px;      --lh-h2: 24px;
-  --fs-body: 15px;    --lh-body: 22px;
-  --fs-caption: 13px; --lh-caption: 18px;
-  --fs-micro: 11px;   --lh-micro: 14px;
-  --fs-otp: 40px;     --lh-otp: 48px;
+  /* P16 scale (iOS HIG / Material 3 at mobile density). Old names map onto it:
+     display = title-large · h1 = title · h2 = headline · caption = footnote · micro = caption */
+  --fs-display: 26px; --lh-display: 32px;   /* title-large: tab-root titles */
+  --fs-h1: 20px;      --lh-h1: 26px;        /* title: hero of a pushed screen */
+  --fs-h2: 17px;      --lh-h2: 22px;        /* headline: section headers */
+  --fs-body: 15px;    --lh-body: 21px;      /* body / body-strong */
+  --fs-subhead: 14px; --lh-subhead: 19px;   /* subhead: secondary lines */
+  --fs-caption: 13px; --lh-caption: 18px;   /* footnote: meta, helper */
+  --fs-micro: 11px;   --lh-micro: 14px;     /* caption: eyebrows, tags */
+  --fs-amount: 22px;  --lh-amount: 28px;    /* amount: ₹ on summary cards */
+  --fs-otp: 36px;     --lh-otp: 44px;
 
   /* Space (4/8 grid) */
   --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 20px; --s-6: 24px; --s-8: 32px; --s-10: 40px; --s-12: 48px;
@@ -57,14 +61,17 @@
 }
 
 /* Type utilities */
-.t-display { font-size: var(--fs-display); line-height: var(--lh-display); font-weight: 700; letter-spacing: -0.4px; }
-.t-h1 { font-size: var(--fs-h1); line-height: var(--lh-h1); font-weight: 700; letter-spacing: -0.2px; }
-.t-h2 { font-size: var(--fs-h2); line-height: var(--lh-h2); font-weight: 600; }
+.t-display, .t-title-large { font-size: var(--fs-display); line-height: var(--lh-display); font-weight: 700; letter-spacing: -0.3px; }
+.t-h1, .t-title { font-size: var(--fs-h1); line-height: var(--lh-h1); font-weight: 700; letter-spacing: -0.2px; }
+.t-h2, .t-headline { font-size: var(--fs-h2); line-height: var(--lh-h2); font-weight: 600; letter-spacing: -0.1px; }
+.t-subhead { font-size: var(--fs-subhead); line-height: var(--lh-subhead); font-weight: 400; }
+.t-footnote { font-size: var(--fs-caption); line-height: var(--lh-caption); font-weight: 500; }
+.t-amount { font-size: var(--fs-amount); line-height: var(--lh-amount); font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.2px; }
 .t-body { font-size: var(--fs-body); line-height: var(--lh-body); font-weight: 400; }
 .t-body-strong { font-size: var(--fs-body); line-height: var(--lh-body); font-weight: 600; }
 .t-caption { font-size: var(--fs-caption); line-height: var(--lh-caption); font-weight: 500; }
-.t-micro { font-size: var(--fs-micro); line-height: var(--lh-micro); font-weight: 600; letter-spacing: .4px; text-transform: uppercase; }
-.t-otp { font-size: var(--fs-otp); line-height: var(--lh-otp); font-weight: 700; letter-spacing: .3em; font-variant-numeric: tabular-nums; }
+.t-micro { font-size: var(--fs-micro); line-height: var(--lh-micro); font-weight: 600; letter-spacing: .3px; text-transform: uppercase; }
+.t-otp { font-size: var(--fs-otp); line-height: var(--lh-otp); font-weight: 700; letter-spacing: .24em; font-variant-numeric: tabular-nums; }
 .t-muted { color: var(--ink-500); }
 
 /* Wireframe theme (used on /#/wireframes) */

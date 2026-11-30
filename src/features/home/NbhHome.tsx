@@ -8,7 +8,7 @@ import { copy } from '../../content/copy'
 import { istHour } from '../../lib/format'
 import { useAsksICanHelp, useClock } from '../../store/hooks'
 import { useHood } from '../../store/useHood'
-import { Card, Img, Screen, TabBar, Tag, useToast } from '../../ui'
+import { Card, Screen, TabBar, Tag, useToast } from '../../ui'
 import { BellButton } from '../shell/LibraryTabs'
 import { greetingFor, useMeHere } from '../shell/phoneRole'
 import './home.css'
@@ -39,7 +39,6 @@ export function NbhHome() {
   const listed = useMemo(() => items.filter((i) => i.status === 'listed'), [items])
   const canHelp = useAsksICanHelp(me.id)
   const notInPrototype = () => toast({ text: 'Part of NoBrokerHood. Not in this prototype.' })
-  const covers = ['drill', 'tent', 'projector'].map((id) => listed.find((i) => i.id === id)).filter((i) => i !== undefined)
 
   return (
     <div className="nbh">
@@ -63,10 +62,7 @@ export function NbhHome() {
           <span className="nbh-lib__icon"><BooksIcon size={28} weight="fill" /></span>
           <span className="nbh-lib__text">
             <span className="nbh-lib__title">{copy.brand.tile} <Tag kind="new">NEW</Tag></span>
-            <span className="t-caption nbh-lib__sub">{copy.brand.tileSub} · {listed.length} things to borrow</span>
-          </span>
-          <span className="nbh-lib__covers" aria-hidden>
-            {covers.map((i) => <Img key={i.id} src={i.photos[0]} alt="" ratio="1 / 1" radius="10px" className="nbh-lib__cover" />)}
+            <span className="t-caption nbh-lib__sub">{listed.length} things to borrow from neighbours</span>
           </span>
           <CaretRightIcon size={18} className="nbh-lib__chev" />
         </button>
@@ -74,7 +70,7 @@ export function NbhHome() {
         <div className="nbh-tiles">
           {STATIC_TILES.map((t) => (
             <button key={t.key} className="nbh-tile" onClick={notInPrototype}>
-              <span className="nbh-tile__icon"><t.icon size={26} /></span>
+              <span className="nbh-tile__icon"><t.icon size={24} /></span>
               <span className="nbh-tile__label">{t.label}</span>
             </button>
           ))}
@@ -90,14 +86,7 @@ export function NbhHome() {
             <CaretRightIcon size={18} className="nbh-card__chev" />
           </Card>
         ) : (
-          <section className="nbh-how" aria-label="How Hood Library works">
-            <h2 className="t-micro t-muted nbh-sec">How Hood Library works</h2>
-            <ol className="nbh-how__steps">
-              <li><span className="nbh-how__n">1</span><b>Find it nearby</b><span>Or ask the society</span></li>
-              <li><span className="nbh-how__n">2</span><b>Collect at the desk</b><span>With a code, like a parcel</span></li>
-              <li><span className="nbh-how__n">3</span><b>Return it</b><span>Deposit released</span></li>
-            </ol>
-          </section>
+null
         )}
 
         <h2 className="t-micro t-muted nbh-sec">Notices</h2>

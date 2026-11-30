@@ -1,19 +1,18 @@
 import { useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
-import { CalendarBlankIcon, CameraIcon, ChatCircleDotsIcon, DoorOpenIcon, LightningIcon, MapPinIcon, ShieldCheckIcon } from '@phosphor-icons/react'
+import { CalendarBlankIcon, ChatCircleDotsIcon, CheckIcon, DoorOpenIcon, InfoIcon, LightningIcon, MapPinIcon, ShieldCheckIcon } from '@phosphor-icons/react'
 import { planDays, planFromParams, planTimes, type Plan } from '../../domain/booking'
 import { canBorrow, ownerDisplay } from '../../domain/rules'
 import type { Item } from '../../domain/types'
 import { copy } from '../../content/copy'
 import { dayTime, inr, plural } from '../../lib/format'
 import { useHood } from '../../store/useHood'
-import { Button, Card, DepositCard, EmptyState, Img, InfoRow, Screen, Section, StickyCTA, Tag, TopBar, useToast } from '../../ui'
+import { Button, Card, DepositCard, EmptyState, Img, InfoRow, Screen, Section, Sheet, StickyCTA, TopBar, useToast } from '../../ui'
 import { useBack } from '../shell/nav'
 import { useDiscoverCtx } from '../explore/discoverKit'
 import { UpiSheet, type DepositMode } from './UpiSheet'
 import './book.css'
 
-const PROTECT_ICONS = { Camera: CameraIcon, ShieldCheck: ShieldCheckIcon, ChatCircleDots: ChatCircleDotsIcon } as const
 
 /** Review & request (spec 7): summary, deposit held not paid, how you're protected, one consent line (R3), UPI. */
 export function ReviewScreen() {
@@ -25,6 +24,7 @@ export function ReviewScreen() {
   const { items, residents, me, now } = useDiscoverCtx()
   const [upi, setUpi] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [depInfo, setDepInfo] = useState(false)
   const item = items.find((i) => i.id === id)
   const ids = (params.get('items') ?? '').split(',').filter(Boolean)
   const all = (ids.length > 1 ? ids.map((x) => items.find((i) => i.id === x)) : [item]).filter((i): i is Item => !!i)
@@ -88,18 +88,15 @@ export function ReviewScreen() {
             <span className="review-item__text">
               <span className="t-body-strong">{l.i.title}</span>
               <span className="t-caption t-muted">{l.owner ? ownerDisplay(l.owner, false).name : ''}{l.mode !== plan.mode ? ' · doorstep (too big for the desk)' : ''}</span>
-              <span className="review-item__tags">
-                {l.i.pricePerDay ? <Tag kind="price">{inr(l.i.pricePerDay)}/day</Tag> : <Tag kind="free">Free</Tag>}
-                {l.can.instant ? <Tag kind="share" icon={LightningIcon}>Instant</Tag> : <Tag kind="neutral">Owner approves</Tag>}
-              </span>
+              <span className="t-caption review-item__terms">{l.i.pricePerDay ? `${inr(l.i.pricePerDay)}/day` : 'Free'} · {l.can.instant ? 'Instant book' : 'Owner approves'}</span>
             </span>
           </div>
         ))}
         <div className="review-rows">
           <InfoRow icon={CalendarBlankIcon}><b>{dayTime(t.from)}</b> → <b>{dayTime(t.to)}</b> · {plural(days, 'day')}</InfoRow>
           {plan.mode === 'desk'
-            ? <InfoRow icon={MapPinIcon} tone="share">{desk} · collect any time 7 am–11 pm{plan.urgent ? '' : ` from ${plan.slot}`}. No need to meet.</InfoRow>
-            : <InfoRow icon={DoorOpenIcon}>{plan.urgent ? 'Doorstep in about an hour' : `Doorstep, ${plan.slot}–${addHalf(plan.slot)}`}. You'll see the flat number once they say yes.</InfoRow>}
+            ? <InfoRow icon={MapPinIcon}>{desk} · from {plan.urgent ? 'now' : plan.slot}, any time to 11 pm</InfoRow>
+            : <InfoRow icon={DoorOpenIcon}>{plan.urgent ? 'Doorstep in about an hour' : `Doorstep, ${plan.slot}–${addHalf(plan.slot)}`} · flat shown once they say yes</InfoRow>}
           {note && <InfoRow icon={ChatCircleDotsIcon}>“{note}”</InfoRow>}
         </div>
       </Card>
@@ -111,20 +108,29 @@ export function ReviewScreen() {
         </Card>
       )}
 
-      <Section title="Deposit" className="item-sec">
-        <DepositCard
-          amount={inr(deposit)}
-          status={deposit ? 'held' : 'none'}
-          onInfo={() => toast({ text: copy.lender.whyDeposit, tone: 'info' })}
-          ledger={deposit ? [{ label: 'Blocked when the owner says yes', amount: inr(deposit) }, { label: 'Released after the return (or 24 h later, automatically)', amount: inr(deposit), tone: 'released' }] : []}
-        />
-      </Section>
+      {/* one deposit line; the ledger moves into the ⓘ sheet (class "deposit" kept: guided-demo target) */}
+      <div className={`deposit review-deposit${deposit ? '' : ' deposit--none'}`}>
+        <ShieldCheckIcon size={20} weight="fill" className="review-deposit__icon" />
+        <span className="review-deposit__text">
+          {deposit ? <><b className="tnum">{inr(deposit)} held</b> via UPI Reserve Pay · not paid</> : <><b>No deposit</b> · worth under ₹1,500</>}
+        </span>
+        {deposit > 0 && <button className="review-deposit__info" onClick={() => setDepInfo(true)} aria-label="How the deposit works"><InfoIcon size={18} /></button>}
+      </div>
 
       <Section title="How you're protected" className="item-sec">
-        <div className="item-rules">
-          {copy.protection.map((row) => <InfoRow key={row.text} icon={PROTECT_ICONS[row.icon as keyof typeof PROTECT_ICONS] ?? ShieldCheckIcon} tone="share">{row.text}</InfoRow>)}
-        </div>
+        <ul className="review-protect">
+          {copy.protection.map((row) => <li key={row.text}><CheckIcon size={16} weight="bold" /> {row.text}</li>)}
+        </ul>
       </Section>
+
+      <Sheet open={depInfo} onClose={() => setDepInfo(false)} title="How the deposit works">
+        <DepositCard
+          amount={inr(deposit)}
+          status="held"
+          ledger={[{ label: 'Blocked when the owner says yes', amount: inr(deposit) }, { label: 'Released after the return (or 24 h later, automatically)', amount: inr(deposit), tone: 'released' }]}
+        />
+        <p className="t-subhead t-muted review-why">{copy.lender.whyDeposit}</p>
+      </Sheet>
 
       <UpiSheet open={upi} onClose={() => setUpi(false)} deposit={deposit} rent={rent} onDone={submit} />
     </Screen>

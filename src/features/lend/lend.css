@@ -49,3 +49,7 @@
 .lazy-row__text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .earn { display: flex; justify-content: space-between; align-items: center; padding: 14px; border-radius: var(--r-card); background: var(--share-50); }
 .screen__body > .switch-row { margin-top: 16px; }
+/* P16: the reach stat is information, not a tinted banner */
+.st-count { background: var(--bg-soft); }
+.st-count b { color: var(--ink-900); }
+.st-count b { font-size: var(--fs-amount); line-height: var(--lh-amount); }

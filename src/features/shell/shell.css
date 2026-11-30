@@ -134,3 +134,6 @@
 .screen-fallback { flex: 1; background: var(--bg); }
 .notif-caught { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 4px 0 12px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--share); }
 .notif-group__label { font-size: 13px; letter-spacing: .04em; }
+/* P16: lead cards lose their coloured icon tiles; icons sit in neutral wells */
+.lead-card__icon, .lead-card__icon--brand { background: var(--bg-soft); color: var(--ink-700); }
+.lead-card__text .t-caption { font-size: var(--fs-subhead); line-height: var(--lh-subhead); }

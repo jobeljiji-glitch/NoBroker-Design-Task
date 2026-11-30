@@ -28,7 +28,7 @@
 .sup-photos figure { position: relative; display: flex; flex-direction: column; gap: 4px; }
 .sup-photos img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 12px; }
 .sup-photos figcaption { font-size: 11px; line-height: 14px; color: var(--ink-500); }
-.sup-photos .pk-pin { width: 20px; height: 20px; margin: -10px 0 0 -10px; font-size: 10px; }
+.sup-photos .pk-pin { width: 20px; height: 20px; margin: -10px 0 0 -10px; font-size: 11px; }
 .sup-rules { display: flex; flex-direction: column; gap: 8px; font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--ink-700); }
 .sup-rules b { color: var(--ink-900); }
 .problem-card { display: flex; gap: 10px; }

@@ -39,9 +39,9 @@ export function ProfileTab() {
   const earned = badges(me)
 
   return (
-    <Screen top={<TopBar large title="Profile" subtitle="What neighbours see about you is only ever positive." right={<BellButton />} />}>
+    <Screen top={<TopBar large title="Profile" right={<BellButton />} />}>
       <header className="pf-head">
-        <Avatar src={me.avatar} name={me.name} size={72} />
+        <Avatar src={me.avatar} name={me.name} size={64} />
         <div className="pf-head__text">
           <h2 className="pf-head__name">{me.name} <SealCheckIcon size={20} weight="fill" className="pf-head__verified" aria-label="Verified resident" /></h2>
           <p className="pf-head__meta">{me.flat} · {me.occupancy === 'owner' ? 'Owner' : 'Tenant'} · Moved in {MONTHS[since.getMonth()]} {since.getFullYear()}</p>

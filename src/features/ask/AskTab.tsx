@@ -42,7 +42,7 @@ export function AskTab() {
   }
 
   return (
-    <Screen top={<TopBar large title="Ask" subtitle="Can't find it? Neighbours who have one get a quiet ping." right={<BellButton />} />}>
+    <Screen top={<TopBar large title="Ask" right={<BellButton />} />}>
       <Card tone="brand">
         <div className="lead-card">
           <span className="lead-card__icon lead-card__icon--brand"><ChatsCircleIcon size={24} weight="fill" /></span>

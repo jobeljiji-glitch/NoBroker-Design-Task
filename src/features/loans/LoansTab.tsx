@@ -31,7 +31,7 @@ export function LoansTab() {
   const activeCount = (sd: Side) => mine[sd].filter((l) => l.state !== 'closed').length
 
   return (
-    <Screen top={<TopBar large title="My Loans" subtitle="Everything you've borrowed and lent, one timeline each." right={<BellButton />} />}>
+    <Screen top={<TopBar large title="My Loans" right={<BellButton />} />}>
       <Segmented
         id="loans-side"
         value={side}

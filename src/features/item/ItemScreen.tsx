@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import {
-  ArrowSquareOutIcon, BellRingingIcon, CalendarBlankIcon, CheckIcon, CurrencyInrIcon, DoorIcon, HandshakeIcon, LightningIcon, MapPinIcon,
+  ArrowSquareOutIcon, BellRingingIcon, CalendarBlankIcon, InfoIcon, CheckIcon, CurrencyInrIcon, DoorIcon, HandshakeIcon, LightningIcon, MapPinIcon,
   PackageIcon, PauseCircleIcon, ShareNetworkIcon, ShieldCheckIcon, SparkleIcon, UsersThreeIcon, WarningCircleIcon, WrenchIcon,
 } from '@phosphor-icons/react'
 import { serviceOffers } from '../../data/seed'
@@ -11,7 +11,7 @@ import type { Item } from '../../domain/types'
 import { copy } from '../../content/copy'
 import { addDays, dayKey, diffDays, type DayKey } from '../../lib/dateKeys'
 import { day, inr, plural } from '../../lib/format'
-import { Button, Card, EmptyState, IconButton, InfoRow, OwnerCard, AvailabilityStrip, Screen, Section, StickyCTA, Tag, TopBar, useToast } from '../../ui'
+import { Button, Card, EmptyState, IconButton, OwnerCard, AvailabilityStrip, Screen, Section, StickyCTA, Tag, TopBar, useToast } from '../../ui'
 import { useBack } from '../shell/nav'
 import { ItemTile, useDiscoverCtx, useRangeParam } from '../explore/discoverKit'
 import { OwnerSheet } from './OwnerSheet'
@@ -114,8 +114,6 @@ export function ItemScreen() {
         <div className="item-head__tags">
           <Tag kind="neutral" icon={SparkleIcon}>{CONDITION[item.condition]}</Tag>
           <Tag kind={item.size === 'L' ? 'bulky' : 'neutral'} icon={PackageIcon}>{SIZE[item.size]}</Tag>
-          {item.pricePerDay > 0 ? <Tag kind="price">{inr(item.pricePerDay)}/day</Tag> : <Tag kind="free">Free</Tag>}
-          {can.instant && <Tag kind="share" icon={LightningIcon}>Instant book</Tag>}
         </div>
       </div>
 
@@ -145,18 +143,19 @@ export function ItemScreen() {
         <div data-demo="owner-card"><OwnerCard owner={owner} revealed={mine} onClick={() => setOwnerOpen(true)} /></div>
       </Section>
 
-      <Section title="How it works" className="item-sec">
-        <div className="item-rules">
-          <InfoRow icon={CalendarBlankIcon}>{copy.rules.maxDays(item.maxDays)}</InfoRow>
-          <InfoRow icon={ShieldCheckIcon} tone="share">{item.deposit ? copy.rules.deposit(inr(item.deposit)) : `${copy.rules.noDeposit} (worth under ${inr(1500)})`}</InfoRow>
-          <InfoRow icon={CurrencyInrIcon}>{item.pricePerDay ? `${inr(item.pricePerDay)}/day, paid via UPI after approval` : copy.rules.free}</InfoRow>
+      <Section title="The basics" className="item-sec">
+        <dl className="item-facts">
+          <div><CalendarBlankIcon size={20} /><dt>Lend</dt><dd>Up to {plural(item.maxDays, 'day')}</dd></div>
+          <div className={item.deposit ? 'is-trust' : undefined}><ShieldCheckIcon size={20} /><dt>Deposit</dt><dd className="tnum">{item.deposit ? `${inr(item.deposit)} held` : 'None'}</dd></div>
+          <div><CurrencyInrIcon size={20} /><dt>Price</dt><dd className="tnum">{item.pricePerDay ? `${inr(item.pricePerDay)}/day` : 'Free'}</dd></div>
           {deskOk.ok && item.handover.includes('desk')
-            ? <InfoRow icon={MapPinIcon} tone="share">Security desk at Tower {owner.tower}{item.handover.includes('doorstep') ? ' or doorstep' : ''}. No need to meet.</InfoRow>
-            : <InfoRow icon={DoorIcon}>Doorstep only · {item.size === 'L' ? 'too big for the desk shelf' : 'the owner hands it over in person'}</InfoRow>}
-          <InfoRow icon={item.approval === 'instant_reliable' ? LightningIcon : HandshakeIcon}>
-            {item.approval === 'instant_reliable' ? copy.rules.instant : 'The owner approves each request · usually within the hour'}
-          </InfoRow>
-        </div>
+            ? <div><MapPinIcon size={20} /><dt>Handover</dt><dd>{item.handover.includes('doorstep') ? 'Desk or doorstep' : `Tower ${owner.tower} desk`}</dd></div>
+            : <div><DoorIcon size={20} /><dt>Handover</dt><dd>Doorstep only</dd></div>}
+        </dl>
+        <p className="item-approval">
+          {item.approval === 'instant_reliable' ? <LightningIcon size={16} weight="fill" /> : <HandshakeIcon size={16} />}
+          {can.instant ? 'Instant book for you · no waiting' : item.approval === 'instant_reliable' ? copy.rules.instant : 'Owner approves · usually within the hour'}
+        </p>
       </Section>
 
       <Section title="What's included" className="item-sec">
@@ -169,7 +168,9 @@ export function ItemScreen() {
         <Section title="From the owner" className="item-sec">
           {item.ownerNote && <p className="item-note">“{item.ownerNote}”</p>}
           {item.knownMarks.length > 0 && (
-            <p className="t-caption t-muted item-marks"><WarningCircleIcon size={16} /> Known marks: {item.knownMarks.map((m) => m.note).join(' · ')}. Already on record, so they're never counted against you.</p>
+            <button className="t-caption t-muted item-marks" onClick={() => toast({ text: 'Known marks are on record from the start, so they are never counted against you.', tone: 'info' })}>
+              <WarningCircleIcon size={16} /> Known marks: {item.knownMarks.map((m) => m.note).join(' · ')} <InfoIcon size={14} aria-label="Why this matters" />
+            </button>
           )}
         </Section>
       )}
@@ -181,15 +182,11 @@ export function ItemScreen() {
       )}
 
       {offer && !mine && (
-        <Card tone="white" className="item-sec item-offer">
-          <span className="item-offer__icon"><WrenchIcon size={20} /></span>
-          <span className="item-offer__text">
-            <span className="t-micro t-muted">Or get it done</span>
-            <span className="t-body-strong">{offer.title}</span>
-            <span className="t-caption t-muted">{offer.body}</span>
-          </span>
-          <Button variant="tertiary" size="S" iconRight={ArrowSquareOutIcon} onClick={() => toast({ text: 'Opens NoBroker Home Services. Not in this prototype.' })}>See</Button>
-        </Card>
+        <button className="item-sec item-offer" onClick={() => toast({ text: 'Opens NoBroker Home Services. Not in this prototype.' })}>
+          <WrenchIcon size={20} className="item-offer__ic" />
+          <span className="item-offer__text"><b>{offer.title}</b> · NoBroker</span>
+          <ArrowSquareOutIcon size={16} className="item-offer__go" />
+        </button>
       )}
 
       {similar.length > 0 && (!can.ok || item.status === 'paused' || (range.keys.from && !avail.free)) && (

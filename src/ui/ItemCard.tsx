@@ -1,4 +1,4 @@
-import { PackageIcon, ShieldCheckIcon } from '@phosphor-icons/react'
+import { PackageIcon } from '@phosphor-icons/react'
 import clsx from 'clsx'
 import { Avatar, Img } from './Img'
 import { Tag } from './Chip'
@@ -22,12 +22,13 @@ export interface ItemCardProps {
 const inr = (n: number) => '₹' + n.toLocaleString('en-IN')
 
 export function ItemCard({ photo, title, brandModel, owner, availability, pricePerDay, deposit, bulky, atDesk, onClick, variant = 'large' }: ItemCardProps) {
-  const tags = (
-    <>
-      {pricePerDay > 0 ? <Tag kind="price">{inr(pricePerDay)}/day</Tag> : <Tag kind="free">Free</Tag>}
-      {deposit > 0 ? <Tag kind="deposit" icon={ShieldCheckIcon}>{inr(deposit)} held</Tag> : <Tag kind="neutral">No deposit</Tag>}
-      {bulky && <Tag kind="bulky">Bulky</Tag>}
-    </>
+  // P16: price and deposit as one plain line (not chips); at most one status chip per card.
+  const terms = (
+    <span className="t-caption item-card__terms tnum">
+      <b>{pricePerDay > 0 ? `${inr(pricePerDay)}/day` : 'Free'}</b>
+      {' · '}{deposit > 0 ? <span className="item-card__held">{inr(deposit)} held</span> : 'No deposit'}
+      {bulky && ' · Bulky'}
+    </span>
   )
   const ownerLine = (
     <span className="item-card__owner">
@@ -44,8 +45,8 @@ export function ItemCard({ photo, title, brandModel, owner, availability, priceP
           {ownerLine}
           <span className="item-card__tags">
             <Tag kind={availability.ready ? 'available' : 'later'}>{availability.label}</Tag>
-            {tags}
           </span>
+          {terms}
         </span>
       </button>
     )
@@ -63,7 +64,7 @@ export function ItemCard({ photo, title, brandModel, owner, availability, priceP
         <span className="t-body-strong item-card__title">{title}</span>
         {brandModel && <span className="t-caption t-muted item-card__brand">{brandModel}</span>}
         {ownerLine}
-        <span className="item-card__tags">{tags}</span>
+        {terms}
       </span>
     </button>
   )

@@ -56,3 +56,18 @@
 .nbh-how__n { width: 24px; height: 24px; border-radius: 8px; display: grid; place-items: center; margin-bottom: 6px; background: var(--brand-50); color: var(--brand-600); font-size: 13px; font-weight: 700; }
 .nbh-how__steps b { font-size: 13px; line-height: 18px; color: var(--ink-900); }
 .nbh-how__steps li > span:last-child { font-size: 12px; line-height: 16px; color: var(--ink-500); }
+
+/* P16: calmer home — clean Library banner, compact service tiles */
+.nbh-lib { gap: 14px; }
+.nbh-lib__icon { width: 48px; height: 48px; border-radius: 14px; box-shadow: none; }
+.nbh-lib__icon svg { width: 26px; height: 26px; }
+.nbh-lib__title { font-size: var(--fs-h2); line-height: var(--lh-h2); font-weight: 600; }
+.nbh-lib__sub { font-size: var(--fs-subhead); line-height: var(--lh-subhead); color: var(--ink-500); }
+.nbh-tiles { gap: 8px; }
+.nbh-tile { gap: 6px; padding: 12px 4px 10px; box-shadow: inset 0 0 0 1px var(--line); }
+.nbh-tile__icon { width: 44px; height: 44px; border-radius: 12px; }
+.nbh-tile__label { font-size: 13px; line-height: 18px; font-weight: 500; color: var(--ink-900); }
+.nbh-card { box-shadow: inset 0 0 0 1px var(--line); }
+.nbh-lib { background: var(--bg); box-shadow: inset 0 0 0 1px var(--line); padding: 14px 12px 14px 14px; }
+.nbh-lib__chev { color: var(--ink-300); }
+.nbh-card__icon, .nbh-card__icon--info, .nbh-card__icon--brand, .nbh-card__icon--share { background: var(--bg-soft); color: var(--ink-700); }

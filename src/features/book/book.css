@@ -62,3 +62,41 @@
 .book-return { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 14px; background: var(--bg-soft); }
 .book-return > span { display: flex; flex-direction: column; }
 .book-return b { font-size: 15px; line-height: 20px; }
+
+/* P16: the whole sheet fits at 874 px — compact dates, radio rows, one chip row */
+.book-item { padding: 10px 12px; background: var(--bg); box-shadow: inset 0 0 0 1px var(--line); }
+.book-sec { margin-top: 20px; gap: 10px; }
+.book-sec__head { align-items: center; }
+.book-dates { display: flex; align-items: center; gap: 8px; }
+.book-date { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 8px 14px; border-radius: 12px; background: var(--bg); box-shadow: inset 0 0 0 1px var(--ink-300); text-align: left; }
+.book-date b { font-size: 15px; line-height: 20px; font-weight: 600; }
+.book-date:disabled { opacity: .5; }
+.book-dates__arrow { color: var(--ink-500); flex-shrink: 0; }
+.book-modes { gap: 0; border-radius: 14px; box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; }
+.book-modes .handover { border-radius: 0; box-shadow: none; background: var(--bg); }
+.book-modes .handover + .handover { border-top: 1px solid var(--line); }
+.book-modes .handover.is-selected { background: var(--bg); box-shadow: none; }
+.book-modes .handover__main { min-height: 56px; padding: 8px 14px; gap: 12px; }
+.book-modes .handover__icon { width: 36px; height: 36px; border-radius: 10px; background: var(--bg-soft); color: var(--ink-700); box-shadow: none; }
+.book-modes .handover.is-selected .handover__icon { background: var(--share-50); color: var(--share); }
+.book-modes .handover__icon svg { width: 20px; height: 20px; }
+.book-modes .handover__text .t-caption { display: block; }
+.book-urgent { padding: 10px 14px; border-radius: 12px; }
+.book-urgent.is-on { box-shadow: none; }
+.book-slots--row { flex-wrap: nowrap; overflow-x: auto; margin: 0 calc(var(--page-x) * -1); padding: 2px var(--page-x); scrollbar-width: none; }
+.book-slots--row::-webkit-scrollbar { display: none; }
+.book-slots--row .chip { flex-shrink: 0; }
+.book-addnote { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 14px; font-weight: 600; color: var(--ink-700); }
+.book-addnote .t-muted { font-weight: 400; }
+
+/* P16 review: one summary card, one deposit line, compact protection checklist */
+.review-item__terms { color: var(--ink-500); }
+.review-deposit { flex-direction: row; align-items: center; gap: 10px; padding: 12px 14px; margin-top: 12px; border-radius: 14px; }
+.review-deposit__icon { color: var(--share); flex-shrink: 0; }
+.review-deposit__text { flex: 1; min-width: 0; font-size: 14px; line-height: 19px; color: var(--ink-700); }
+.review-deposit__text b { color: var(--share); font-weight: 600; }
+.review-deposit__info { width: 44px; height: 44px; margin: -12px -12px -12px 0; display: grid; place-items: center; color: var(--ink-500); flex-shrink: 0; }
+.review-protect { display: flex; flex-direction: column; gap: 8px; }
+.review-protect li { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; line-height: 19px; color: var(--ink-700); }
+.review-protect svg { color: var(--share); flex-shrink: 0; margin-top: 2px; }
+.review-why { margin-top: 12px; }

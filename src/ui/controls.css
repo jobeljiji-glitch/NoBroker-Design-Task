@@ -49,7 +49,7 @@
   position: absolute; top: 6px; right: 5px;
   min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px;
   background: var(--brand); color: #fff; border: 2px solid var(--bg);
-  font-size: 10px; font-weight: 700; line-height: 14px; text-align: center;
+  font-size: 11px; font-weight: 700; line-height: 14px; text-align: center;
 }
 .icon-btn__badge:empty { min-width: 12px; width: 12px; height: 12px; padding: 0; top: 9px; right: 9px; }
 
@@ -109,7 +109,7 @@
 .tabbar__badge {
   position: absolute; top: -2px; right: 8px; z-index: 2;
   min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px;
-  background: var(--brand); color: #fff; font-size: 10px; line-height: 16px; font-weight: 700;
+  background: var(--brand); color: #fff; font-size: 11px; line-height: 16px; font-weight: 700;
   border: 1.5px solid #fff; box-sizing: content-box;
 }
 
@@ -191,7 +191,7 @@
   position: absolute; right: -2px; bottom: -2px;
   width: 18px; height: 18px; border-radius: 50%;
   background: var(--share); color: #fff; border: 2px solid var(--bg);
-  font-size: 10px; line-height: 14px; text-align: center; font-weight: 700; box-sizing: border-box;
+  font-size: 11px; line-height: 14px; text-align: center; font-weight: 700; box-sizing: border-box;
 }
 .avatar--ring-share { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--share); }
 .avatar--ring-brand { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--brand); }
@@ -260,8 +260,8 @@ button.pk-progress__seg::after { inset: -10px 0; }
 .topbar__back-label { display: inline-flex; align-items: center; gap: 2px; height: 44px; padding: 0 8px 0 4px; font-size: 16px; font-weight: 500; color: var(--brand-600); }
 .topbar--large .topbar__row { min-height: 44px; }
 .topbar--large .topbar__row > span:first-child { min-width: 44px; }
-.topbar__hero h1 { font-size: 28px; line-height: 34px; }
-.topbar__hero p { font-size: 15px; line-height: 20px; }
+
+
 /* Sticky CTA summary (price / deposit on the left of the primary button), shared by every screen */
 .cta-aside { display: flex; flex-direction: column; max-width: 140px; }
 .cta-aside b { font-size: 16px; line-height: 20px; }

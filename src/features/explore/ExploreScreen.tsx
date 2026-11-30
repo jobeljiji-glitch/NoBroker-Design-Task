@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { m as motion } from 'motion/react'
-import { ArrowDownIcon, ChatsCircleIcon, MagnifyingGlassIcon } from '@phosphor-icons/react'
+import { ArrowDownIcon, CaretRightIcon, ChatsCircleIcon, MagnifyingGlassIcon } from '@phosphor-icons/react'
 import { bundles, categories } from '../../data/seed'
 import { freeForHours } from '../../domain/discover'
 import { copy } from '../../content/copy'
@@ -11,6 +11,7 @@ import { AskCard, BundleCard, Button, Card, CategoryTile, ItemCardSkeleton, Scre
 import { BellButton } from '../shell/LibraryTabs'
 import { useBack } from '../shell/nav'
 import { ItemTile, useDiscoverCtx, useListed } from './discoverKit'
+import './explore.css'
 
 const PULL = 64
 
@@ -55,7 +56,7 @@ export function ExploreScreen() {
   }
 
   return (
-    <Screen top={<TopBar large onBack={back} backLabel="NoBrokerHood" eyebrow={society.name} title={copy.brand.module} subtitle={`${listed.length} things to borrow from neighbours`} right={<BellButton />} />}>
+    <Screen top={<TopBar large onBack={back} backLabel="NoBrokerHood" eyebrow={society.name} title={copy.brand.module} right={<BellButton />} />}>
       <div className="ptr" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onPointerLeave={onUp}>
         <motion.div className="ptr__hint" animate={{ height: refreshing ? 36 : pull, opacity: refreshing || pull > 8 ? 1 : 0 }} transition={{ duration: pull === 0 ? 0.2 : 0 }}>
           <ArrowDownIcon size={16} style={{ transform: `rotate(${pull >= PULL || refreshing ? 180 : 0}deg)` }} />
@@ -67,7 +68,6 @@ export function ExploreScreen() {
         </button>
 
         <Section title={copy.explore.readyToday} className="explore-sec" demo="ready-today">
-          <p className="t-caption t-muted explore-lead">Desk handover in your tower: no need to meet. Collect any time 7 am–11 pm with a code.</p>
           <div className="h-scroll">
             {refreshing
               ? [0, 1].map((n) => <div key={n} className="explore-card"><ItemCardSkeleton /></div>)
@@ -102,7 +102,7 @@ export function ExploreScreen() {
                 return (
                   <div key={a.id} className="explore-ask">
                     <AskCard who={by.firstName} avatar={by.avatar} tower={by.tower} text={a.text} when={relative(a.createdAt, now)} sentTo={a.sentTo}
-                      secondary="I have one" onSecondary={() => navigate(`/library/lend/new?fromAsk=${a.id}`)} />
+                      secondary="Can you help?" onSecondary={() => navigate(`/library/ask/${a.id}`)} />
                   </div>
                 )
               })}
@@ -110,15 +110,13 @@ export function ExploreScreen() {
           </Section>
         )}
 
-        <Card tone="share" className="explore-sec">
-          <div className="lead-card">
-            <span className="lead-card__icon"><ChatsCircleIcon size={24} weight="fill" /></span>
-            <span className="lead-card__text">
-              <span className="t-h2">{copy.explore.askCta.title}</span>
-              <span className="t-caption t-muted">{copy.explore.askCta.body}</span>
-              <Button size="M" onClick={() => navigate('/library/ask/new')}>{copy.explore.askCta.cta}</Button>
-            </span>
-          </div>
+        <Card tone="white" className="explore-sec explore-askrow" onClick={() => navigate('/library/ask/new')}>
+          <span className="explore-askrow__icon"><ChatsCircleIcon size={20} /></span>
+          <span className="explore-askrow__text">
+            <span className="t-body-strong">{copy.explore.askCta.title}</span>
+            <span className="t-subhead t-muted">{copy.explore.askCta.cta}</span>
+          </span>
+          <CaretRightIcon size={18} className="row__chev" />
         </Card>
       </div>
     </Screen>

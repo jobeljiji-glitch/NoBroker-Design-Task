@@ -55,7 +55,7 @@ export function AskCard({ who, avatar, tower, text, when, replies = 0, sentTo, h
         </span>
         <span className="ask-card__actions">
           {secondary && <Button variant="tertiary" size="S" onClick={onSecondary}>{secondary}</Button>}
-          {primary && <Button size="S" onClick={onPrimary}>{primary}</Button>}
+          {primary && <Button variant="secondary" size="S" onClick={onPrimary}>{primary}</Button>}
         </span>
       </div>
     </div>

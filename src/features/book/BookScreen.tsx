@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
-import { LightningIcon, XIcon } from '@phosphor-icons/react'
+import { ArrowRightIcon, LightningIcon, PlusIcon, XIcon } from '@phosphor-icons/react'
 import clsx from 'clsx'
 import { checkPlan, defaultPlan, planDays, planFromParams, planQuery, planTimes, slotsFor, type Plan } from '../../domain/booking'
 import { handoverAllowed, isRangeFree, ownerDisplay } from '../../domain/rules'
@@ -8,7 +8,7 @@ import type { Handover, Item } from '../../domain/types'
 import { copy } from '../../content/copy'
 import { addDays, dayKey, keyLabel, type DayKey } from '../../lib/dateKeys'
 import { dayTime, inr, ms, plural, time } from '../../lib/format'
-import { Button, EmptyState, HandoverOption, IconButton, Img, RangeCalendar, Screen, StickyCTA, TopBar } from '../../ui'
+import { Button, EmptyState, HandoverOption, IconButton, Img, RangeCalendar, Screen, Sheet, StickyCTA, TopBar } from '../../ui'
 import { useBack } from '../shell/nav'
 import { useDiscoverCtx } from '../explore/discoverKit'
 import './book.css'
@@ -36,7 +36,8 @@ export function BookScreen() {
     return { ...base, ...(p.mode ? { mode: p.mode } : {}), ...(p.slot ? { slot: p.slot } : {}), urgent: p.urgent }
   })
   const [note, setNote] = useState(params.get('note') ?? '')
-  const [editReturn, setEditReturn] = useState(false)
+  const [calOpen, setCalOpen] = useState(false)
+  const [noteOpen, setNoteOpen] = useState(false)
 
   const unavailable = useMemo(() => (k: DayKey) => {
     for (const i of all) {
@@ -100,9 +101,21 @@ export function BookScreen() {
       <section className="book-sec">
         <div className="book-sec__head">
           <h2 className="t-h2">Dates</h2>
-          <span className="t-caption t-muted">{plural(maxDays, 'day')} max</span>
+          <span className="t-caption t-muted">{plural(days, 'day')} (max {maxDays})</span>
         </div>
-        <RangeCalendar now={now} value={{ from: plan.from, to: plan.to }} onChange={pickDates} unavailable={unavailable} maxDays={maxDays} variant="month" />
+        <div className="book-dates">
+          <button className="book-date" onClick={() => setCalOpen(true)} disabled={!!plan.urgent} aria-label={`Pick up ${keyLabel(plan.from)}. Change dates`}>
+            <span className="t-caption t-muted">Pick up</span><b>{keyLabel(plan.from)}</b>
+          </button>
+          <ArrowRightIcon size={16} className="book-dates__arrow" aria-hidden />
+          <button className="book-date" onClick={() => setCalOpen(true)} disabled={!!plan.urgent} aria-label={`Return ${keyLabel(plan.to)} by 8 pm. Change dates`}>
+            <span className="t-caption t-muted">Return by 8 pm</span><b>{keyLabel(plan.to)}</b>
+          </button>
+        </div>
+        <Sheet open={calOpen} onClose={() => setCalOpen(false)} title="Choose dates">
+          <RangeCalendar now={now} value={{ from: plan.from, to: plan.to }} onChange={pickDates} unavailable={unavailable} maxDays={maxDays} variant="month" />
+          <Button full onClick={() => setCalOpen(false)}>Done</Button>
+        </Sheet>
       </section>
 
       <section className="book-sec">
@@ -110,12 +123,12 @@ export function BookScreen() {
         <div className="book-modes" role="radiogroup" aria-label="Handover">
           <HandoverOption
             mode="desk" title={copy.book.desk.title} badge={copy.book.desk.badge}
-            body={`Tower ${owner?.tower ?? 'B'} desk. ${copy.book.desk.body}`}
+            body={`Tower ${owner?.tower ?? 'B'} desk · no need to meet`}
             selected={plan.mode === 'desk'} disabled={!deskAllowed || plan.urgent} reason={plan.urgent ? 'Desk handover needs a day’s notice' : deskReason}
             onSelect={() => setMode('desk')}
           />
           <HandoverOption
-            mode="doorstep" title={copy.book.doorstep.title} body={copy.book.doorstep.body}
+            mode="doorstep" title={copy.book.doorstep.title} body="At their door, in a slot they offer"
             selected={plan.mode === 'doorstep'} disabled={!doorAllowed} reason="The owner only hands over at the desk"
             onSelect={() => setMode('doorstep')}
           />
@@ -131,10 +144,12 @@ export function BookScreen() {
 
       {!plan.urgent && (
         <section className="book-sec">
-          <h2 className="t-h2">{plan.mode === 'desk' ? 'Ready for you from' : `Meet at their door, ${keyLabel(plan.from)}`}</h2>
-          <p className="t-caption t-muted book-sub">{plan.mode === 'desk' ? `${keyLabel(plan.from)}. The earliest you can collect; any time after it in desk hours (7 am–11 pm). The owner drops it off before, so you never meet.` : 'A 30-minute window the owner offers. Pick one.'}</p>
+          <div className="book-sec__head">
+            <h2 className="t-h2">{plan.mode === 'desk' ? 'Ready for you from' : 'Meet at their door'}</h2>
+            <span className="t-caption t-muted">{plan.mode === 'desk' ? 'Earliest pickup · desk 7 am–11 pm' : '30-min window'}</span>
+          </div>
           {slots.length ? (
-            <div className="book-slots" role="radiogroup" aria-label="Pickup time">
+            <div className="book-slots book-slots--row" role="radiogroup" aria-label="Pickup time">
               {slots.map((s) => (
                 <button key={s} role="radio" aria-checked={plan.slot === s} className={clsx('chip chip--filter', plan.slot === s && 'is-selected')} onClick={() => set({ slot: s })}>
                   {plan.mode === 'desk' ? `From ${s}` : `${s}–${plusHalf(s)}`}
@@ -142,25 +157,13 @@ export function BookScreen() {
               ))}
             </div>
           ) : <p className="t-caption book-none">No times left that day. Pick a later day.</p>}
-          <div className="book-return">
-            <span><span className="t-caption t-muted">Return by</span><b>{dayTime(times.to)}</b></span>
-            <button className={clsx('chip chip--filter', editReturn && 'is-selected')} onClick={() => setEditReturn((v) => !v)} aria-expanded={editReturn}>{editReturn ? 'Done' : 'Change'}</button>
-          </div>
-          {editReturn && (
-            <div className="book-slots" role="radiogroup" aria-label="Return day">
-              {Array.from({ length: maxDays }, (_, i) => addDays(plan.from, i)).filter((_, i, arr) => arr.slice(0, i + 1).every((d) => !unavailable(d))).map((k) => (
-                <button key={k} role="radio" aria-checked={plan.to === k} className={clsx('chip chip--filter', plan.to === k && 'is-selected')} onClick={() => set({ to: k })}>
-                  {keyLabel(k)}
-                </button>
-              ))}
-            </div>
-          )}
         </section>
       )}
 
       <section className="book-sec">
-        <h2 className="t-h2">Note to the owner <span className="t-caption t-muted">optional</span></h2>
-        <textarea className="book-note" rows={2} maxLength={160} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Mounting 2 shelves, I've used drills before" />
+        {noteOpen || note
+          ? <textarea className="book-note" rows={2} maxLength={160} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Note to the owner, e.g. Mounting 2 shelves, I've used drills before" autoFocus={noteOpen && !note} aria-label="Note to the owner" />
+          : <button className="book-addnote" onClick={() => setNoteOpen(true)}><PlusIcon size={16} /> Add a note for the owner <span className="t-muted">optional</span></button>}
       </section>
     </Screen>
   )

@@ -1,0 +1,115 @@
+/*
+ * P16 visual refinement: shared components. Loaded after the rest of the UI kit (end of ui/index.ts),
+ * so these rules win over the original component styles without touching every file.
+ * Principles: neutral-first, one border style per card, calm type, consistent bars.
+ */
+
+/* ---------- Nav bars ---------- */
+.topbar__title h1 { font-size: 17px; line-height: 22px; font-weight: 600; }
+.topbar__title p { font-size: 13px; line-height: 16px; }
+.topbar__hero { gap: 2px; padding-bottom: 8px; }
+.topbar__hero h1 { font-size: var(--fs-display); line-height: var(--lh-display); letter-spacing: -0.3px; }
+.topbar__hero p { font-size: var(--fs-subhead); line-height: var(--lh-subhead); color: var(--ink-500); }
+.topbar__eyebrow { font-size: 11px; line-height: 14px; }
+
+/* ---------- Tab bar: 11/13 medium labels, brand only on the active tab ---------- */
+.tabbar__tab { font-size: 11px; line-height: 13px; font-weight: 500; }
+.tabbar__tab.is-active { font-weight: 600; }
+.tabbar__icon svg { width: 24px; height: 24px; }
+
+/* ---------- Sections: headline + optional text action, 12 px to content, 24 px apart ---------- */
+.section__head { align-items: center; margin-bottom: 12px; min-height: 24px; }
+.section__head .t-h2 { font-size: var(--fs-h2); line-height: var(--lh-h2); }
+.section__head .btn--tertiary { font-size: var(--fs-subhead); font-weight: 600; height: 32px; padding: 0 4px; }
+.section + .section { margin-top: 24px; }
+
+/* ---------- Cards: a hairline OR a shadow, never both; decorative tints removed ---------- */
+.card--white { box-shadow: inset 0 0 0 1px var(--line); }
+.card--brand, .card--info, .card--share { background: var(--bg); box-shadow: inset 0 0 0 1px var(--line); }
+.card--warning { background: var(--warning-50); }
+.card--padded { padding: 16px; }
+
+/* ---------- Status hero: white surface, status lives in the icon well and eyebrow ---------- */
+.hero { padding: 16px; gap: 2px; border-radius: 16px; background: var(--bg); box-shadow: inset 0 0 0 1px var(--line); }
+.hero--warning { background: var(--warning-50); box-shadow: none; }
+.hero__top { margin-bottom: 10px; }
+.hero__icon { width: 40px; height: 40px; border-radius: 12px; background: color-mix(in srgb, var(--c) 12%, white); color: var(--c); box-shadow: none; }
+.hero__icon svg { width: 22px; height: 22px; }
+.hero__title { font-size: var(--fs-h1); line-height: var(--lh-h1); }
+.hero__sub { font-size: var(--fs-subhead); line-height: var(--lh-subhead); color: var(--ink-500); margin-top: 2px; }
+.hero__time { background: var(--bg-soft); }
+
+/* ---------- Buttons ---------- */
+.btn--L { height: 48px; font-size: 16px; border-radius: 12px; }
+.btn--M { height: 44px; border-radius: 12px; }
+.btn--primary { box-shadow: none; }
+.btn--secondary { box-shadow: inset 0 0 0 1px var(--ink-300); }
+
+/* ---------- Sticky bottom bar: 72 px + safe area, white, hairline, summary left + one button right ---------- */
+.sticky-cta { min-height: calc(72px + var(--safe-bottom)); padding: 12px var(--page-x) calc(var(--safe-bottom) + 12px); background: var(--bg); backdrop-filter: none; box-shadow: 0 -1px 0 var(--line); }
+.sticky-cta__note { font-size: 13px; line-height: 18px; margin-bottom: 8px; }
+.sticky-cta__row { gap: 16px; }
+.sticky-cta__aside + .sticky-cta__main > .btn { min-width: 140px; }
+.cta-aside b { font-size: var(--fs-body); line-height: 20px; font-weight: 600; }
+.cta-aside .t-caption { font-size: 13px; line-height: 18px; }
+
+/* ---------- Tags and chips: neutral by default, semantic only for status ---------- */
+.tag { font-size: 11px; line-height: 14px; font-weight: 600; letter-spacing: .2px; border-radius: 6px; }
+.tag--free { background: var(--bg-soft); color: var(--ink-700); }
+.tag--price { background: var(--bg-soft); color: var(--ink-900); }
+.tag--deposit { background: var(--bg-soft); color: var(--ink-700); }
+.tag--share { background: var(--share-50); color: var(--share); }
+.chip { border-radius: 10px; }
+.chip--filter.is-selected { background: var(--ink-900); color: #fff; box-shadow: none; }
+
+/* ---------- Item cards ---------- */
+.item-card { gap: 8px; }
+.item-card__terms { color: var(--ink-500); }
+.item-card__terms b { color: var(--ink-900); font-weight: 600; }
+.item-card__held { color: var(--share); font-weight: 600; }
+.item-card__tags:empty { display: none; }
+.item-row__img { width: 56px; height: 56px; flex-shrink: 0; border-radius: 12px; overflow: hidden; }
+
+/* ---------- Rows: neutral icon wells, inset-grouped lists ---------- */
+.row__icon, .row__icon--share, .row__icon--brand { background: var(--bg-soft); color: var(--ink-700); }
+.row__title { font-size: var(--fs-body); line-height: 20px; }
+.row__sub { font-size: var(--fs-subhead); line-height: var(--lh-subhead); }
+.info-row__icon, .info-row__icon--share, .info-row__icon--brand, .info-row__icon--info { background: var(--bg-soft); color: var(--ink-700); }
+
+/* ---------- Empty states: 96 px art, headline, one subhead line ---------- */
+.empty { gap: 6px; padding: 32px 16px; }
+.empty svg:first-child { width: 96px; height: 96px; margin-bottom: 8px; }
+.empty .t-h2 { font-size: var(--fs-h2); line-height: var(--lh-h2); }
+.empty .t-body { font-size: var(--fs-subhead); line-height: var(--lh-subhead); max-width: 280px; }
+
+/* ---------- Owner / trust cards ---------- */
+.owner-card { box-shadow: inset 0 0 0 1px var(--line); }
+
+/* ---------- Due ring card and stepper stay neutral ---------- */
+.stat__value { font-size: var(--fs-amount); line-height: var(--lh-amount); }
+
+/* ---------- Deposit card: one calm surface (trust colour on the shield only) ---------- */
+.deposit { background: var(--bg); box-shadow: inset 0 0 0 1px var(--line); }
+.deposit__icon { background: var(--share-50); box-shadow: none; }
+
+/* ---------- Notifications: neutral icon wells; amber only when something is due ---------- */
+.notif-row__icon.tone-brand, .notif-row__icon.tone-share, .notif-row__icon.tone-info { background: var(--bg-soft); color: var(--ink-700); }
+
+/* ---------- Calendars: selection in ink, not brand (brand is reserved for the primary action) ---------- */
+.cal-month__day.in-range, .cal-strip__day.in-range { background: #ECEEF1; }
+.cal-month__day.is-from span, .cal-month__day.is-to span { background: var(--ink-900); }
+.cal-strip__day.is-from, .cal-strip__day.is-to { background: var(--ink-900); }
+.cal-strip__day.in-range .cal-strip__d { color: var(--ink-900); }
+
+/* ---------- Loan stepper: ink progress (brand is for the primary action); nothing under 11 px ---------- */
+.stepper { --c: var(--ink-900); }
+.stepper__label { font-size: 11px; line-height: 14px; font-weight: 500; letter-spacing: -.3px; }
+.stepper__time { font-size: 11px; line-height: 14px; }
+
+/* ---------- 11 px floor for every label (badges, notes, guard tags) ---------- */
+.tag--new { font-size: 11px; }
+
+.guard__lib { font-size: 11px; }
+.cal-strip__note { font-size: 11px; line-height: 13px; min-height: 13px; }
+.card .stepper { margin: 0 -10px; }
+.stepper__label { letter-spacing: -.4px; }
