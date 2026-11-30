@@ -3,9 +3,10 @@ import { HashRouter, MemoryRouter } from 'react-router'
 import { AnimatePresence, motion } from 'motion/react'
 import { SlidersHorizontalIcon } from '@phosphor-icons/react'
 import type { DemoRole } from '../../domain/types'
-import { CLOCK_START } from '../../data/seed'
+import { useClock, useClockTicker } from '../../store/hooks'
 import { time } from '../../lib/format'
-import { useHashPath, useViewport } from '../../lib/useHashPath'
+import { useHashPath } from '../../lib/useHashPath'
+import { useElementSize } from '../../lib/useElementSize'
 import { Sheet, Surface } from '../../ui'
 import { DeviceFrame } from './DeviceFrame'
 import { DemoPanel } from './DemoPanel'
@@ -18,16 +19,32 @@ const PAD = 24
 const GAP = 32
 const LABEL_H = 36
 
+/**
+ * Scale that fits a frame (plus its role label) inside the measured stage with PAD on every side.
+ * Floored to 3 decimals so sub-pixel rounding can never push the bottom corners off screen.
+ */
+const fitScale = (availW: number, availH: number) =>
+  Math.max(0.3, Math.floor(Math.min(1, availW / FRAME_W, (availH - PAD * 2 - LABEL_H) / FRAME_H) * 1000) / 1000)
+
 /** Device stage (R12): two phones ≥ 1280, one phone + switcher ≥ 768, full screen below. */
 export function Stage() {
-  const { w, h } = useViewport()
-  const layout = layoutFor(w)
-  const clock = time(CLOCK_START)
+  // Measure the stage element itself (not window.innerHeight), so browser chrome, zoom
+  // and dvh changes are all accounted for.
+  const ref = useRef<HTMLDivElement>(null)
+  const { w, h } = useElementSize(ref)
+  const clock = time(useClock())
+  useClockTicker()
+  return (
+    <div ref={ref} className="stage-root">
+      <StageLayout w={w} h={h} clock={clock} />
+    </div>
+  )
+}
 
+function StageLayout({ w, h, clock }: { w: number; h: number; clock: string }) {
+  const layout = layoutFor(w)
   if (layout === 'dual') {
-    const byH = (h - PAD * 2 - LABEL_H) / FRAME_H
-    const byW = (w - PAD * 2 - PANEL_W - GAP * 2) / (FRAME_W * 2)
-    const scale = Math.min(1, byH, byW)
+    const scale = fitScale((w - PAD * 2 - PANEL_W - GAP * 2) / 2, h)
     return (
       <div className="stage stage--dual">
         <div className="stage__phones" style={{ gap: GAP }}>
@@ -99,9 +116,7 @@ function SingleStage({ layout, clock, w, h }: { layout: 'single' | 'mobile'; clo
     )
   }
 
-  const byH = (h - PAD * 2 - LABEL_H) / FRAME_H
-  const byW = (w - PAD * 2 - 320 - GAP) / FRAME_W
-  const scale = Math.min(1, byH, byW)
+  const scale = fitScale(w - PAD * 2 - 320 - GAP, h)
   const panelW = Math.min(PANEL_W, Math.max(300, w - PAD * 2 - GAP - FRAME_W * scale))
   return (
     <div className="stage stage--single">

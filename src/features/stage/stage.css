@@ -1,6 +1,8 @@
 /* ================= Stage ================= */
+/* The root is exactly the viewport; Stage.tsx measures it and scales the frames to fit. */
+.stage-root { height: 100vh; height: 100dvh; width: 100%; overflow: hidden; }
 .stage--dual, .stage--single {
-  min-height: 100dvh;
+  height: 100%;
   display: flex; align-items: center; justify-content: center; gap: 32px;
   padding: 24px;
   background:
@@ -10,7 +12,7 @@
 }
 .stage__phones { display: flex; align-items: flex-start; }
 
-.stage--mobile { height: 100dvh; width: 100%; background: var(--bg-soft); }
+.stage--mobile { height: 100%; width: 100%; background: var(--bg-soft); }
 .stage--mobile > .surface { max-width: 480px; margin: 0 auto; box-shadow: 0 0 0 1px var(--line); }
 
 .handoff { flex: 1; min-height: 0; display: flex; flex-direction: column; }
@@ -99,3 +101,7 @@
 .demo-pill__who { padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,.16); font-size: 12px; }
 .demo-pill::after { content: ''; position: absolute; inset: -4px; }
 .surface .panel__head { display: none; }
+
+/* In-app push banner, top of each phone (below the status bar / Dynamic Island). */
+.phone-banner { position: absolute; left: 8px; right: 8px; top: calc(var(--safe-top) + 4px); z-index: 60; pointer-events: none; }
+.phone-banner .push { width: 100%; pointer-events: auto; box-shadow: var(--shadow-2), 0 0 0 1px var(--line); }

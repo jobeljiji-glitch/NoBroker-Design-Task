@@ -55,6 +55,8 @@ export interface Item {
   id: string;
   ownerId: string;
   title: string;
+  /** Short name for copy: "the drill", "the ladder". */
+  short?: string;
   brandModel?: string;
   category: CategoryId;
   size: Size;
@@ -75,6 +77,8 @@ export interface Item {
   hygiene?: boolean; // mattress, bedding, baby gear → "Cleaned" tick mandatory
   battery?: boolean; // → "Charged" tick on return
   status: 'listed' | 'paused' | 'lazy'; // lazy = ticked in starter-30, no photos yet
+  /** Which starter-30 tile this item ticks (R10 lazy listing). */
+  starterKey?: string;
   timesLent: number;
   tags?: string[]; // search synonyms
 }

@@ -116,3 +116,28 @@
   .kit-type__row { grid-template-columns: 1fr; gap: 4px; }
   .kit-cats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+
+/* ---------- State debug ---------- */
+.dbg-clock { display: flex; flex-direction: column; gap: 14px; padding: 20px; border-radius: 18px; background: var(--bg); box-shadow: var(--shadow-1); margin-bottom: 20px; }
+.dbg-clock__now { display: flex; flex-direction: column; gap: 2px; }
+.dbg-clock__time { font-size: 28px; line-height: 34px; font-weight: 700; letter-spacing: -.5px; }
+.dbg-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.dbg-chip { height: 36px; padding: 0 12px; border-radius: 999px; background: var(--bg-soft); font-size: 13px; font-weight: 600; color: var(--ink-700); }
+.dbg-chip:hover { background: var(--line); color: var(--ink-900); }
+.dbg-jump { display: inline-flex; gap: 6px; align-items: center; }
+.dbg-jump input { height: 36px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; font-size: 13px; background: var(--bg); }
+.dbg-msg { font-size: 13px; font-weight: 600; color: var(--success); }
+.dbg-msg.is-error { color: var(--danger); }
+.dbg-table-wrap { overflow-x: auto; border-radius: 18px; background: var(--bg); box-shadow: var(--shadow-1); }
+.dbg-table { width: 100%; border-collapse: collapse; font-size: 13px; line-height: 18px; }
+.dbg-table th { text-align: left; padding: 10px 12px; font-size: 11px; font-weight: 600; letter-spacing: .4px; text-transform: uppercase; color: var(--ink-500); border-bottom: 1px solid var(--line); white-space: nowrap; }
+.dbg-table td { padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; color: var(--ink-900); }
+.dbg-table tr:last-child td { border-bottom: 0; }
+.dbg-mono { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 12px; white-space: nowrap; }
+.dbg-sub { display: block; font-size: 12px; color: var(--ink-500); margin-top: 2px; }
+.dbg-h3 { margin-top: 24px; }
+.dbg-notifs { display: flex; flex-direction: column; border-radius: 18px; background: var(--bg); box-shadow: var(--shadow-1); }
+.dbg-notifs li { display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; gap: 12px; padding: 10px 16px; font-size: 13px; line-height: 18px; color: var(--ink-700); border-bottom: 1px solid var(--line); }
+.dbg-notifs li:last-child { border-bottom: 0; }
+.dbg-notifs b { color: var(--ink-900); font-weight: 600; }
+.dbg-to { font-weight: 600; color: var(--share); }

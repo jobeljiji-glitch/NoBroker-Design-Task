@@ -157,3 +157,90 @@ export function ownerDisplay(owner: Resident, revealed: boolean): { name: string
     ? { name: owner.name, sub: `${owner.flat} · Resident since ${new Date(owner.residentSince).getFullYear()}`, showFace: true }
     : { name: `A neighbour in Tower ${owner.tower}`, sub: `Lent ${owner.stats.lent} times`, showFace: false };
 }
+
+/** Short name for copy: "drill", "ladder". */
+export const shortName = (item: Item): string => item.short ?? item.title.toLowerCase();
+
+/**
+ * E24/E25: extension asked by the borrower.
+ * Blocked by the next booking → deny (with that booking, for the polite copy).
+ * Free and within the owner's rules (max days, away, weekends) → system approves.
+ * Otherwise (beyond max days, owner away…) → it goes to the owner.
+ */
+export type ExtensionDecision = { kind: 'approve' } | { kind: 'deny'; next: Loan } | { kind: 'owner'; reason: string };
+export function autoExtension(loan: Loan, item: Item, loans: Loan[], newTo: string): ExtensionDecision {
+  const next = nextBookingAfter(loan, loans);
+  if (next && ms(newTo) + BUFFER_HOURS * HOUR > ms(next.from)) return { kind: 'deny', next };
+  const free = isRangeFree(item, loans.filter((l) => l.id !== loan.id), loan.from, newTo);
+  return free.ok ? { kind: 'approve' } : { kind: 'owner', reason: free.reason ?? 'Needs the owner\'s OK' };
+}
+
+/** E10: another neighbour's listed item that could stand in for an expired request. */
+export function findBackup(loan: Loan, items: Item[], loans: Loan[], residents: Resident[]): Item | undefined {
+  const original = items.find((i) => i.id === loan.itemId);
+  const borrower = residents.find((r) => r.id === loan.borrowerId);
+  if (!original || !borrower) return undefined;
+  const tags = new Set([shortName(original), ...(original.tags ?? [])]);
+  return items
+    .filter((i) => i.id !== original.id && i.ownerId !== original.ownerId && i.category === original.category)
+    .filter((i) => [shortName(i), ...(i.tags ?? [])].some((t) => tags.has(t)))
+    .filter((i) => {
+      const owner = residents.find((r) => r.id === i.ownerId);
+      return !!owner && canBorrow(borrower, i, owner).ok && isRangeFree(i, loans, loan.from, loan.to).ok;
+    })
+    .sort((a, b) => b.timesLent - a.timesLent)[0];
+}
+
+/** Asks: which listed or ticked (lazy) items answer this text? Best match first, one item per owner. */
+export function matchAsk(text: string, items: Item[], byId: string): Item[] {
+  const q = ` ${text.toLowerCase().replace(/[^a-z0-9 ]+/g, ' ')} `;
+  const score = (i: Item) => [shortName(i), ...(i.tags ?? [])].filter((t) => q.includes(` ${t.toLowerCase()} `) || q.includes(` ${t.toLowerCase()}s `)).length;
+  const seen = new Set<string>();
+  return items
+    .filter((i) => i.ownerId !== byId && (i.status === 'listed' || i.status === 'lazy'))
+    .map((i) => ({ i, s: score(i) }))
+    .filter((x) => x.s > 0)
+    .sort((a, b) => b.s - a.s || (a.i.status === 'listed' ? -1 : 1))
+    .map((x) => x.i)
+    .filter((i) => (seen.has(i.ownerId) ? false : (seen.add(i.ownerId), true)));
+}
+
+/**
+ * Updates people and item stats when a loan ends (R4 forgiving record).
+ * Completed/resolved → lent/borrowed/returns counts; late or issue → private record only; no-show → private note.
+ */
+export function applyOutcome(residents: Resident[], items: Item[], loan: Loan): { residents: Resident[]; items: Item[] } {
+  if (loan.state !== 'closed') return { residents, items };
+  const item = items.find((i) => i.id === loan.itemId);
+  if (loan.closedReason === 'no_show') {
+    return { items, residents: residents.map((r) => r.id === loan.borrowerId ? { ...r, privateRecord: { ...r.privateRecord, noShows: r.privateRecord.noShows + 1 } } : r) };
+  }
+  if (loan.closedReason !== 'completed' && loan.closedReason !== 'resolved') return { residents, items };
+  const onTime = wasOnTime(loan);
+  const claimed = loan.issue?.resolution && loan.issue.resolution.depositPercent > 0;
+  return {
+    items: items.map((i) => (i.id === loan.itemId ? { ...i, timesLent: i.timesLent + 1 } : i)),
+    residents: residents.map((r) => {
+      if (r.id === loan.ownerId) return { ...r, stats: { ...r.stats, lent: r.stats.lent + 1, savedForNeighbours: r.stats.savedForNeighbours + (item?.estValue ?? 0) } };
+      if (r.id !== loan.borrowerId) return r;
+      return {
+        ...r,
+        stats: { ...r.stats, borrowed: r.stats.borrowed + 1, totalReturns: r.stats.totalReturns + 1, onTimeReturns: r.stats.onTimeReturns + (onTime ? 1 : 0), cleanReturns: r.stats.cleanReturns + (loan.issue ? 0 : 1) },
+        privateRecord: { ...r.privateRecord, lateReturns: r.privateRecord.lateReturns + (onTime ? 0 : 1), issuesAgainst: r.privateRecord.issuesAgainst + (claimed ? 1 : 0) },
+      };
+    }),
+  };
+}
+
+/** Shelf slot for a desk drop: LIB-<tower><n>, first number not in use at that desk (R15). */
+export function nextShelfSlot(tower: string, loans: Loan[]): string {
+  const used = new Set(loans.filter((l) => l.shelfSlot && (l.state === 'at_desk' || l.state === 'returned')).map((l) => l.shelfSlot));
+  for (let n = 1; ; n++) if (!used.has(`LIB-${tower}${n}`)) return `LIB-${tower}${n}`;
+}
+
+/** Evening-before reminder time for a desk drop: 19:00 IST the day before pickup starts (R5). */
+export function dropReminderAt(loan: Loan): string {
+  const d = new Date(ms(loan.from) - DAY);
+  const k = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(d);
+  return `${k}T19:00:00+05:30`;
+}

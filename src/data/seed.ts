@@ -1,5 +1,5 @@
 /** Seed data: Palm Grove Residency, Baner, Pune (fictional). Image paths are relative to BASE_URL. */
-import type { Ask, Bundle, Category, Item, Loan, Resident, ServiceOffer, Society, StarterItem } from '../domain/types';
+import type { Ask, Bundle, Category, Item, Loan, Notification, Resident, ServiceOffer, Society, StarterItem } from '../domain/types';
 import { depositFor } from '../domain/rules';
 import { approve, createLoan, dropAtDesk, pickup } from '../domain/loanMachine';
 
@@ -46,7 +46,16 @@ export const residents: Resident[] = [
 
 type ItemIn = Omit<Item, 'deposit' | 'photos' | 'knownMarks' | 'status' | 'availability' | 'pricePerDay' | 'who' | 'approval'> &
   Partial<Pick<Item, 'deposit' | 'knownMarks' | 'status' | 'availability' | 'pricePerDay' | 'who' | 'approval'>> & { photoCount: number };
+/** Short names used in copy ("The drill is due tomorrow"). */
+const SHORT: Record<string, string> = {
+  drill: 'drill', 'drill-basic': 'drill', ladder: 'ladder', toolkit: 'tool kit', 'glue-gun': 'glue gun', extension: 'extension cord', lights: 'light strings',
+  projector: 'projector', speaker: 'speaker', mattress: 'mattresses', chairs: 'chairs', cooker: 'pressure cooker', sewing: 'sewing machine', iron: 'iron',
+  'air-fryer': 'air fryer', tent: 'tent', 'sleeping-bags': 'sleeping bags', stove: 'stove', suitcase: 'suitcase', stroller: 'stroller', catan: 'Catan',
+  codenames: 'Codenames', 'ticket-to-ride': 'Ticket to Ride', 'jee-books': 'JEE books', badminton: 'badminton set', 'yoga-mats': 'yoga mats',
+  'trek-tent': 'tent', 'trek-poles': 'trekking poles', 'stud-finder': 'stud finder', 'wall-scanner': 'wall scanner',
+};
 const item = ({ photoCount, ...i }: ItemIn): Item => ({
+  short: SHORT[i.id],
   deposit: depositFor(i.estValue),
   photos: Array.from({ length: photoCount }, (_, n) => `img/items/${i.id}-${n + 1}.webp`),
   knownMarks: [],
@@ -115,9 +124,14 @@ export const items: Item[] = [
     included: ['2 mats'], estValue: 1200, maxDays: 7, handover: ['desk', 'doorstep'], hygiene: true, timesLent: 3, tags: ['yoga', 'fitness'] }),
   // Lazy (ticked in starter-30, no photos yet): used by chapter 7 (Srinivasan answers Asha's Ask)
   item({ id: 'trek-tent', ownerId: 'srinivasan', title: '2-person trekking tent', category: 'outdoors', size: 'M', photoCount: 0, condition: 'good',
-    included: ['Tent', 'Poles', 'Pegs'], estValue: 3000, maxDays: 3, handover: ['desk', 'doorstep'], timesLent: 0, status: 'lazy', tags: ['trek', 'camping', 'tent'] }),
+    included: ['Tent', 'Poles', 'Pegs'], estValue: 3000, maxDays: 3, handover: ['desk', 'doorstep'], timesLent: 0, status: 'lazy', starterKey: 'tent', tags: ['trek', 'camping', 'tent'] }),
   item({ id: 'trek-poles', ownerId: 'srinivasan', title: 'Trekking poles (pair)', category: 'outdoors', size: 'S', photoCount: 0, condition: 'good',
-    included: ['2 poles'], estValue: 1500, maxDays: 3, handover: ['desk', 'doorstep'], timesLent: 0, status: 'lazy', tags: ['trek'] }),
+    included: ['2 poles'], estValue: 1500, maxDays: 3, handover: ['desk', 'doorstep'], timesLent: 0, status: 'lazy', starterKey: 'trek-poles', tags: ['trek'] }),
+  // Lazy stud finders: nobody has *listed* one (E1 empty search), but asking finds them (chapter 1.2)
+  item({ id: 'stud-finder', ownerId: 'srinivasan', title: 'Stud and wire detector', brandModel: 'Bosch Truvo', category: 'tools', size: 'S', photoCount: 0, condition: 'good',
+    included: ['Detector', '9 V battery'], estValue: 2900, maxDays: 3, handover: ['desk', 'doorstep'], timesLent: 0, status: 'lazy', starterKey: 'stud-finder', tags: ['stud finder', 'wall scanner', 'detector', 'tv mount'] }),
+  item({ id: 'wall-scanner', ownerId: 'deepak', title: 'Wall scanner', brandModel: 'Stanley', category: 'tools', size: 'S', photoCount: 0, condition: 'well_used',
+    included: ['Scanner'], estValue: 1600, maxDays: 2, handover: ['desk', 'doorstep'], timesLent: 0, status: 'lazy', starterKey: 'stud-finder', tags: ['stud finder', 'wall scanner', 'detector'] }),
 ];
 
 export const categories: Category[] = [
@@ -182,5 +196,13 @@ function seedLoans(): Loan[] {
   return [l1, l2];
 }
 export const loans: Loan[] = seedLoans();
+
+/** A lived-in inbox on first open. */
+export const notifications: Notification[] = [
+  { id: 'n-seed-1', to: 'srinivasan', at: '2026-12-03T09:20:00+05:30', title: 'Farhan collected the ladder', body: 'Picked up at Tower B desk. Due back Sat 5 Dec, 8 pm.', link: '/library/loan/loan-ladder-farhan', read: true, kind: 'loan' },
+  { id: 'n-seed-2', to: 'srinivasan', at: '2026-12-04T17:55:00+05:30', title: 'Asha is asking for a tent', body: 'A 2-person tent for a Rajmachi trek this weekend. You ticked one.', link: '/library/ask/ask-asha-tent', read: false, kind: 'ask' },
+  { id: 'n-seed-3', to: 'riya', at: '2026-12-04T09:00:00+05:30', title: 'New in Palm Grove: Hood Library', body: 'Borrow from neighbours, not stores. Collect at your tower desk with a code, like a parcel.', link: '/library', read: false, kind: 'system' },
+  { id: 'n-seed-4', to: 'gurpreet', at: '2026-12-04T17:20:00+05:30', title: 'Kavya wants to borrow the projector', body: 'Sun 6 Dec, 17:00 → Mon 7 Dec, 12:00 · Doorstep.', link: '/library/lend/request/loan-projector-kavya', read: false, kind: 'loan' },
+];
 
 export const demoPeople = { borrower: 'riya', owner: 'srinivasan', guard: 'ramesh' } as const;

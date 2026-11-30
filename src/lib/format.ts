@@ -41,3 +41,13 @@ export const istWeekday = (isoStr: string): number => {
   const w = fmt({ weekday: 'short' }).format(new Date(isoStr));
   return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(w);
 };
+
+/** "Sat 10:00" */
+export const weekdayTime = (isoStr: string): string => `${fmt({ weekday: 'short' }).format(new Date(isoStr))} ${time(isoStr)}`;
+/** "today at 8 pm", "tomorrow at 10 am", "Mon 7 Dec at 8 pm" (IST calendar days relative to now). */
+export const whenPhrase = (target: string, now: string): string => {
+  const k = (s: string) => new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(new Date(s));
+  const d = Math.round((Date.parse(k(target)) - Date.parse(k(now))) / DAY);
+  const dayPart = d === 0 ? 'today' : d === 1 ? 'tomorrow' : d === -1 ? 'yesterday' : day(target);
+  return `${dayPart} at ${friendlyTime(target)}`;
+};

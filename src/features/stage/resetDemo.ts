@@ -1,8 +1,8 @@
-export const STORAGE_KEY = 'hood-library-v1'
+import { useHood } from '../../store/useHood'
 
-/** Clears all simulated data and reloads at the home route. */
+/** Restores the seed (store + localStorage `hood-library-v1`) and reloads at the home route, so every phone's router starts fresh. */
 export function resetDemo() {
-  try { localStorage.removeItem(STORAGE_KEY) } catch { /* private mode */ }
+  useHood.getState().reset()
   window.location.hash = '#/'
   window.location.reload()
 }

@@ -1,0 +1,231 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { createHoodStore, type HoodState } from '../useHood'
+import { onBanner } from '../banners'
+import { CLOCK_START } from '../../data/seed'
+import type { Notification } from '../../domain/types'
+import type { StoreApi } from 'zustand/vanilla'
+
+const SAT_10 = '2026-12-05T10:00:00+05:30'
+const MON_20 = '2026-12-07T20:00:00+05:30'
+
+let store: StoreApi<HoodState>
+const s = () => store.getState()
+const loan = (id: string) => s().loans.find((l) => l.id === id)!
+const inbox = (to: string) => s().notifications.filter((n) => n.to === to)
+const titles = (to: string) => inbox(to).map((n) => n.title)
+
+/** Riya books Srinivasan's drill (instant: she has 3/3 on-time returns). */
+function bookDrill(handover: 'desk' | 'doorstep' = 'desk') {
+  const r = s().requestLoan({ itemId: 'drill', borrowerId: 'riya', from: SAT_10, to: MON_20, handover })
+  if (!r.ok) throw new Error(r.message)
+  return r.loanId
+}
+
+beforeEach(() => { store = createHoodStore() })
+
+describe('store basics', () => {
+  it('starts from the seed at CLOCK_START', () => {
+    expect(s().clock).toBe(CLOCK_START)
+    expect(s().loans.map((l) => l.state)).toEqual(['on_loan', 'requested'])
+  })
+  it('reset restores the seed', () => {
+    bookDrill()
+    s().advanceClock(3_600_000)
+    s().reset()
+    expect(s().clock).toBe(CLOCK_START)
+    expect(s().loans).toHaveLength(2)
+  })
+  it('emits a banner for each new notification', () => {
+    const got: Notification[] = []
+    const off = onBanner((n) => got.push(n))
+    bookDrill()
+    off()
+    expect(got.map((n) => n.to).sort()).toEqual(['riya', 'srinivasan'])
+  })
+})
+
+describe('booking and handover codes', () => {
+  it('instant-books for a reliable borrower and notifies both sides', () => {
+    const id = bookDrill()
+    expect(loan(id).state).toBe('approved')
+    expect(titles('srinivasan')).toContain('Riya booked your drill')
+    expect(titles('riya')).toContain('Booked! The drill is yours')
+  })
+  it('manual request → owner approves → borrower told where to collect', () => {
+    const r = s().requestLoan({ itemId: 'toolkit', borrowerId: 'riya', from: SAT_10, to: MON_20, handover: 'desk' })
+    expect(r.ok && !r.instant).toBe(true)
+    if (!r.ok) return
+    expect(titles('deepak')[0]).toBe('Riya wants to borrow your tool kit')
+    expect(s().approve(r.loanId).ok).toBe(true)
+    expect(inbox('riya')[0].body).toBe('Collect the tool kit from Tower B desk, Sat from 10:00.')
+  })
+  it('refuses overlapping dates', () => {
+    bookDrill()
+    const r = s().requestLoan({ itemId: 'drill', borrowerId: 'asha', from: SAT_10, to: MON_20, handover: 'desk' })
+    expect(r).toMatchObject({ ok: false, error: 'UNAVAILABLE' })
+  })
+  it('wrong code returns CODE_MISMATCH instead of throwing; right code assigns a shelf slot', () => {
+    const id = bookDrill()
+    expect(s().drop(id, '0000')).toMatchObject({ ok: false, error: 'CODE_MISMATCH' })
+    expect(loan(id).state).toBe('approved')
+    const r = s().drop(id, loan(id).codes.drop)
+    expect(r).toMatchObject({ ok: true, shelfSlot: 'LIB-B1' })
+    expect(loan(id).state).toBe('at_desk')
+    expect(titles('riya')).toContain('The drill is at Tower B desk')
+  })
+  it('a new mark at pickup is sent to the owner', () => {
+    const id = bookDrill()
+    s().drop(id, loan(id).codes.drop)
+    s().jumpTo(SAT_10)
+    s().pickup(id, loan(id).codes.pickup, { at: SAT_10, photos: [], included: {}, newMarks: [{ photo: 0, x: 0.5, y: 0.5, note: 'Scratch on the case lid' }] })
+    expect(loan(id).state).toBe('on_loan')
+    expect(titles('srinivasan')).toContain('Riya noted a mark at pickup')
+  })
+})
+
+describe('scheduler (clock jumps)', () => {
+  it('reminds the owner the evening before a desk pickup, once', () => {
+    bookDrill()
+    s().jumpTo('2026-12-04T19:05:00+05:30')
+    s().jumpTo('2026-12-04T21:00:00+05:30')
+    const reminders = inbox('srinivasan').filter((n) => n.title === 'Drop the drill at Tower B desk')
+    expect(reminders).toHaveLength(1)
+    expect(reminders[0].body).toBe('Any time before Sat 10:00. Show your drop code to the guard.')
+  })
+  it('expires an unanswered request after 3 h and suggests a backup owner (E10)', () => {
+    const r = s().requestLoan({ itemId: 'drill-basic', borrowerId: 'riya', from: SAT_10, to: '2026-12-06T20:00:00+05:30', handover: 'desk' })
+    if (!r.ok) throw new Error(r.message)
+    s().advanceClock(2 * 3_600_000)
+    expect(loan(r.loanId).state).toBe('requested')
+    s().advanceClock(3_600_000)
+    expect(loan(r.loanId)).toMatchObject({ state: 'closed', closedReason: 'expired' })
+    const backup = inbox('riya').find((n) => n.title === 'Another neighbour has one')
+    expect(backup?.link).toBe('/library/item/drill')
+  })
+  it('expires the seeded projector request too, stamped when it really lapsed', () => {
+    s().jumpTo('2026-12-05T10:00:00+05:30')
+    expect(loan('loan-projector-kavya').closedReason).toBe('expired')
+    const lapse = inbox('kavya').find((n) => n.title === 'No reply on the projector yet')!
+    expect(new Date(lapse.at).toISOString()).toBe(new Date('2026-12-04T20:20:00+05:30').toISOString())
+    expect(loan('loan-projector-kavya').timeline.at(-1)?.at).toBe(lapse.at)
+    // inbox stays newest-first
+    const times = s().notifications.map((n) => Date.parse(n.at))
+    expect([...times].sort((a, b) => b - a)).toEqual(times)
+  })
+  it('marks a desk no-show 24 h after the start and keeps a private note', () => {
+    const id = bookDrill()
+    s().drop(id, loan(id).codes.drop)
+    s().jumpTo('2026-12-06T10:30:00+05:30')
+    expect(loan(id)).toMatchObject({ state: 'closed', closedReason: 'no_show' })
+    expect(s().residents.find((r) => r.id === 'riya')!.privateRecord.noShows).toBe(1)
+    expect(titles('srinivasan')).toContain('Riya didn\'t collect the drill')
+  })
+  it('sends due-soon, overdue day 1 and day 3 nudges once each', () => {
+    const id = bookDrill()
+    s().drop(id, loan(id).codes.drop)
+    s().jumpTo(SAT_10)
+    s().pickup(id, loan(id).codes.pickup)
+    s().jumpTo('2026-12-07T09:00:00+05:30')
+    s().jumpTo('2026-12-07T10:00:00+05:30')
+    expect(titles('riya').filter((t) => t === 'The drill is due today at 8 pm')).toHaveLength(1)
+    s().jumpTo('2026-12-08T20:30:00+05:30')
+    expect(titles('riya')).toContain('The drill was due yesterday')
+    s().jumpTo('2026-12-10T21:00:00+05:30')
+    s().jumpTo('2026-12-10T22:00:00+05:30')
+    expect(titles('srinivasan').filter((t) => t === 'The drill is 3 days late')).toHaveLength(1)
+    expect(titles('riya')).toContain('Srinivasan would like the drill back')
+  })
+  it('jumping straight to day 3 skips the day-1 nudge', () => {
+    const id = bookDrill('doorstep')
+    s().jumpTo(SAT_10)
+    s().pickup(id, loan(id).codes.pickup)
+    s().jumpTo('2026-12-11T10:00:00+05:30')
+    expect(titles('riya')).not.toContain('The drill was due yesterday')
+    expect(titles('riya')).toContain('Srinivasan would like the drill back')
+  })
+  it('auto-releases the deposit 24 h after return and updates stats', () => {
+    const id = bookDrill('doorstep')
+    s().jumpTo(SAT_10)
+    s().pickup(id, loan(id).codes.pickup)
+    s().jumpTo('2026-12-07T18:00:00+05:30')
+    s().returnItem(id, loan(id).codes.return)
+    expect(loan(id).state).toBe('in_review')
+    s().jumpTo('2026-12-08T17:59:00+05:30')
+    expect(loan(id).state).toBe('in_review')
+    s().jumpTo('2026-12-08T18:00:00+05:30')
+    expect(loan(id)).toMatchObject({ state: 'closed', closedReason: 'completed', deposit: { status: 'released' } })
+    expect(titles('riya')).toContain('Deposit released automatically')
+    const riya = s().residents.find((r) => r.id === 'riya')!
+    expect(riya.stats).toMatchObject({ totalReturns: 4, onTimeReturns: 4, borrowed: 4 })
+    expect(s().items.find((i) => i.id === 'drill')!.timesLent).toBe(10)
+  })
+})
+
+describe('extensions (E24 / E25)', () => {
+  const start = () => {
+    const id = bookDrill('doorstep')
+    s().jumpTo(SAT_10)
+    s().pickup(id, loan(id).codes.pickup)
+    return id
+  }
+  it('auto-approves when nobody else has booked it', () => {
+    const id = start()
+    const r = s().requestExtension(id, '2026-12-08T10:00:00+05:30')
+    expect(r).toMatchObject({ ok: true, decision: 'approved' })
+    expect(loan(id).to).toBe('2026-12-08T10:00:00+05:30')
+    expect(loan(id).extension?.status).toBe('approved')
+  })
+  it('auto-denies politely when the next booking is in the way', () => {
+    const id = start()
+    const next = s().requestLoan({ itemId: 'drill', borrowerId: 'asha', from: '2026-12-08T10:00:00+05:30', to: '2026-12-09T20:00:00+05:30', handover: 'desk' })
+    expect(next.ok).toBe(true)
+    const r = s().requestExtension(id, '2026-12-08T20:00:00+05:30')
+    expect(r).toMatchObject({ ok: true, decision: 'denied' })
+    if (r.ok) expect(r.message).toBe('Asha in A-702 has it booked from Tue 10:00. Return by then, or ask to swap?')
+    expect(loan(id)).toMatchObject({ to: MON_20, extension: { status: 'denied' } })
+  })
+  it('goes to the owner when it would exceed their max days', () => {
+    const id = start()
+    const r = s().requestExtension(id, '2026-12-09T20:00:00+05:30')
+    expect(r).toMatchObject({ ok: true, decision: 'pending' })
+    expect(titles('srinivasan')).toContain('Riya asked to keep the drill longer')
+    s().decideExtension(id, true)
+    expect(loan(id).extension?.status).toBe('approved')
+  })
+})
+
+describe('Ask replies', () => {
+  beforeEach(() => { vi.useFakeTimers() })
+  afterEach(() => { vi.useRealTimers() })
+  it('simulated neighbours reply after 3 s and 6 s', () => {
+    const r = s().createAsk({ byId: 'riya', text: 'Need a stud finder to mount a TV on Sunday', category: 'tools', from: SAT_10, to: MON_20 })
+    if (!r.ok) throw new Error(r.message)
+    expect(r.matches[0]).toEqual({ ownerId: 'srinivasan', itemId: 'stud-finder' })
+    const ask = () => s().asks.find((a) => a.id === r.askId)!
+    expect(ask().sentTo).toBe(34)
+    vi.advanceTimersByTime(2999)
+    expect(ask().replies).toHaveLength(0)
+    vi.advanceTimersByTime(1)
+    expect(ask().replies[0]).toMatchObject({ residentId: 'srinivasan', kind: 'has_unlisted' })
+    expect(titles('riya')).toContain('A neighbour in Tower B has a stud finder')
+    vi.advanceTimersByTime(3000)
+    expect(ask().replies).toHaveLength(2)
+  })
+  it('reset cancels pending replies', () => {
+    s().createAsk({ byId: 'riya', text: 'stud finder', category: 'tools', from: SAT_10, to: MON_20 })
+    s().reset()
+    vi.advanceTimersByTime(10_000)
+    expect(s().asks.every((a) => a.replies.length === 0)).toBe(true)
+  })
+  it('publishing a lazy item from an Ask lists it and replies as listed', () => {
+    const r = s().publishItem({ id: 'trek-tent', ownerId: 'srinivasan', title: '2-person trekking tent', category: 'outdoors', estValue: 3000, photos: ['img/items/tent-1.webp'] }, 'ask-asha-tent')
+    expect(r.ok).toBe(true)
+    expect(s().items.find((i) => i.id === 'trek-tent')!.status).toBe('listed')
+    expect(s().asks.find((a) => a.id === 'ask-asha-tent')!.replies[0]).toMatchObject({ residentId: 'srinivasan', kind: 'has_listed' })
+  })
+  it('starter-30 ticks toggle a lazy item', () => {
+    expect(s().tickStarter('riya', 'iron')).toMatchObject({ ok: true, ticked: true })
+    expect(s().items.some((i) => i.ownerId === 'riya' && i.status === 'lazy')).toBe(true)
+    expect(s().tickStarter('riya', 'iron')).toMatchObject({ ok: true, ticked: false })
+  })
+})

@@ -16,6 +16,7 @@ import {
   Surface, Switch, TabBar, Tag, TopBar, TrustCard, useToast, type Capture, type DayRange,
 } from '../../ui'
 import { kitCaseAfter, kitCaseBefore, kitCaseGhost } from './kitArt'
+import { StateDebug } from './StateDebug'
 import './kit.css'
 
 const person = (id: string) => residents.find((r) => r.id === id)!
@@ -40,7 +41,7 @@ const TYPE: [string, string, string][] = [
 const NAV = [
   ['foundations', 'Foundations'], ['chrome', 'Device chrome'], ['navigation', 'Navigation'], ['buttons', 'Buttons'],
   ['chips', 'Chips & tags'], ['items', 'Items & discovery'], ['people', 'People & trust'], ['loan', 'Loan status'],
-  ['booking', 'Booking'], ['evidence', 'Condition evidence'], ['overlays', 'Sheets & feedback'], ['ask', 'Ask & notifications'], ['guard', 'Guard'],
+  ['booking', 'Booking'], ['evidence', 'Condition evidence'], ['overlays', 'Sheets & feedback'], ['ask', 'Ask & notifications'], ['guard', 'Guard'], ['state', 'State debug'],
 ] as const
 
 function Block({ id, title, intro, children }: { id: string; title: string; intro: string; children: ReactNode }) {
@@ -102,6 +103,7 @@ export default function KitPage() {
         <Overlays />
         <AskNotifs />
         <Guard />
+        <StateDebug />
         <footer className="kit-foot">Hood Library · concept for NoBrokerHood · Palm Grove Residency, Baner, Pune (fictional)</footer>
       </main>
     </div>
