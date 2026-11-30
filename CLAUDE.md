@@ -8,6 +8,7 @@ You are building a **finished, polished, fully working concept app**, not a wire
 We do not have access to the real NoBrokerHood app, so the prototype ships a **lightweight NoBrokerHood-style shell** (home screen with a few static existing tiles) and Hood Library as a new, fully working module inside it. Show a small persistent label in the demo panel: "Concept prototype · not an official NoBroker product".
 
 ## Read before any task
+0. **`builder/07-revisions.md` OVERRIDES everything else where they differ. Read it first.**
 1. `builder/01-solution.md`: concept, principles, decisions (the WHY)
 2. `builder/02-user-journeys.md`: journeys, stage by stage
 3. `builder/03-edge-cases.md`: every edge case and the designed response

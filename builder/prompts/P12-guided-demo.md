@@ -1,4 +1,6 @@
 # P12 · Guided demo panel
+
+> **Revisions to apply:** The script already exists as data in `src/demo/script.ts`; implement the runner (map each `action` key to store actions; replace `LOAN` in routes with the active drill loan id). Apply **R12**: on the two-phone stage, focus the step's `role` phone (dim the other slightly) and show lock-screen pushes on the right phone.
 Read builder/06-demo-script.md fully.
 ## Build
 1. `src/demo/script.ts`: chapters → steps with `{ id, title, narration, why, decisionId, target (CSS selector to pulse), route, role, doForMe(): void, autoClock?: iso }`.

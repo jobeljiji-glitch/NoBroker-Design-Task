@@ -1,4 +1,6 @@
 # P08 · Collect: desk drop-off, guard, photo check with ghost overlay, OTP
+
+> **Revisions to apply:** Apply 07-revisions **R3** (photo count by category: books/games/small items 1 photo, else 3; single 'All there ✓' tap), **R6** (4 single-use codes: drop/pickup/return/collect, no rotation; use `loan.codes`), **R7** (guard: code → 1 photo → shelf slot), **R8** (owner's known marks shown as pins; new marks notify the owner instantly).
 Read builder/02 §A 7–8 and §C, 04 §Screens 9, 03 E16–E23.
 ## Build
 1. **Owner desk drop-off** (role Srinivasan): "Drop at Tower B desk" card → drop OTP → guard receives.

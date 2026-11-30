@@ -1,4 +1,6 @@
 # P07 · Book: dates, handover, review, deposit, request, approval
+
+> **Revisions to apply:** Apply 07-revisions **R2** (deposit rule via `depositFor`), **R3** (≤ 7 taps: prefilled dates, desk + earliest slot preselected, consent line instead of checkbox), **R4** (lender sees requester record; borrower sees anonymous owner until approval; declines anonymous), **R5** (doorstep, 'Need it now', desk hours, L-size doorstep only), **R11** (availability via `isRangeFree`). Deposit release copy: on owner confirmation or automatically 24 h after return.
 Read builder/04 §Screens 6–8, 01 D5/D7/D14/D15, 03 E9–E15.
 ## Build
 1. **Book sheet**: RangeCalendar (blocks booked days, caps at maxDays, shows "3 days max"), handover cards (desk recommended; doorstep with owner's slots; desk disabled with reason if bulky), pickup slot chips, note.

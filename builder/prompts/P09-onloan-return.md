@@ -1,4 +1,6 @@
 # P09 · On loan, extend, return, close
+
+> **Revisions to apply:** Apply 07-revisions **R6** (return + collect codes), **R8** (claim rule), **R9** (issue ladder: Let it go → Make it right → Settle from deposit presets 10/25/50/100% → neutral review), **R13** (one quiet offer on the Closed screen). Deposit auto-release is **24 h** after return (not 2 h), or earlier when the owner taps 'Looks good'.
 Read builder/04 §Screens 10–12, 01 D7/D8/D11, 03 E24–E26, E29, E34.
 ## Build
 1. **On loan**: DueRing countdown from the simulated clock; owner tip card; actions Extend / Report a problem / Return early / Message (templated messages only).

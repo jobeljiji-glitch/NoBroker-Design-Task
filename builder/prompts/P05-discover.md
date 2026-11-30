@@ -1,4 +1,6 @@
 # P05 · Discover: Explore, search, bundles, item detail, owner
+
+> **Revisions to apply:** Apply 07-revisions **R1** (size tags; vehicles never appear), **R4** (identity reveal; use `ownerDisplay()`), **R3** (search date filter pre-fills booking), **R13** ('Or get it done' card on item detail via `serviceOffers` matched by tags).
 Read builder/04 §Screens 2–5 and builder/03 E1–E5.
 ## Build
 1. **Explore** exactly as specced: large title, search, "Ready at your desk today" carousel (items available now with desk handover), **Moment bundles** row (4 cards with photo collage), category grid, "Neighbours are asking" strip (Ask cards), "Can't find it? Ask the society" card. Pull-to-refresh with a skeleton shimmer once.

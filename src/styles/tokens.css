@@ -1,0 +1,83 @@
+/* Hood Library design tokens — see builder/05-design-system.md */
+:root {
+  /* Brand */
+  --brand: #FD3753;
+  --brand-600: #E42A46;
+  --brand-50: #FFF0F2;
+  --share: #0E7C6B;
+  --share-600: #0A6457;
+  --share-50: #E7F5F2;
+
+  /* Ink and surfaces */
+  --ink-900: #1C1F24;
+  --ink-700: #3D434C;
+  --ink-500: #6B7280;
+  --ink-300: #C9CDD3;
+  --line: #ECEEF1;
+  --bg: #FFFFFF;
+  --bg-soft: #F6F7F9;
+  --stage: #EEF0F3;
+
+  /* Semantic */
+  --success: #1F9D63;  --success-50: #E8F6EF;
+  --warning: #B26A00;  --warning-50: #FFF5E5;
+  --danger:  #C2413A;  --danger-50:  #FDEEEC;
+  --info:    #2F6FDE;  --info-50:    #EDF3FF;
+
+  /* Type */
+  --font: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --fs-display: 28px; --lh-display: 34px;
+  --fs-h1: 22px;      --lh-h1: 28px;
+  --fs-h2: 18px;      --lh-h2: 24px;
+  --fs-body: 15px;    --lh-body: 22px;
+  --fs-caption: 13px; --lh-caption: 18px;
+  --fs-micro: 11px;   --lh-micro: 14px;
+  --fs-otp: 40px;     --lh-otp: 48px;
+
+  /* Space (4/8 grid) */
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 20px; --s-6: 24px; --s-8: 32px; --s-10: 40px; --s-12: 48px;
+  --page-x: 16px;
+
+  /* Radius */
+  --r-pill: 999px; --r-btn: 14px; --r-card: 16px; --r-sheet: 24px; --r-photo: 12px; --r-screen: 55px;
+
+  /* Elevation */
+  --shadow-1: 0 1px 2px rgba(16,24,40,.06), 0 1px 3px rgba(16,24,40,.08);
+  --shadow-2: 0 8px 24px rgba(16,24,40,.12);
+  --shadow-device: 0 30px 80px rgba(0,0,0,.18);
+
+  /* Motion */
+  --ease: cubic-bezier(.2,.8,.2,1);
+  --dur-fast: 160ms; --dur: 240ms; --dur-slow: 320ms;
+
+  /* Device (iPhone 17) */
+  --device-w: 402px; --device-h: 874px;
+  --safe-top-sim: 59px; --safe-bottom-sim: 34px;
+  --tabbar-h: 56px;
+}
+
+/* Type utilities */
+.t-display { font-size: var(--fs-display); line-height: var(--lh-display); font-weight: 700; letter-spacing: -0.4px; }
+.t-h1 { font-size: var(--fs-h1); line-height: var(--lh-h1); font-weight: 700; letter-spacing: -0.2px; }
+.t-h2 { font-size: var(--fs-h2); line-height: var(--lh-h2); font-weight: 600; }
+.t-body { font-size: var(--fs-body); line-height: var(--lh-body); font-weight: 400; }
+.t-body-strong { font-size: var(--fs-body); line-height: var(--lh-body); font-weight: 600; }
+.t-caption { font-size: var(--fs-caption); line-height: var(--lh-caption); font-weight: 500; }
+.t-micro { font-size: var(--fs-micro); line-height: var(--lh-micro); font-weight: 600; letter-spacing: .4px; text-transform: uppercase; }
+.t-otp { font-size: var(--fs-otp); line-height: var(--lh-otp); font-weight: 700; letter-spacing: .3em; font-variant-numeric: tabular-nums; }
+.t-muted { color: var(--ink-500); }
+
+/* Wireframe theme (used on /#/wireframes) */
+[data-theme="wireframe"] {
+  --brand: #111111; --brand-600: #000000; --brand-50: #F2F2F2;
+  --share: #444444; --share-600: #222222; --share-50: #F2F2F2;
+  --ink-900: #111111; --ink-700: #333333; --ink-500: #666666; --ink-300: #BDBDBD;
+  --line: #DDDDDD; --bg-soft: #F2F2F2;
+  --success: #444; --success-50: #F2F2F2; --warning: #444; --warning-50: #F2F2F2;
+  --danger: #444; --danger-50: #F2F2F2; --info: #2F6FDE; --info-50: #EDF3FF;
+  --shadow-1: none; --shadow-2: 0 0 0 1px #DDD;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-fast: 0ms; --dur: 0ms; --dur-slow: 0ms; }
+}

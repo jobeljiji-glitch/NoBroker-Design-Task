@@ -1,4 +1,6 @@
 # P06 · Ask the society (borrower) and reply-to-list (lender entry)
+
+> **Revisions to apply:** Apply 07-revisions **R4** (replies show 'A neighbour in Tower B has one' until matched) and **R10** (lender inbox sections: You have this · You might have this · Other asks).
 Read builder/01 (insight 2, D3, D4), 02 §A 1b and §B 1, 03 E7–E8.
 ## Build
 1. **Ask composer**: what you need (text, with a suggested category chip), when (date range), toggles "Happy to pay" and "Deposit OK", optional note; live preview "Will reach 34 neighbours who own tools (from starter lists and listings)". Never shows who they are.

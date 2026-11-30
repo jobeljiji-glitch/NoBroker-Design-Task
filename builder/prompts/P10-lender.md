@@ -1,4 +1,6 @@
 # P10 · Lender flow (hi-fi in app)
+
+> **Revisions to apply:** Apply 07-revisions **R1** (prohibited list `PROHIBITED`, size picker S/M/L, value cap ₹50,000), **R2** (`depositBounds`), **R10** (My shelf + Ticked, not listed), **R11** (availability rule, Away mode, 12 h buffer).
 Read builder/02 §B, 04 §Screens L1–L12, 01 D4/D9/D10.
 ## Build (role Srinivasan)
 1. **Lending tab** (My Loans › Lending): requests (badge), active loans with stepper, listings, "Ticked but not listed" (lazy) items, earnings row only for paid items.

@@ -13,6 +13,8 @@ Live link: https://jobeljiji-glitch.github.io/NoBroker-Design-Task/ · Repo: htt
 | `04-product-spec.md` | IA, routes, loan state machine, data model, seed data, every screen, copy |
 | `05-design-system.md` | Tokens (NoBroker red #FD3753 + share teal), type, components, wireframe theme |
 | `06-demo-script.md` | Guided demo chapters for reviewers |
+| `07-revisions.md` | **Overrides 01–06**: scope, deposits, taps, reputation, handover, codes, guard, evidence, claims, shelf, availability, two-phone stage, NoBroker services |
+| `../src/README.md` | Map of the code; domain, seed data, copy and demo script are **already written and tested** |
 | `prompts/P01…P14` | One prompt per build step, each with acceptance criteria |
 | `PROGRESS.md` | Claude Code updates this after every step |
 

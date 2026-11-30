@@ -1,4 +1,6 @@
 # P04 · NoBrokerHood shell, Library navigation, notifications
+
+> **Revisions to apply:** Apply 07-revisions **R4** (owner shows as 'A neighbour in Tower B' until approval, via `ownerDisplay()`), **R12** (each phone is its own MemoryRouter; banners appear on the right phone).
 ## Build
 1. **NBH Home** (route `/`): a lookalike NoBrokerHood home: greeting with the simulated time of day, society card (Palm Grove Residency · B-1104), tiles grid (Visitors, Parcels, Helpdesk, Payments, Amenities, **Library NEW** with brand-tint background and subtitle "Borrow from neighbours"), a notice card. Static tiles show a toast "Part of NoBrokerHood. Not in this prototype".
 2. **Library layout**: TabBar (Explore, Ask, My Loans, Profile) with badges (requests count), bell with unread dot → Notifications inbox; screen transitions (push/pop slide, sheet slide-up) with `motion`; scroll restoration; sticky CTA bars above the home indicator.
