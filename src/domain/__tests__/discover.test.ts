@@ -51,3 +51,16 @@ describe('filters and sort', () => {
     expect(residents.find((p) => p.id === s[0].ownerId)!.tower).toBe('B')
   })
 })
+
+import { prohibitedFor } from '../rules'
+describe('prohibited items (E6, R1)', () => {
+  it('blocks vehicles, helmets, laptops', () => {
+    expect(prohibitedFor('Honda Activa scooter')?.key).toBe('vehicles')
+    expect(prohibitedFor('Kids helmet')?.key).toBe('safety')
+    expect(prohibitedFor('Gaming laptop')?.key).toBe('valuables')
+  })
+  it('allows bicycles and normal things', () => {
+    expect(prohibitedFor('Hero bicycle')).toBeUndefined()
+    expect(prohibitedFor('Sewing machine')).toBeUndefined()
+  })
+})

@@ -13,6 +13,7 @@
 | P08 | Done | Desk drop via guard, pickup check (ghost photos, All there, marks), pickup code, handover + success, doorstep code entry, E16/E18/E20/E23 |
 | P09 | Done | Due ring, extend (E24/E25), problem (E26), templated messages, return check + before/after, guard return/collect, owner review + release, closed screen, stickers |
 | P06 | Done | Ask composer + reach preview, Ask live (radar, anonymous replies, quick listing → book), R10 Ask tab sections, E8 thank-you, stud finder photos |
+| P10 | Done | Starter-30, quick listing (photos/details/rules/when/preview) from an Ask or a tick, E6 block, shelf + ticked-not-listed + earnings, pause/away/remove |
 | P03 | Done | P03 done: 64 images from Wikimedia Commons (credits in public/img/CREDITS.md), illustrated avatars; drill and sewing text matched to photos. |
 
 ## P01 · Foundations (done)
@@ -149,3 +150,15 @@
 - **Ask tab** sections per **R10**: You have this · You might have this · Your Asks · Other asks.
 - Assets: Bosch GMS 120 stud finder photos (Wikimedia Commons, CC BY-SA 4.0, credited) so the Ask → listing has a real photo; seed stud finder now "Stud, metal and wire detector · Bosch GMS 120".
 - Checked at 402×874: search "stud finder" → Ask 34 neighbours → 2 replies → listing appears → book → requested; Deepak thanked. No console errors.
+
+## P10 · Lender flow (done)
+**Built**
+- Store: `setAway` (Away mode dates, R11), `removeItem` (refused while booked, E36); rules `prohibitedFor` (E6/R1 words → the `PROHIBITED` reason; bicycles without a motor allowed). +3 tests (**85 pass**).
+- **Starter-30** (`/library/lend/start`): 30 tiles in category groups with icons and "N own one", tick/untick (lazy items), already-listed things show as "Listed", live "neighbours you could help" counter, Save.
+- **Quick listing** (`/library/lend/new?fromAsk=&item=`, slides up): 5-step progress (tap a done step to go back). **Photos**: front / accessories / model label with sample photos prefilled (retake clears), gallery and camera. **Details**: title + suggestions from the Ask, category chips, condition, size S/M/L with meaning, included parts (remove / add), rough value, tip; **E6** safety block and the ₹50,000 cap (R1). **Rules**: who can borrow, instant book, max days, "Charge per day" only from ₹5,000 with a suggested range, deposit slider within `depositBounds` (R2) with the suggestion and a "Why a deposit?" sheet. **When**: Always / Weekends / dates, desk (disabled for L with the reason), doorstep slots, "I can drop it off". **Preview**: the exact borrower card (anonymous) + summary. **Publish** → confetti, "Live in Palm Grove Residency. Asha has been notified." (the Ask reply is sent).
+- **Lending tab**: Needs you / Active (existing) + **On your shelf** grid (On the shelf / Lent out / Paused), **Ticked, not listed** with "List", earnings row for paid items.
+- **Own item page**: Pause (until resumed) or **Away dates** (calendar), Resume, Remove (dialog; refused while booked).
+- Checked at 402×874 as Srinivasan: starter-30 ticks → Ask tab "You might have this" → Add photos & lend → 5 × Next → Publish in **7 taps (~6 s of clicks)**; Asha's inbox gets "A neighbour in Tower B has a tent"; shelf shows it. No console errors.
+
+**Decisions**
+- P10's acceptance mentions Asha's sewing-machine Ask, but the seed (and demo chapter 7) uses **Asha's 2-person tent Ask** answered with Srinivasan's ticked trekking tent. Kept the tent so chapter 7 and the seed agree.

@@ -7,6 +7,7 @@ import { BellButton } from '../shell/LibraryTabs'
 import { useBack } from '../shell/nav'
 import { useMeHere } from '../shell/phoneRole'
 import { LoanCard } from './LoanCard'
+import { ShelfSections } from '../lend/ShelfSections'
 import type { Side } from './loanView'
 
 /** My Loans tab: Borrowing | Lending, each split into what needs you, active and past. P09/P10 build the detail flows. */
@@ -43,9 +44,9 @@ export function LoansTab() {
         ]}
       />
 
-      {list.length === 0 && (side === 'borrowing'
-        ? <EmptyState art="box" title={copy.empty.borrowing.title} body={copy.empty.borrowing.body} action={<Button size="M" onClick={() => navigate('/library')}>Explore</Button>} />
-        : <EmptyState art="shelf" title={copy.empty.lending.title} body={copy.empty.lending.body} action={<Button variant="share" size="M" onClick={() => navigate('/library/lend/start')}>Tick what you own</Button>} />)}
+      {list.length === 0 && side === 'borrowing' && (
+        <EmptyState art="box" title={copy.empty.borrowing.title} body={copy.empty.borrowing.body} action={<Button size="M" onClick={() => navigate('/library')}>Explore</Button>} />
+      )}
 
       {needsYou.length > 0 && (
         <Section title="Needs you" className="explore-sec">
@@ -57,6 +58,7 @@ export function LoansTab() {
           <div className="stack-list">{active.map((l) => <LoanCard key={l.id} loan={l} side={side} />)}</div>
         </Section>
       )}
+      {side === 'lending' && <ShelfSections meId={me.id} />}
       {past.length > 0 && (
         <Section title="Past" className="explore-sec">
           <div className="stack-list">{past.map((l) => <LoanCard key={l.id} loan={l} side={side} />)}</div>

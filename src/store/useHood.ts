@@ -46,6 +46,8 @@ export interface HoodActions {
   publishItem: (input: A.PublishInput, fromAskId?: string) => A.Result<{ itemId: string }>
   tickStarter: (residentId: string, key: string) => A.Result<{ ticked: boolean }>
   pauseItem: (itemId: string, paused: boolean) => A.Result
+  setAway: (itemId: string, range?: { from: string; to: string }) => A.Result
+  removeItem: (itemId: string) => A.Result
   sendSticker: (loanId: string, sticker: A.Sticker) => A.Result
   markRead: (target: string | { to: string }) => A.Result
   advanceClock: (ms: number) => A.Result
@@ -137,6 +139,8 @@ function hoodCreator(set: SetFn, get: GetFn): HoodState {
     publishItem: wrap(A.publishItem),
     tickStarter: wrap(A.tickStarter),
     pauseItem: wrap(A.pauseItem),
+    setAway: wrap(A.setAway),
+    removeItem: wrap(A.removeItem),
     sendSticker: wrap(A.sendSticker),
     markRead: wrap(A.markRead),
     advanceClock: wrap(A.advanceClock),

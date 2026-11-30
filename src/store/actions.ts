@@ -357,6 +357,20 @@ export function pauseItem(d: HoodData, itemId: string, paused: boolean): Out {
   return [{ ...d, items: d.items.map((i) => (i.id === itemId ? { ...i, status: paused ? 'paused' : 'listed' } : i)) }, { ok: true }]
 }
 
+/** Away mode (R11 / E36): pause between two dates; active bookings stay protected. */
+export function setAway(d: HoodData, itemId: string, range?: { from: string; to: string }): Out {
+  const item = findItem(d, itemId)
+  if (!item) return fail(d, 'NOT_FOUND', 'Item not found')
+  return [{ ...d, items: d.items.map((i) => (i.id === itemId ? { ...i, away: range } : i)) }, { ok: true }]
+}
+
+/** Remove a listing (E36). Not while someone has it booked or borrowed. */
+export function removeItem(d: HoodData, itemId: string): Out {
+  const active = d.loans.some((l) => l.itemId === itemId && l.state !== 'closed')
+  if (active) return fail(d, 'INVALID', 'Someone has it booked. You can remove it after the return.')
+  return [{ ...d, items: d.items.filter((i) => i.id !== itemId) }, { ok: true }]
+}
+
 /* ================= Inbox & clock ================= */
 
 /** Mark one notification, or everything for one person, as read. */

@@ -38,6 +38,20 @@ export const PROHIBITED = [
   { key: 'valuables', label: 'Jewellery and items worth over ₹50,000', why: 'A deposit can\'t cover them.' },
 ] as const;
 
+const PROHIBITED_WORDS: [string, (typeof PROHIBITED)[number]['key']][] = [
+  ['car', 'vehicles'], ['scooter', 'vehicles'], ['motorbike', 'vehicles'], ['bike', 'vehicles'], ['activa', 'vehicles'],
+  ['medicine', 'medicines'], ['tablet strip', 'medicines'], ['oxygen', 'medicines'], ['nebuliser', 'medicines'],
+  ['helmet', 'safety'], ['car seat', 'safety'], ['knife', 'weapons'], ['air gun', 'weapons'], ['sword', 'weapons'],
+  ['food', 'food'], ['sweets', 'food'], ['jewellery', 'valuables'], ['gold', 'valuables'], ['laptop', 'valuables'], ['camera', 'valuables'],
+]
+/** E6 / R1: is this title something that can't be lent in v1? Bicycles without a motor are fine. */
+export function prohibitedFor(title: string): (typeof PROHIBITED)[number] | undefined {
+  const t = ` ${title.toLowerCase().replace(/[^a-z ]+/g, ' ')} `
+  if (/ (bicycle|cycle) /.test(t) && !/ (electric|e-bike|motor) /.test(t)) return undefined
+  const hit = PROHIBITED_WORDS.find(([w]) => t.includes(` ${w} `) || t.includes(` ${w}s `))
+  return hit ? PROHIBITED.find((p) => p.key === hit[1]) : undefined
+}
+
 /** Is a handover mode possible for this item in this society? */
 export function handoverAllowed(item: Item, mode: Handover, society: Society, atIso?: string): { ok: boolean; reason?: string } {
   if (!item.handover.includes(mode)) return { ok: false, reason: 'The owner doesn\'t offer this' };

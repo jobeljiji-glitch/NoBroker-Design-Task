@@ -316,3 +316,13 @@ describe('Ask → listing → match (P06, E8)', () => {
     expect(titles('srinivasan')).not.toContain('Thanks, Riya found one')
   })
 })
+
+describe('lender controls (E36)', () => {
+  it('away mode blocks those dates; remove is refused while booked', () => {
+    s().setAway('ladder', { from: '2026-12-10T00:00:00+05:30', to: '2026-12-14T00:00:00+05:30' })
+    const r = s().requestLoan({ itemId: 'ladder', borrowerId: 'riya', from: '2026-12-11T10:00:00+05:30', to: '2026-12-12T20:00:00+05:30', handover: 'desk' })
+    expect(r).toMatchObject({ ok: false, error: 'UNAVAILABLE' })
+    expect(s().removeItem('ladder')).toMatchObject({ ok: false })
+    expect(s().removeItem('codenames').ok).toBe(true)
+  })
+})

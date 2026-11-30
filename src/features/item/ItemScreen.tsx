@@ -15,6 +15,7 @@ import { Button, Card, EmptyState, IconButton, InfoRow, OwnerCard, RangeCalendar
 import { useBack } from '../shell/nav'
 import { ItemTile, useDiscoverCtx, useRangeParam } from '../explore/discoverKit'
 import { OwnerSheet } from './OwnerSheet'
+import { ManageBar } from '../lend/ManageBar'
 import { PhotoCarousel } from './PhotoCarousel'
 import './item.css'
 
@@ -67,7 +68,7 @@ export function ItemScreen() {
   // ---- The sticky bar changes with the variant -------------------------------------------
   let cta
   if (mine) {
-    cta = <StickyCTA note="This is on your shelf. Neighbours see it exactly like this."><Button variant="secondary" full onClick={() => navigate('/library/loans?tab=lending')}>Manage on My Loans</Button></StickyCTA>
+    cta = <ManageBar item={item} />
   } else if (item.status === 'paused') {
     cta = undefined
   } else if (!can.ok) {
