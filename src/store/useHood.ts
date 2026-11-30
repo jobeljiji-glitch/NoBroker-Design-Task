@@ -46,6 +46,7 @@ export interface HoodActions {
   setClockRunning: (on: boolean) => void
   setRole: (role: DemoRole) => void
   addRecentSearch: (residentId: string, q: string) => void
+  setUpiFallback: (on: boolean) => void
   reset: () => void
 }
 export type HoodState = HoodData & HoodActions
@@ -121,6 +122,7 @@ function hoodCreator(set: SetFn, get: GetFn): HoodState {
     },
     setClockRunning: (on) => set({ prefs: { ...get().prefs, clockRunning: on } }),
     setRole: (role) => set({ prefs: { ...get().prefs, currentRole: role } }),
+    setUpiFallback: (on) => set({ prefs: { ...get().prefs, upiFallback: on } }),
     addRecentSearch: (residentId, q) => {
       const p = get().prefs
       const mine = [q, ...(p.recent?.[residentId] ?? []).filter((x) => x.toLowerCase() !== q.toLowerCase())].slice(0, 5)

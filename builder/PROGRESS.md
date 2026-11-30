@@ -9,6 +9,7 @@
 | P03 | Done | Item photos, avatars, stickers, empty-state art, `public/img/CREDITS.md` |
 | P04 | Done | NBH home, Library tabs + stack transitions, notifications inbox, banners, role switcher in store, demo-panel clock, live guard desk |
 | P05 | Done | Explore (bundles, asking strip, pull-to-refresh), search + filters + E1, category, bundle multi-pick, item detail (all variants), owner sheet |
+| P07 | Done | Book (dates/handover/slots/need-it-now), review + deposit + UPI mock and E12 fallback, loan detail both sides, approve/decline/suggest, E10/E14/E15 |
 | P03 | Done | P03 done: 64 images from Wikimedia Commons (credits in public/img/CREDITS.md), illustrated avatars; drill and sewing text matched to photos. |
 
 ## P01 · Foundations (done)
@@ -90,3 +91,20 @@
 
 **Known issues / left**
 - Booking flow routes (`/book`) land on RoutePending until P07.
+
+## P07 · Booking (done)
+**Built**
+- `src/domain/booking.ts` (+8 tests, **75 pass**): default plan (R3: dates from the search/item calendar, else next weekend; desk preselected unless the item is L; earliest open slot; first free window if those dates are taken), slots per mode with an hour's notice, "Need it now" (doorstep, an hour from now), desk hours and availability checks via `handoverAllowed` / `isRangeFree`.
+- **Book** (`/library/item/:id/book`, slides up): month calendar (booked/away greyed, "3 days max"), handover cards (desk recommended with the owner's tower desk; doorstep; desk disabled with the reason for L items or urgent), "Need it now?" toggle, pickup slot chips, return-by line, note. Bundles (`?items=`) book several items for the same dates (smallest max-days applies).
+- **Review** (`/review`): items with "Owner approves" / "Instant" tags, dates, place (flat hidden until a yes), rent × days for paid items, DepositCard + ledger, "How you're protected", one consent line (R3, no checkbox), CTA "Request to borrow" / "Book instantly" with the instant badge ("returned on time 3/3"). Bundle L items go doorstep automatically.
+- **UPI mock**: account chooser (HDFC supports Reserve Pay; SBI doesn't), 6-dot PIN pad (any digits), success tick. **E12** fallback (SBI, or the demo panel's "Bank without Reserve Pay" switch): "Pay ₹800 now, refunded automatically within 24 h of return" / "Choose another UPI app". Loans record `depositMode: 'pay_refund'`.
+- **Loan detail** (`/library/loan/:id`, also `/library/lend/request/:id` from the owner's push): status hero per state × side (`loanStory.ts`), drop code for the owner (R6), stepper with times, details, counterpart (D15/R4: borrower sees the owner only after a yes), deposit, timeline (declines anonymous), help.
+- **Owner request card** (R4): "Riya · Tower B", "New resident · 4 weeks · Tenant · verified flat" (E5, neutral), private record "Returned on time 3/3", badges, note → **Approve** / **Decline** (optional private reason; "Riya won't see who declined or why") / **Suggest dates** (sent as "the owner suggested", anonymous, one tap to re-request).
+- **E9** decline screen: kind copy, owner's suggested dates, 2 alternatives free on the same dates, Ask the society (query + dates prefilled). **E10** lapse after 3 h → backup owner card. **E14** borrower cancel (free before drop; after drop a one-line note). **E15** owner cancel after a yes (dialog with the soft badge note).
+- Decline / owner-cancel notifications now open the loan screen (alternatives live there) instead of a search.
+- Checked at 1440×900 (Riya requests → Srinivasan's banner + request → Approve → Riya's "Approved!" banner and updated loan, live), 402 and 360 (decline, lapse, fallback, instant book, owner request, decline sheet): no overflow, no console errors.
+
+**Decisions**
+- The UPI PIN authorises the block at request time; the block is placed only on approval ("Nothing is held unless they say yes").
+- "Suggest other dates" is a decline with a suggestion (keeps R4 anonymity and the simple state machine).
+- Stepper labels are 10 px, no wrap, so six steps fit at 360 px.

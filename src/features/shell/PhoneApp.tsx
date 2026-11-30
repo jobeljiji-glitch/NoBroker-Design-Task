@@ -8,6 +8,9 @@ import { SearchScreen } from '../explore/SearchScreen'
 import { CategoryScreen } from '../explore/CategoryScreen'
 import { BundleScreen } from '../explore/BundleScreen'
 import { ItemScreen } from '../item/ItemScreen'
+import { BookScreen } from '../book/BookScreen'
+import { ReviewScreen } from '../book/ReviewScreen'
+import { LoanScreen } from '../loan/LoanScreen'
 import { AskTab } from '../ask/AskTab'
 import { LoansTab } from '../loans/LoansTab'
 import { ProfileTab } from '../profile/ProfileTab'
@@ -44,6 +47,10 @@ export function PhoneApp({ role }: { role: DemoRole }) {
               <Route path="/library/category/:id" element={<CategoryScreen />} />
               <Route path="/library/bundle/:id" element={<BundleScreen />} />
               <Route path="/library/item/:id" element={<ItemScreen />} />
+              <Route path="/library/item/:id/book" element={<BookScreen />} />
+              <Route path="/library/item/:id/review" element={<ReviewScreen />} />
+              <Route path="/library/loan/:id" element={<LoanScreen />} />
+              <Route path="/library/lend/request/:id" element={<LoanScreen />} />
               <Route path="*" element={<RoutePending />} />
             </Routes>
           )}

@@ -9,7 +9,7 @@ import type { DemoRole } from '../../domain/types'
 import { dayTime, time, HOUR, DAY } from '../../lib/format'
 import { useClock } from '../../store/hooks'
 import { pickData, useHood } from '../../store/useHood'
-import { Avatar, LockScreenPush, useToast } from '../../ui'
+import { Avatar, LockScreenPush, Switch, useToast } from '../../ui'
 import { GuardDesk } from '../guard/GuardDesk'
 import { ROLE_ORDER, ROLES, type StageLayout } from './roles'
 import { resetDemo } from './resetDemo'
@@ -66,6 +66,11 @@ function ClockControls() {
   )
 }
 
+function UpiToggle() {
+  const on = useHood((s) => !!s.prefs.upiFallback)
+  return <Switch checked={on} onChange={(v) => useHood.getState().setUpiFallback(v)} label="Bank without Reserve Pay" sub="E12 · the deposit is paid and refunded instead of held" />
+}
+
 /** Latest notification for someone whose phone isn't on screen, shown as a lock-screen push. */
 function OffscreenPush({ who }: { who: 'riya' | 'srinivasan' }) {
   const n = useHood((s) => s.notifications.find((x) => x.to === who && !x.read))
@@ -108,6 +113,11 @@ export function DemoPanel({ layout, onRolePicked }: { layout: StageLayout; onRol
       <section className="panel__sec">
         <h3 className="t-micro t-muted">Clock</h3>
         <ClockControls />
+      </section>
+
+      <section className="panel__sec">
+        <h3 className="t-micro t-muted">Scenarios</h3>
+        <UpiToggle />
       </section>
 
       <section className="panel__sec">

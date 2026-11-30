@@ -88,7 +88,7 @@ export const approve = (d: HoodData, loanId: string): Out => step(d, loanId, (lo
 export const decline = (d: HoodData, loanId: string, reason?: string): Out => step(d, loanId, (loan) => {
   const l = M.decline(loan, d.clock, reason)
   const c = loanCtx(d, l)
-  return [notify(putLoan(d, l), { to: l.borrowerId, ...copy.notify.declined(c.it), link: `/library/search?q=${encodeURIComponent(c.it)}` }), { ok: true }]
+  return [notify(putLoan(d, l), { to: l.borrowerId, ...copy.notify.declined(c.it), link: loanLink(l.id) }), { ok: true }]
 })
 
 export const cancel = (d: HoodData, loanId: string, by: 'borrower' | 'owner', note?: string): Out => step(d, loanId, (loan) => {
@@ -96,7 +96,7 @@ export const cancel = (d: HoodData, loanId: string, by: 'borrower' | 'owner', no
   const c = loanCtx(d, l)
   const n = by === 'borrower'
     ? { to: l.ownerId, ...copy.notify.cancelledToOwner(c.borrowerName, c.it), link: loanLink(l.id) }
-    : { to: l.borrowerId, ...copy.notify.cancelledToBorrower(c.it), link: `/library/search?q=${encodeURIComponent(c.it)}` }
+    : { to: l.borrowerId, ...copy.notify.cancelledToBorrower(c.it), link: loanLink(l.id) }
   return [notify(putLoan(d, l), n), { ok: true }]
 })
 

@@ -19,6 +19,8 @@ export interface UiPrefs {
   currentRole: DemoRole
   /** Recent searches per resident (newest first, max 5). */
   recent?: Record<string, string[]>
+  /** Demo (E12): the borrower's bank doesn't support UPI Reserve Pay. */
+  upiFallback?: boolean
 }
 
 export interface HoodData {
