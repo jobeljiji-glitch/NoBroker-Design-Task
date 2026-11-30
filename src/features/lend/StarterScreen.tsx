@@ -44,13 +44,13 @@ export function StarterScreen() {
         </StickyCTA>
       }
     >
-      <p className="t-body t-muted st-lead">{copy.lender.starterBody}</p>
+      <p className="t-subhead t-muted st-lead">{copy.lender.starterBody}</p>
       <motion.div key={could} className="st-count" initial={{ scale: 0.96, opacity: 0.6 }} animate={{ scale: 1, opacity: 1 }}>
         <b className="tnum">{could}</b> <span>neighbours you could help, without lifting a finger until one asks</span>
       </motion.div>
       {groups.map(({ c, list }) => (
         <section key={c.id} className="st-group">
-          <h2 className="t-micro t-muted">{c.label}</h2>
+          <h2 className="st-group__title">{c.label}</h2>
           <div className="st-grid">
             {list.map((s) => {
               const I = iconByName(s.icon)

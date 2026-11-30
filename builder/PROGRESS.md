@@ -333,6 +333,40 @@ Same rules as P16: no flow, logic, route or `data-demo` changes (`.cam__view`, `
 - The Ask composer's day strip stays boxed: it's an interactive picker, unlike the read-only availability strip.
 - The guard tablet stays dark: it represents the existing guard app.
 
+## P16c lender layout pass (done)
+Same P16 rules; no flow, logic or `data-demo` changes (`.st-grid`, `ls-next`/`ls-publish`, `owner-approve`/`owner-decline`, `.otp`, `.guard` intact). Before/after screenshots at 402×874 of starter-30 (top and bottom), listing photos / details / rules / when / preview / published, request card, desk drop-off code, guard list and guard code entry; 360×800 re-shot after.
+
+- **Starter-30**:
+  - Lead is one subhead line; reach stat is one compact line (17 px number, was 28).
+  - Category headers are sentence case (13/18 semibold) instead of uppercase eyebrows.
+  - Tiles are white with a hairline (84 px, were 96 px grey blocks). Ticked = teal outline + tick; already listed = quiet grey.
+- **Quick listing · photos**: one-line lead ("Three angles. They protect you at pickup and return.").
+- **Quick listing · details**:
+  - Inputs are 44 px, white with a 1 px outline, 16 px text (were 48 px grey, 17–18 px bold).
+  - Size cards select in ink (was a pink brand fill). Chip rows have an 8 px gap (the included-parts chips used to touch).
+- **Rules**:
+  - "Lend for up to" is one segmented control (1 day … 7 days) instead of a chip row that wrapped at 360.
+  - Instant book and auto-approve extensions sit together in one **"Your presets" group**, with shorter subs. "Charge per day" is its own group.
+  - The deposit slider and the "Why a deposit?" link are in ink instead of teal and blue.
+- **Availability & handover**: one-line availability note. Desk / Doorstep / "I can drop it off" are one **"Handover" group** with one-line subs.
+- **Preview & publish**: lead shortened. The summary is a hairline list with neutral bullets and dividers (was a grey box with teal dots).
+- **Request card (approve/decline)**:
+  - The "NEW REQUEST" hero is neutral, no longer brand red.
+  - The teal record block became a **2-column stat strip** (On time 3/3 in teal · Borrowed · lent 3 · 0).
+  - Note at 14/19. Approve and Decline unchanged.
+- **Desk drop-off code**: flat code card from P16b (hairline, ink label, quiet digit wells); hero and stepper on the shared styles.
+- **Guard tablet** (kept dark):
+  - 13 px header bar; task rows on an 8 px rhythm with 15/20 titles and a neutral icon well.
+  - Code wells 48×56. Keypad keys 48 px, medium weight, outlined instead of shadowed.
+  - The teal LIBRARY tag stays as the single accent.
+
+**Verified**: build passes, **90 tests pass**, lint has no errors, zero console errors. Demo audit **26/26 at 402×874, 360×800 and 1440×900**.
+
+**Decisions**
+- Max days became a segmented control (one choice from five) rather than chips: one row at every width, and the same component as "Who can borrow" right above it.
+- Presets are grouped by meaning (who decides) rather than by control type. Pricing stays separate because it only applies to things worth ₹5,000+.
+- Listed starter tiles are no longer faded (opacity .6 hurt contrast); they're grey with the tick, so they still read as done.
+
 ## Final punch list (what's left / known issues)
 - **Live camera on a real phone over HTTPS** (ghost overlay with `getUserMedia`) is still untested on a device; desktop and headless runs use the sample photos and gallery picker.
 - ~~Confirm Lighthouse on the live URL~~ → **live Pages URL, mobile, default throttling: performance 90, accessibility 100** (FCP 2.0 s, LCP 2.1 s, CLS 0). Live link verified logged out: both phones, guided demo, og.png 200, no console errors.

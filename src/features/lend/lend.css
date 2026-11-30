@@ -59,3 +59,39 @@
 .ls-stepname { margin: 6px 0 12px; }
 .ls-field > .t-micro, .ask-field > .t-micro, .ls-row > .t-micro { text-transform: none; font-size: 13px; line-height: 18px; letter-spacing: 0; font-weight: 600; color: var(--ink-700); }
 .pk-progress.ls-progress { grid-template-columns: repeat(5, 1fr); gap: 4px; margin-bottom: 0; }
+
+/* ===== P16c lender layout pass ===== */
+/* Starter-30: light tiles, inline reach, sentence-case groups */
+.st-lead { margin-bottom: 10px; }
+.st-count { padding: 10px 12px; border-radius: 12px; font-size: 13px; line-height: 18px; align-items: center; }
+.st-count b { font-size: 17px; line-height: 22px; }
+.st-group { margin-top: 20px; gap: 8px; }
+.st-group__title { margin: 0; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--ink-700); }
+.st-tile { min-height: 84px; padding: 10px 4px 8px; gap: 3px; background: var(--bg); box-shadow: inset 0 0 0 1px var(--line); border-radius: 14px; }
+.st-tile svg { width: 22px; height: 22px; }
+.st-tile.is-on { background: var(--bg); box-shadow: inset 0 0 0 1.5px var(--share); }
+.st-tile.is-listed { opacity: 1; background: var(--bg-soft); box-shadow: none; }
+.st-tile__label { font-size: 13px; line-height: 16px; font-weight: 600; }
+.st-tile__tick { top: 6px; right: 6px; width: 16px; height: 16px; }
+
+/* Quick listing: calmer inputs, neutral selection, grouped presets */
+.ls-field { margin-top: 20px; gap: 8px; }
+.ls-input { height: 44px; border-radius: 12px; font-size: 16px; font-weight: 500; background: var(--bg); box-shadow: inset 0 0 0 1px var(--ink-300); }
+.ls-money { height: 44px; border-radius: 12px; font-size: 16px; font-weight: 600; background: var(--bg); box-shadow: inset 0 0 0 1px var(--ink-300); }
+.ls-size { padding: 10px 12px; border-radius: 12px; }
+.ls-size b { font-size: 15px; }
+.ls-size.is-on { background: var(--bg); box-shadow: inset 0 0 0 2px var(--ink-900); }
+.ls-group { border-radius: 14px; box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; }
+.ls-group > .switch-row { padding: 12px 14px; min-height: 60px; }
+.ls-group > .switch-row + .switch-row { border-top: 1px solid var(--line); }
+.ls-group--pad { padding: 0 0 4px; }
+.ls-group--pad > .ls-range, .ls-group--pad > b { margin: 0 14px 10px; }
+.ls-why { color: var(--ink-700); }
+.ls-range { accent-color: var(--ink-900); }
+
+/* Preview: neutral checklist instead of teal bullets in a grey box */
+.ls-summary { padding: 4px 0; background: none; border-radius: 14px; box-shadow: inset 0 0 0 1px var(--line); gap: 0; font-size: 14px; line-height: 19px; }
+.ls-summary li { padding: 10px 14px 10px 36px; }
+.ls-summary li + li { border-top: 1px solid var(--line); }
+.ls-summary li::before { left: 14px; top: 16px; width: 8px; height: 8px; background: var(--ink-300); }
+.ls-field .reason-chips { display: flex; flex-wrap: wrap; gap: 8px; }

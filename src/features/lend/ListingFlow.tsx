@@ -110,7 +110,7 @@ export function ListingFlow() {
   if (step === 'photos') {
     body = (
       <>
-        <p className="t-body t-muted pk-lead">Three quick angles. They become the baseline that protects you at pickup and return.</p>
+        <p className="t-subhead t-muted pk-lead">Three angles. They protect you at pickup and return.</p>
         <div className="pk-thumbs">
           {SLOTS.map((l, i) => (
             <button key={l} className={clsx('pk-thumb', i === slot && 'is-on', shots[i] !== null && (shots[i] || samples[i]) && 'is-done')} onClick={() => setSlot(i)}>
@@ -165,12 +165,16 @@ export function ListingFlow() {
         <div className="ls-field"><span className="t-micro t-muted">Who can borrow</span>
           <Segmented id="ls-who" value={who} onChange={setWho} options={[{ key: 'society', label: 'Society' }, { key: 'tower', label: 'My tower' }, { key: 'good_history', label: 'Good history' }]} />
         </div>
-        <Switch checked={instant} onChange={setInstant} label="Instant book for reliable borrowers" sub="Neighbours who always return on time can book without waiting for you" />
-        <Switch checked={autoExtend} onChange={setAutoExtend} label="Auto-approve extensions when nobody has booked it" sub="Off: you decide each one. On: we say yes for you and let you know." />
         <div className="ls-field"><span className="t-micro t-muted">Lend for up to</span>
-          <div className="reason-chips">{MAX_DAYS.map((d) => <button key={d} className={clsx('chip chip--filter', d === maxDays && 'is-selected')} onClick={() => setMaxDays(d)}>{d} {d === 1 ? 'day' : 'days'}</button>)}</div>
+          <Segmented id="ls-days" value={String(maxDays)} onChange={(v) => setMaxDays(Number(v) as Item['maxDays'])} options={MAX_DAYS.map((d) => ({ key: String(d), label: d === 1 ? '1 day' : `${d} days` }))} />
         </div>
-        <div className="ls-field">
+        <div className="ls-field"><span className="t-micro t-muted">Your presets</span>
+          <div className="ls-group">
+            <Switch checked={instant} onChange={setInstant} label="Instant book for reliable borrowers" sub="Always-on-time neighbours skip the wait" />
+            <Switch checked={autoExtend} onChange={setAutoExtend} label="Auto-approve extensions" sub="Only when nobody has booked it next. Off: you decide." />
+          </div>
+        </div>
+        <div className="ls-field ls-group ls-group--pad">
           <Switch checked={charge} onChange={(v) => canCharge(value) && setCharge(v)} label="Charge per day" sub={canCharge(value) ? `Suggested ${inr(priceRange[0])}–${inr(priceRange[1])}/day` : 'Free under ₹5,000. Small favours stay favours.'} />
           {charge && <input type="range" min={priceRange[0]} max={priceRange[1] * 2} step={10} value={price} onChange={(e) => setPrice(Number(e.target.value))} className="ls-range" aria-label="Price per day" />}
           {charge && <b className="tnum">{inr(price)}/day</b>}
@@ -193,18 +197,22 @@ export function ListingFlow() {
       <>
         <div className="ls-field"><span className="t-micro t-muted">Available</span>
           <Segmented id="ls-avail" value={availability} onChange={setAvailability} options={[{ key: 'always', label: 'Always' }, { key: 'weekends', label: 'Weekends' }, { key: 'custom', label: 'I\'ll set dates' }]} />
-          <p className="t-caption t-muted">We keep 12 h free between loans, and you can switch on Away mode any time.</p>
+          <p className="t-caption t-muted">12 h kept free between loans. Away mode any time.</p>
         </div>
-        <Switch checked={desk && deskOk} onChange={(v) => deskOk && setDesk(v)} label={`Tower ${me.tower} desk`} sub={deskOk ? 'Drop it at the desk any time before pickup. Ramesh logs it with a photo, just like a parcel.' : 'Too big for the desk shelf. Doorstep only.'} />
-        <Switch checked={door} onChange={setDoor} label="Doorstep" sub="Weekday evenings 6–9 pm, weekend mornings 9–12" />
-        {door && <Switch checked={dropOff} onChange={setDropOff} label="I can drop it off" sub="To their flat, in your slot" />}
+        <div className="ls-field"><span className="t-micro t-muted">Handover</span>
+          <div className="ls-group">
+            <Switch checked={desk && deskOk} onChange={(v) => deskOk && setDesk(v)} label={`Tower ${me.tower} desk`} sub={deskOk ? 'Drop it any time before pickup, like a parcel' : 'Too big for the desk shelf. Doorstep only.'} />
+            <Switch checked={door} onChange={setDoor} label="Doorstep" sub="Weekdays 6–9 pm · weekends 9–12" />
+            {door && <Switch checked={dropOff} onChange={setDropOff} label="I can drop it off" sub="To their flat, in your slot" />}
+          </div>
+        </div>
       </>
     )
     cta = <StickyCTA><Button full disabled={!(desk && deskOk) && !door} onClick={next} data-demo="ls-next">Preview</Button></StickyCTA>
   } else if (step === 'preview') {
     body = (
       <>
-        <p className="t-body t-muted pk-lead">Exactly how neighbours will see it. Your name and flat stay hidden until you say yes.</p>
+        <p className="t-subhead t-muted pk-lead">How neighbours see it. Your name and flat stay hidden until you say yes.</p>
         <ItemCard photo={photos[0] ?? samples[0]} title={title} brandModel={undefined} owner={{ name: `A neighbour in Tower ${me.tower}`, tower: me.tower, hidden: true }}
           availability={{ label: 'Available today', ready: true }} pricePerDay={charge ? price : 0} deposit={value < 1500 ? 0 : deposit} bulky={size === 'L'} atDesk={desk && deskOk} />
         <ul className="ls-summary">

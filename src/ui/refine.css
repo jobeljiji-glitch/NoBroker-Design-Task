@@ -165,3 +165,20 @@
   .card .stepper { margin: 0 -13px; }
   .stepper__label { letter-spacing: -.5px; }
 }
+
+/* ---------- Guard tablet (dark frame kept): type scale, 8 px rhythm, calmer keys ---------- */
+.guard { border-radius: 16px; box-shadow: 0 0 0 6px #1E2229, 0 0 0 7px #3A404B; }
+.guard__bar { padding: 10px 12px; font-size: 13px; line-height: 18px; }
+.guard__list { gap: 8px; padding: 12px; }
+.guard__list > .t-micro { margin: 0 0 0 2px; }
+.guard__task { gap: 12px; padding: 10px 12px; box-shadow: inset 0 0 0 1px var(--line); }
+.guard__task-icon { width: 36px; height: 36px; background: var(--bg-soft); color: var(--ink-700); }
+.guard__task-top { font-size: 15px; line-height: 20px; }
+.guard__task-text .t-caption { font-size: 13px; }
+.guard__lib { padding: 1px 6px; }
+.guard__pad { gap: 8px; padding: 12px; }
+.guard__back { box-shadow: inset 0 0 0 1px var(--line); }
+.guard__digit { width: 48px; height: 56px; font-size: 24px; }
+.guard__keys { gap: 8px; }
+.guard__key { height: 48px; font-size: 20px; font-weight: 500; box-shadow: inset 0 0 0 1px var(--line); }
+.hero--brand { --c: var(--ink-700); }

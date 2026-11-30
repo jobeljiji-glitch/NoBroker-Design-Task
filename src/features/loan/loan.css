@@ -32,3 +32,13 @@
 .loan-person { margin: 4px -16px -16px; padding: 4px 16px 8px; border-top: 1px solid var(--line); }
 .loan-history { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 0 16px; border-radius: 14px; background: var(--bg); box-shadow: inset 0 0 0 1px var(--line); text-align: left; }
 .loan-history + .loan-timeline { margin-top: 12px; }
+
+/* P16c request card: record as a 2-column stat strip */
+.requester { gap: 12px; }
+.requester__record { margin: 0; display: grid; grid-template-columns: 1fr 1fr; padding: 0; background: none; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--line); }
+.requester__record > div { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; }
+.requester__record > div + div { border-left: 1px solid var(--line); }
+.requester__record dt { display: flex; align-items: center; gap: 4px; font-size: 13px; line-height: 18px; color: var(--ink-500); }
+.requester__record dd { margin: 0; font-size: 17px; line-height: 22px; font-weight: 600; color: var(--ink-900); }
+.requester__record .is-trust dd, .requester__record .is-trust svg { color: var(--share); }
+.requester__note { font-size: 14px; line-height: 19px; }
