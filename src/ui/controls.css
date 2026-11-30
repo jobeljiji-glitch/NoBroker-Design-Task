@@ -223,7 +223,7 @@
 .row__icon--share { background: var(--share-50); color: var(--share); }
 .row__icon--brand { background: var(--brand-50); color: var(--brand); }
 .row__text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.row__title, .row__sub { overflow: hidden; text-overflow: ellipsis; }
+.row__title, .row__sub { overflow: hidden; text-overflow: ellipsis; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .row__trailing { flex-shrink: 0; display: flex; align-items: center; gap: 8px; color: var(--ink-500); font-size: var(--fs-caption); }
 .row__chev { color: var(--ink-300); flex-shrink: 0; }
 
@@ -256,3 +256,12 @@
 .btn--S::after, .segmented__opt::after, .search-field__clear::after, button.pk-progress__seg::after { content: ''; position: absolute; inset: -4px -2px; }
 button.pk-progress__seg::after { inset: -10px 0; }
 .segmented__opt, .search-field__clear, button.pk-progress__seg { position: relative; }
+/* P15 C1/C7: module-root back label and consistent large titles (28/34 bold, subtitle 15 muted) */
+.topbar__back-label { display: inline-flex; align-items: center; gap: 2px; height: 44px; padding: 0 8px 0 4px; font-size: 16px; font-weight: 500; color: var(--brand-600); }
+.topbar--large .topbar__row { min-height: 44px; }
+.topbar--large .topbar__row > span:first-child { min-width: 44px; }
+.topbar__hero h1 { font-size: 28px; line-height: 34px; }
+.topbar__hero p { font-size: 15px; line-height: 20px; }
+/* Sticky CTA summary (price / deposit on the left of the primary button), shared by every screen */
+.cta-aside { display: flex; flex-direction: column; max-width: 140px; }
+.cta-aside b { font-size: 16px; line-height: 20px; }

@@ -1,0 +1,25 @@
+/* Profile (P15 C2): white screen, 16 px insets, inset-grouped lists */
+.pf-head { display: flex; align-items: center; gap: 16px; padding: 8px 0 20px; }
+.pf-head__text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.pf-head__name { margin: 0; display: flex; align-items: center; gap: 6px; font-size: 22px; line-height: 28px; font-weight: 700; color: var(--ink-900); }
+.pf-head__verified { color: var(--share); flex-shrink: 0; }
+.pf-head__meta { margin: 0; font-size: 15px; line-height: 20px; color: var(--ink-500); }
+
+.pf-stats { margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); padding: 12px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.pf-stats > div { display: flex; flex-direction: column-reverse; align-items: center; gap: 2px; }
+.pf-stats > div + div { border-left: 1px solid var(--line); }
+.pf-stats dt { font-size: 13px; line-height: 18px; color: var(--ink-500); }
+.pf-stats dd { margin: 0; font-size: 20px; line-height: 26px; font-weight: 700; color: var(--ink-900); }
+.pf-saved { margin: 12px 0 0; font-size: 13px; line-height: 18px; color: var(--share); font-weight: 600; text-align: center; }
+
+.pf-sec { display: flex; flex-direction: column; gap: 8px; margin-top: 24px; }
+.pf-sec__title { margin: 0; padding: 0 4px; font-size: 13px; line-height: 18px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-500); }
+.pf-badges { display: flex; flex-wrap: wrap; gap: 8px; }
+.pf-group { border-radius: 16px; box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; }
+.pf-group > .row { min-height: 60px; padding-left: 16px; padding-right: 12px; border-radius: 0; }
+.pf-group > .row + .row { border-top: 1px solid var(--line); }
+.pf-stickers { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; }
+.pf-sticker { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px; min-width: 112px; border-radius: 16px; box-shadow: inset 0 0 0 1px var(--line); font-size: 12px; font-weight: 600; color: var(--ink-700); text-align: center; }
+.pf-sticker img { width: 56px; height: 56px; }
+.pf-foot { text-align: center; margin: 24px 0 8px; }
+.pf-how { display: flex; flex-direction: column; gap: 12px; padding-bottom: 8px; }

@@ -6,8 +6,8 @@ import { checkPlan, defaultPlan, planDays, planFromParams, planQuery, planTimes,
 import { handoverAllowed, isRangeFree, ownerDisplay } from '../../domain/rules'
 import type { Handover, Item } from '../../domain/types'
 import { copy } from '../../content/copy'
-import { dayKey, keyLabel, type DayKey } from '../../lib/dateKeys'
-import { dayTime, inr, plural } from '../../lib/format'
+import { addDays, dayKey, keyLabel, type DayKey } from '../../lib/dateKeys'
+import { dayTime, inr, ms, plural, time } from '../../lib/format'
 import { Button, EmptyState, HandoverOption, IconButton, Img, RangeCalendar, Screen, StickyCTA, TopBar } from '../../ui'
 import { useBack } from '../shell/nav'
 import { useDiscoverCtx } from '../explore/discoverKit'
@@ -36,6 +36,7 @@ export function BookScreen() {
     return { ...base, ...(p.mode ? { mode: p.mode } : {}), ...(p.slot ? { slot: p.slot } : {}), urgent: p.urgent }
   })
   const [note, setNote] = useState(params.get('note') ?? '')
+  const [editReturn, setEditReturn] = useState(false)
 
   const unavailable = useMemo(() => (k: DayKey) => {
     for (const i of all) {
@@ -72,7 +73,7 @@ export function BookScreen() {
   const today = dayKey(now)
   const urgentToggle = () => (plan.urgent
     ? set({ urgent: false, mode: deskAllowed ? 'desk' : 'doorstep' })
-    : set({ urgent: true, mode: 'doorstep', from: today, to: today < plan.to ? plan.to : today }))
+    : set({ urgent: true, mode: 'doorstep', from: today, to: [plan.to, addDays(today, maxDays - 1)].filter((k) => k >= today).sort()[0] ?? today }))
 
   const review = () => navigate(`/library/item/${item.id}/review?${planQuery(plan, { note: note.trim() || undefined, items: bundle.length > 1 ? bundleIds.join(',') : undefined })}`)
 
@@ -122,25 +123,38 @@ export function BookScreen() {
         {doorAllowed && (
           <button className={clsx('book-urgent', plan.urgent && 'is-on')} onClick={urgentToggle} aria-pressed={!!plan.urgent}>
             <LightningIcon size={18} weight={plan.urgent ? 'fill' : 'regular'} />
-            <span><b>Need it now?</b> {plan.urgent ? 'Doorstep in about an hour. The owner confirms the exact time.' : copy.book.urgent}</span>
+            <span className="book-urgent__text"><b>Need it now?</b> {plan.urgent ? `Doorstep today. The owner's next slot: ${time(times.from)}–${time(new Date(ms(times.from) + 30 * 60_000).toISOString())}. They confirm it.` : copy.book.urgent}</span>
+            <span className={clsx('book-urgent__switch', plan.urgent && 'is-on')} aria-hidden><i /></span>
           </button>
         )}
       </section>
 
       {!plan.urgent && (
         <section className="book-sec">
-          <h2 className="t-h2">{plan.mode === 'desk' ? `Collect from ${keyLabel(plan.from)}` : `Meet at their door, ${keyLabel(plan.from)}`}</h2>
-          <p className="t-caption t-muted book-sub">{plan.mode === 'desk' ? 'Any time after this. The owner drops it off before, so you never need to meet.' : 'A 30-minute window the owner offers.'}</p>
+          <h2 className="t-h2">{plan.mode === 'desk' ? 'Ready for you from' : `Meet at their door, ${keyLabel(plan.from)}`}</h2>
+          <p className="t-caption t-muted book-sub">{plan.mode === 'desk' ? `${keyLabel(plan.from)}. The earliest you can collect; any time after it in desk hours (7 am–11 pm). The owner drops it off before, so you never meet.` : 'A 30-minute window the owner offers. Pick one.'}</p>
           {slots.length ? (
             <div className="book-slots" role="radiogroup" aria-label="Pickup time">
               {slots.map((s) => (
                 <button key={s} role="radio" aria-checked={plan.slot === s} className={clsx('chip chip--filter', plan.slot === s && 'is-selected')} onClick={() => set({ slot: s })}>
-                  {plan.mode === 'desk' ? `From ${s}` : s}
+                  {plan.mode === 'desk' ? `From ${s}` : `${s}–${plusHalf(s)}`}
                 </button>
               ))}
             </div>
           ) : <p className="t-caption book-none">No times left that day. Pick a later day.</p>}
-          <p className="t-caption t-muted book-sub">Return by {RETURN_LABEL} on {keyLabel(plan.to)}.</p>
+          <div className="book-return">
+            <span><span className="t-caption t-muted">Return by</span><b>{dayTime(times.to)}</b></span>
+            <button className={clsx('chip chip--filter', editReturn && 'is-selected')} onClick={() => setEditReturn((v) => !v)} aria-expanded={editReturn}>{editReturn ? 'Done' : 'Change'}</button>
+          </div>
+          {editReturn && (
+            <div className="book-slots" role="radiogroup" aria-label="Return day">
+              {Array.from({ length: maxDays }, (_, i) => addDays(plan.from, i)).filter((_, i, arr) => arr.slice(0, i + 1).every((d) => !unavailable(d))).map((k) => (
+                <button key={k} role="radio" aria-checked={plan.to === k} className={clsx('chip chip--filter', plan.to === k && 'is-selected')} onClick={() => set({ to: k })}>
+                  {keyLabel(k)}
+                </button>
+              ))}
+            </div>
+          )}
         </section>
       )}
 
@@ -152,4 +166,5 @@ export function BookScreen() {
   )
 }
 
-const RETURN_LABEL = '8 pm'
+/** "10:00" → "10:30" (doorstep windows are 30 minutes). */
+const plusHalf = (hhmm: string) => { const [h, m] = hhmm.split(':').map(Number); const t = h * 60 + m + 30; return `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}` }

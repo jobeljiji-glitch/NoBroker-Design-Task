@@ -29,7 +29,7 @@ export function OwnerActions({ loan, borrower }: { loan: Loan; borrower: Residen
     return (
       <>
         <StickyCTA aside={<Button variant="secondary" size="L" onClick={() => setDecline(true)} data-demo="owner-decline">Decline</Button>}>
-          <Button variant="share" full icon={CheckIcon} data-demo="owner-approve" onClick={() => {
+          <Button full icon={CheckIcon} data-demo="owner-approve" onClick={() => {
             const r = st().approve(loan.id)
             toast(r.ok ? { text: `Approved. ${borrower.firstName} has been told.`, tone: 'success' } : { text: r.message, tone: 'warning' })
           }}>Approve</Button>
@@ -63,7 +63,7 @@ export function OwnerActions({ loan, borrower }: { loan: Loan; borrower: Residen
     return (
       <>
         <div className="loan-bar">
-          {loan.handover === 'doorstep' && <Button variant="share" full icon={KeyIcon} onClick={() => setCode(true)} data-demo="owner-enter-pickup">Enter {borrower.firstName}'s pickup code</Button>}
+          {loan.handover === 'doorstep' && <Button full icon={KeyIcon} onClick={() => setCode(true)} data-demo="owner-enter-pickup">Enter {borrower.firstName}'s pickup code</Button>}
           <Button variant="tertiary" size="M" full onClick={() => setCancel(true)}>Can't lend it after all?</Button>
         </div>
         <Dialog open={cancel} onClose={() => setCancel(false)} title="Cancel this loan?"

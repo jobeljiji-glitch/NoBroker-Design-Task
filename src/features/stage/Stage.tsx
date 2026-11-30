@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef } from 'react'
 import { HashRouter, MemoryRouter } from 'react-router'
 import { AnimatePresence, m as motion } from 'motion/react'
 import { SlidersHorizontalIcon } from '@phosphor-icons/react'
@@ -11,7 +11,11 @@ import { useElementSize } from '../../lib/useElementSize'
 import { Sheet, Surface } from '../../ui'
 import { DeviceFrame } from './DeviceFrame'
 import { PhoneApp } from '../shell/PhoneApp'
-import { FRAME_H, FRAME_W, layoutFor, ROLES } from './roles'
+import { FRAME_H, FRAME_W, layoutFor, ROLES, type StageLayout as Layout } from './roles'
+import { allSteps, stepIndex } from '../../demo/runner'
+import { Coach } from './Coach'
+import { Welcome } from './Welcome'
+import { useCoachUi } from './coachUi'
 import './stage.css'
 
 const LazyPanel = lazy(() => import('./DemoPanel').then((m) => ({ default: m.DemoPanel })))
@@ -43,8 +47,14 @@ export function Stage() {
   return (
     <div ref={ref} className="stage-root">
       <StageLayout w={w} h={h} clock={clock} />
+      {w > 0 && <Overlays layout={layoutFor(w)} />}
     </div>
   )
+}
+
+/** Welcome card + coach marks, above whichever layout is showing. */
+function Overlays({ layout }: { layout: Layout }) {
+  return <><Welcome /><Coach layout={layout} /></>
 }
 
 function StageLayout({ w, h, clock }: { w: number; h: number; clock: string }) {
@@ -85,7 +95,8 @@ function SingleStage({ layout, clock, w, h }: { layout: 'single' | 'mobile'; clo
   const lastRoute = useRef<Partial<Record<DemoRole, string>>>({})
   const lastPath = useRef(path)
   const shownRole = useRef(role)
-  const [demoOpen, setDemoOpen] = useState(false)
+  const demoOpen = useCoachUi((s) => s.sheetOpen)
+  const setDemoOpen = (v: boolean) => useCoachUi.getState().set({ sheetOpen: v })
 
   // Each role keeps its own place: switching saves where this phone was and restores the other's.
   useEffect(() => {
@@ -118,12 +129,9 @@ function SingleStage({ layout, clock, w, h }: { layout: 'single' | 'mobile'; clo
   if (layout === 'mobile') {
     return (
       <div className="stage stage--mobile">
-        <Surface>
+        <Surface className="surface--strip">
+          <DemoStrip onOpen={() => setDemoOpen(true)} />
           {phone}
-          <button className="demo-pill" onClick={() => setDemoOpen(true)}>
-            <SlidersHorizontalIcon size={16} weight="bold" /> Demo
-            <span className="demo-pill__who">{ROLES[role].name}</span>
-          </button>
           <Sheet open={demoOpen} onClose={() => setDemoOpen(false)} title="Guided demo">
             <DemoPanel layout="mobile" onRolePicked={() => setDemoOpen(false)} />
           </Sheet>
@@ -142,6 +150,24 @@ function SingleStage({ layout, clock, w, h }: { layout: 'single' | 'mobile'; clo
       <aside className="stage__panel" style={{ width: panelW, height: FRAME_H * scale + LABEL_H }}>
         <DemoPanel layout="single" />
       </aside>
+    </div>
+  )
+}
+
+/** Mobile (A4): a slim strip at the top with the Demo button. It takes layout space, so it never covers content. */
+function DemoStrip({ onOpen }: { onOpen: () => void }) {
+  const role = useHood((s) => s.prefs.currentRole)
+  const step = useHood((s) => ((s.prefs.demoMode ?? 'guided') === 'guided' ? s.prefs.demoStep : undefined))
+  const minimised = useCoachUi((s) => s.minimised)
+  return (
+    <div className="demo-strip">
+      <span className="demo-strip__label"><b>{ROLES[role].name}'s phone</b> · Hood Library concept</span>
+      {step && minimised && (
+        <button className="demo-strip__btn demo-strip__btn--resume" onClick={() => useCoachUi.getState().set({ minimised: false })}>
+          Step {stepIndex(step) + 1}/{allSteps.length}
+        </button>
+      )}
+      <button className="demo-strip__btn" onClick={onOpen} aria-haspopup="dialog"><SlidersHorizontalIcon size={14} weight="bold" /> Demo</button>
     </div>
   )
 }

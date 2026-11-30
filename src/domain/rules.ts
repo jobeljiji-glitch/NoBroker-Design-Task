@@ -176,19 +176,18 @@ export function ownerDisplay(owner: Resident, revealed: boolean): { name: string
 export const shortName = (item: Item): string => item.short ?? item.title.toLowerCase();
 
 /**
- * E24/E25: extension asked by the borrower.
- * Blocked by the next booking → deny (with that booking, for the polite copy).
- * Free and within the owner's rules, allowing one grace day beyond max days (EXTENSION_GRACE_DAYS:
- * "one more day" is the common ask and shouldn't need the owner) → system approves.
- * Otherwise (longer, owner away…) → it goes to the owner.
+ * E24/E25 (P15 B1): an extension is a request to the lender, not a system decision.
+ * Blocked by the next booking → declined with that booking (two people can't hold one drill; nothing to judge).
+ * The lender opted in to "Auto-approve extensions when nobody has booked it" and it fits their max days → approved, lender told.
+ * Everything else → the lender decides.
  */
-export const EXTENSION_GRACE_DAYS = 1;
 export type ExtensionDecision = { kind: 'approve' } | { kind: 'deny'; next: Loan } | { kind: 'owner'; reason: string };
 export function autoExtension(loan: Loan, item: Item, loans: Loan[], newTo: string): ExtensionDecision {
   const next = nextBookingAfter(loan, loans);
   if (next && ms(newTo) + BUFFER_HOURS * HOUR > ms(next.from)) return { kind: 'deny', next };
-  const free = isRangeFree({ ...item, maxDays: (item.maxDays + EXTENSION_GRACE_DAYS) as Item['maxDays'] }, loans.filter((l) => l.id !== loan.id), loan.from, newTo);
-  return free.ok ? { kind: 'approve' } : { kind: 'owner', reason: free.reason ?? 'Needs the owner\'s OK' };
+  if (!item.autoExtend) return { kind: 'owner', reason: 'The lender decides' };
+  const free = isRangeFree(item, loans.filter((l) => l.id !== loan.id), loan.from, newTo);
+  return free.ok ? { kind: 'approve' } : { kind: 'owner', reason: free.reason ?? 'Needs the lender’s OK' };
 }
 
 /** E10: another neighbour's listed item that could stand in for an expired request. */

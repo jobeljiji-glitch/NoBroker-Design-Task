@@ -50,3 +50,9 @@
 .nbh-card__icon--brand { background: var(--brand-50); color: var(--brand); }
 .nbh-card__icon--share { background: var(--bg); color: var(--share); }
 .nbh-card__icon--warm { background: var(--warning-50); color: var(--warning); }
+/* P15 C3: "How it works" strip instead of a second Library card */
+.nbh-how__steps { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.nbh-how__steps li { display: flex; flex-direction: column; gap: 2px; padding: 12px; border-radius: 16px; background: var(--bg); box-shadow: var(--shadow-1); min-width: 0; }
+.nbh-how__n { width: 24px; height: 24px; border-radius: 8px; display: grid; place-items: center; margin-bottom: 6px; background: var(--brand-50); color: var(--brand-600); font-size: 13px; font-weight: 700; }
+.nbh-how__steps b { font-size: 13px; line-height: 18px; color: var(--ink-900); }
+.nbh-how__steps li > span:last-child { font-size: 12px; line-height: 16px; color: var(--ink-500); }

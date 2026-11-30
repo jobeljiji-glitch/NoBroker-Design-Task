@@ -35,6 +35,10 @@ export function PickupScreen() {
   const owner = useHood((s) => s.residents.find((r) => r.id === loan?.ownerId))
   const saved = loan?.checks.pickup
   const [step, setStep] = useState<Step>(() => (params.get('step') === 'code' && saved ? 'code' : params.get('step') === 'check' ? 'check' : 'photos'))
+  // the demo can ask an already-open screen to jump to the code (?step=code)
+  const wantCode = params.get('step') === 'code' && !!saved
+  const [codeAsked, setCodeAsked] = useState(wantCode)
+  if (wantCode !== codeAsked) { setCodeAsked(wantCode); if (wantCode) setStep('code') }
   const [slot, setSlot] = useState(0)
   const [shots, setShots] = useState<(Capture | undefined)[]>([])
   const [included, setIncluded] = useState<Record<string, boolean>>(() => Object.fromEntries((item?.included ?? []).map((x) => [x, true])))

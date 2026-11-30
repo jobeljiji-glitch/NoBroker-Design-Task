@@ -10,8 +10,10 @@ export function CategoryTile({ icon: I, label, count, onClick }: { icon: Icon; l
   return (
     <button className="cat-tile" onClick={onClick}>
       <span className="cat-tile__icon"><I size={24} /></span>
-      <span className="cat-tile__label">{label}</span>
-      {count !== undefined && <span className="cat-tile__count">{count}</span>}
+      <span className="cat-tile__text">
+        <span className="cat-tile__label">{label}</span>
+        {count !== undefined && <span className="cat-tile__count">{count === 1 ? '1 thing' : `${count} things`}</span>}
+      </span>
     </button>
   )
 }

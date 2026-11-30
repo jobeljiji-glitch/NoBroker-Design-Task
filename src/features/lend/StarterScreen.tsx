@@ -40,7 +40,7 @@ export function StarterScreen() {
       top={<TopBar title="What could you lend?" right={<IconButton icon={XIcon} label="Close" onClick={back} />} />}
       bottom={
         <StickyCTA aside={<span className="cta-aside"><b className="tnum">{ticked.size} ticked</b><span className="t-caption t-muted">no photos yet</span></span>}>
-          <Button variant="share" full onClick={() => { toast({ text: `Saved. We'll only ask when a neighbour needs one.`, tone: 'success' }); back() }} data-demo="starter-save">Save</Button>
+          <Button full onClick={() => { toast({ text: `Saved. We'll only ask when a neighbour needs one.`, tone: 'success' }); back() }} data-demo="starter-save">Save</Button>
         </StickyCTA>
       }
     >

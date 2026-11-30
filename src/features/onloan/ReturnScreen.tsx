@@ -31,6 +31,9 @@ export function ReturnScreen() {
   const item = useHood((s) => s.items.find((i) => i.id === loan?.itemId))
   const owner = useHood((s) => s.residents.find((r) => r.id === loan?.ownerId))
   const [step, setStep] = useState<Step>(() => (params.get('step') === 'code' && loan?.checks.return ? 'code' : 'photos'))
+  const wantCode = params.get('step') === 'code' && !!loan?.checks.return
+  const [codeAsked, setCodeAsked] = useState(wantCode)
+  if (wantCode !== codeAsked) { setCodeAsked(wantCode); if (wantCode && step !== 'done') setStep('code') }
   const [slot, setSlot] = useState(0)
   const [shots, setShots] = useState<(Capture | undefined)[]>([])
   const [cleaned, setCleaned] = useState(false)

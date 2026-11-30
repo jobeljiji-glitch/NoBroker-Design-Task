@@ -17,6 +17,7 @@
 | P11 | Done | 14 one-click edge-case scenarios in the panel, E32 damage ladder (let go → fix → deposit preset → neutral review), E26/E30 owner states, phone nav bus |
 | P12 | Done | Guided demo runner + panel (22 steps, Do it for me, ←/→, #/?step=, focus/dim, lock-screen previews, guard emphasis), Free explore, Research in 60 s, GitHub |
 | P14 | Done | Perf (lazy screens + LazyMotion + boot screen), reduced motion, 44 px targets, responsive sweep 360–440, copy fixes, new og.png, README; final guided runs clean |
+| P15 | Done | Onboarding demo (welcome card, coach-mark bubbles, hand-off cards, Demo strip), lender-approved extensions, read-only availability, desk/doorstep slot copy, "Can you help?", tab roots, new Profile, brand-red CTAs |
 | P03 | Done | P03 done: 64 images from Wikimedia Commons (credits in public/img/CREDITS.md), illustrated avatars; drill and sewing text matched to photos. |
 
 ## P01 · Foundations (done)
@@ -204,6 +205,41 @@
 - **Open Graph**: `public/og.png` regenerated from the final two-phone stage (all images loaded): Riya's review with "₹800 held via UPI Reserve Pay", Srinivasan's request card with "Returned on time 3/3", and the guided step 2.3 with decision D10; alt text updated. Favicons were already in place.
 - **README**: guided demo, deep links, 14 scenarios, perf and test numbers.
 - **Final runs from a fresh Reset**: desktop 1440×900 through all 22 steps with "Do it for me" (drill closed, sticker sent, Asha's tent listed); phone 390×844 through all steps with Next only; `/#/kit` and `/#/wireframes` render. **Zero console errors.** Lint: no errors (a few React Compiler memo warnings).
+
+## P15 QA · onboarding demo, lender-approved extensions, UI polish (done)
+**A · Guided demo becomes onboarding**
+- **Welcome card** (`stage/Welcome.tsx`) on first load at every size, over the dimmed stage: eyebrow, "Riya needs a drill on Saturday…", one line, **Start guided demo** / **Explore freely**. The answer is remembered for the session (`sessionStorage` `hood-welcome-seen`); a `#/?step=` deep link skips it.
+- **Coach marks** (`stage/Coach.tsx`, `coach.css`) replace the panel narration. One bubble per step: "Step n of 26 · chapter", bold title, 1–2 lines, a collapsible "Why · D1" line, **Next**, Back, "Do it for me", "–" minimise, "Skip tour ×". The target gets a brand ring and the rest of that phone is dimmed 40% (clipped to the phone screen). The bubble goes below or above the target, whichever fits; it's clamped inside the phone, below the status bar and above the tab bar / home indicator, and it follows the target every frame. Only the screen's own scroller is scrolled to reveal a target (never the desktop stage). ← → keys and deep links moved here.
+- **Hand-off card** ("Meanwhile, on Srinivasan's phone…" / "…at the Tower B desk", avatar, tap or 1.9 s) whenever the next step is on someone else's phone in single-phone layouts. On the two-phone stage, the bubble sits on the step's phone (Ramesh's steps point at the guard tablet in the side panel), and the panel keeps mode, progress, chapter list, Restart, clock, scenarios.
+- **Floating pill removed.** On phones a slim **demo strip** takes layout space at the top ("Riya's phone · Hood Library concept" + **Demo** button, plus "Step n/26" to resume when minimised), so nothing floats over content. The Demo sheet has Guided / Free explore, chapters, Restart, whose phone, clock, lock screen, guard, scenarios, Reset, concept label.
+- **Script now 26 steps** (`demo/script.ts`): guard handovers are their own Ramesh steps (3.2 drop, 3.4 pickup, 5.2 return); chapter 4 is Riya asks → Srinivasan approves → Riya still on time. New `prep` / `alsoRoute` fields keep **Next-only** walks consistent (pickup check saved, extension asked/approved, return check saved; Riya's code shown while Ramesh enters it). Scenario steps (6.x) load their scenario on entry. **Start** and **Restart** reset to the seed and send every phone home (`startTour`); **Skip tour** / Explore freely leaves the data alone, with no bubbles (`skipTour`).
+
+**B · Logic**
+1. **Extensions are requests to the lender.** Removed the system auto-approve and the one-grace-day rule (`EXTENSION_GRACE_DAYS` gone). Borrower: Extend → pick +1/+2 → **Ask Srinivasan** → "Asked Srinivasan", and the due panel says "Waiting for Srinivasan · asked till …". Owner: push + sticky card with **Approve** / **Decline** and "Nobody has booked it next" (or who has it booked from when). The new lender preset **"Auto-approve extensions when nobody has booked it"** (`Item.autoExtend`, default off) is in the listing rules and preview. When it's on, the system says yes and tells the owner. Tests updated (+2 new: lender declines; preset approves and notifies).
+2. **One place to pick dates.** Item detail shows a read-only `AvailabilityStrip` (free / booked with a legend, no selection); all picking happens in the booking sheet, which opens pre-filled from a search date filter.
+3. **Desk vs doorstep slots.** Desk: "Ready for you from" + "From 10:00" chips (earliest collection) + a **Return by Mon, 7 Dec, 20:00** row with a **Change** chip (return days within max days, stopping at a booked day). Doorstep chips are real windows ("10:00–10:30").
+4. **"I have one" only when you have one** (a listed or ticked match). Otherwise **Can you help?** opens a 2-step sheet (Do you have one? → Add it to your shelf → quick listing). Riya (empty shelf) never sees "I have one". The Ask tab's "Other asks" link to the Ask with "Can you help?".
+5. **Need it now?** is now a real toggle (switch on the right). It moves to Doorstep today and shows the owner's next slot within the hour ("19:45–20:15. They confirm it."); the return day is clamped to max days (it used to pick 4 days on a 3-day item and disable Review).
+6. **Who decides, audited:** approvals (manual unless the owner opted into instant book), extensions (owner, or their opt-in preset; a hard clash with the next booking is declined automatically because nobody can lend one drill twice), early return (borrower's choice; owner confirms via the code), issues (owner picks let go / fix / deposit; support only when both disagree). Kept as rules with notice: request expiry after the owner's response window, no-show release, and the R14 24 h deposit auto-release (the owner can raise an issue inside the window).
+
+**C · Layout and visual**
+1. Tab roots (Ask, My Loans, Profile) have no back chevron. Explore, the module root, has an iOS back label **"‹ NoBrokerHood"**.
+2. **Profile rebuilt**: 72 px avatar, name + verified seal, "B-1104 · Tenant · Moved in Nov 2026", one stats row with hairline dividers (no nested card), badges as chips, then inset-grouped lists (Lending · Activity · Privacy & help), rows ≥ 60 px, white screen. "How Hood Library works" opens a sheet (it used to go to a missing route).
+3. NBH home: the duplicate "Borrow from neighbours, not stores" card is now a **How Hood Library works** 3-step strip.
+4. Category tiles show a caption ("6 things") instead of a corner badge.
+5. **CTA colour rule**: every primary action uses brand red; the teal `share` button variant is gone from feature screens (Ask the society, Approve, Publish, Save, Release deposit, Accept the fix, codes…). Teal stays for status (badges, deposit held, desk).
+6. Notifications: white screen, grouped bordered lists, "No notifications yet" empty state and a "You're all caught up" line.
+7. Large titles are 28/34 bold with a 15 px muted subtitle on every tab root; pushed screens keep the 44 px bar with a centred, truncated title.
+8. Sticky bars: the loan action bar now matches `StickyCTA` (padding, blur, shadow); the price/deposit summary (`.cta-aside`) moved to shared CSS, since at 360 px on a direct booking link it rendered run-together.
+9. List-row subtitles wrap to 2 lines instead of truncating ("Tick what you own in 20 seconds…").
+
+**D/E · Verified**: guided walk of all 26 steps with **Next only** at 402×874 (bubble on every step, correct phone, hand-off cards, guard steps on Ramesh's phone), 360×800 and 1440×900 (bubbles on the right phone, guard steps on the panel tablet). Also checked: Back, Minimise → Resume, the Demo sheet hides the bubble, Skip tour → Free explore with no bubbles, Explore freely, Restart → step 1. Screens reviewed at 402 and 360: Explore, Ask, My Loans, Profile, Notifications, item detail, booking sheet (dates, handover, slots, return row, need-it-now), search empty, category, loan states via the walk, pickup, return, closed, starter-30, guard. No horizontal overflow, **zero console errors**. `npm run build` passes, **90 tests pass**, lint has no errors.
+
+**Decisions**
+- "Do it for me" shows on every step with an action, not only on steps that need the other person, because it is the quickest way through for a reviewer.
+- On the two-phone stage, "the bubble sits on the right phone" is read as *the step's* phone (left for Riya, right for Srinivasan); Ramesh's steps anchor to the guard tablet in the side panel.
+- Lock-screen previews are no longer shown in the step bubble (it would get too tall); the app's own banners and the panel's lock-screen section still show them.
+- Desktop and tablet keep the side panel instead of a status-bar Demo button. The strip is phone-only, because a real phone's status bar can't host a button.
 
 ## Final punch list (what's left / known issues)
 - **Live camera on a real phone over HTTPS** (ghost overlay with `getUserMedia`) is still untested on a device; desktop and headless runs use the sample photos and gallery picker.

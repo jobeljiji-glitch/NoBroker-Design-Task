@@ -7,7 +7,7 @@ import { dayKey } from '../../lib/dateKeys'
 import { day, time } from '../../lib/format'
 import { useClock, useNotifications } from '../../store/hooks'
 import { useHood } from '../../store/useHood'
-import { Button, Card, EmptyState, NotificationRow, Screen, TopBar } from '../../ui'
+import { Button, EmptyState, NotificationRow, Screen, TopBar } from '../../ui'
 import { useBack } from '../shell/nav'
 import { useMeHere } from '../shell/phoneRole'
 
@@ -56,7 +56,6 @@ export function NotificationsScreen() {
 
   return (
     <Screen
-      tone="soft"
       top={
         <TopBar
           title="Notifications"
@@ -65,11 +64,12 @@ export function NotificationsScreen() {
         />
       }
     >
-      {groups.length === 0 && <EmptyState art="bell" title="You're all caught up" body="Requests, reminders and replies to your Asks show up here." />}
+      {groups.length === 0 && <EmptyState art="bell" title="No notifications yet" body="Requests, reminders and replies to your Asks show up here." />}
+      {groups.length > 0 && unread === 0 && <p className="notif-caught"><SealCheckIcon size={16} weight="fill" /> You're all caught up</p>}
       {groups.map((g) => (
         <section key={g.label} className="notif-group">
           <h2 className="t-micro t-muted notif-group__label">{g.label}</h2>
-          <Card tone="white" padded={false} className="notif-group__card">
+          <div className="notif-group__card">
             {g.items.map((n) => {
               const l = look(n)
               return (
@@ -85,7 +85,7 @@ export function NotificationsScreen() {
                 />
               )
             })}
-          </Card>
+          </div>
         </section>
       ))}
     </Screen>

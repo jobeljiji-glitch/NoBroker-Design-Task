@@ -70,6 +70,7 @@ export function ListingFlow() {
   const [value, setValue] = useState(base?.estValue ?? 2000)
   const [who, setWho] = useState<WhoCanBorrow>(base?.who ?? 'society')
   const [instant, setInstant] = useState(base?.approval === 'instant_reliable')
+  const [autoExtend, setAutoExtend] = useState(!!base?.autoExtend)
   const [maxDays, setMaxDays] = useState<Item['maxDays']>(base?.maxDays ?? 3)
   const [charge, setCharge] = useState(false)
   const [price, setPrice] = useState(() => suggestedPricePerDay(base?.estValue ?? 2000)[0])
@@ -97,7 +98,7 @@ export function ListingFlow() {
     const r = useHood.getState().publishItem({
       id: base?.id, ownerId: me.id, title, short: base?.short ?? title.toLowerCase(), category, estValue: value, photos: photos.length ? photos : samples,
       size, condition, included: included.length ? included : [title], ownerNote: note || undefined, deposit: value < 1500 ? 0 : deposit,
-      pricePerDay: charge ? price : 0, maxDays, who, approval: instant ? 'instant_reliable' : 'manual',
+      pricePerDay: charge ? price : 0, maxDays, who, approval: instant ? 'instant_reliable' : 'manual', autoExtend,
       handover: [...(desk && deskOk ? ['desk' as const] : []), ...(door ? ['doorstep' as const] : [])], availability,
     }, ask?.id)
     if (r.ok) { setPublishedId(r.itemId); setStep('done') }
@@ -165,6 +166,7 @@ export function ListingFlow() {
           <Segmented id="ls-who" value={who} onChange={setWho} options={[{ key: 'society', label: 'Society' }, { key: 'tower', label: 'My tower' }, { key: 'good_history', label: 'Good history' }]} />
         </div>
         <Switch checked={instant} onChange={setInstant} label="Instant book for reliable borrowers" sub="Neighbours who always return on time can book without waiting for you" />
+        <Switch checked={autoExtend} onChange={setAutoExtend} label="Auto-approve extensions when nobody has booked it" sub="Off: you decide each one. On: we say yes for you and let you know." />
         <div className="ls-field"><span className="t-micro t-muted">Lend for up to</span>
           <div className="reason-chips">{MAX_DAYS.map((d) => <button key={d} className={clsx('chip chip--filter', d === maxDays && 'is-selected')} onClick={() => setMaxDays(d)}>{d} {d === 1 ? 'day' : 'days'}</button>)}</div>
         </div>
@@ -208,12 +210,13 @@ export function ListingFlow() {
         <ul className="ls-summary">
           <li>{maxDays} {maxDays === 1 ? 'day' : 'days'} max · {who === 'society' ? 'anyone in Palm Grove' : who === 'tower' ? `Tower ${me.tower} only` : 'neighbours with a good record'}</li>
           <li>{instant ? 'Instant book for reliable borrowers' : 'You approve each request'}</li>
+          <li>{autoExtend ? 'Extensions approved automatically when nobody has booked it' : 'You approve each extension'}</li>
           <li>{[desk && deskOk && 'Desk', door && 'Doorstep'].filter(Boolean).join(' or ')} · {availability === 'always' ? 'any day' : availability === 'weekends' ? 'Fri–Sun' : 'dates you set'}</li>
           {ask && asker && <li>Answers {asker.firstName}'s Ask: “{ask.text}”</li>}
         </ul>
       </>
     )
-    cta = <StickyCTA><Button variant="share" full onClick={publish} data-demo="ls-publish">Publish</Button></StickyCTA>
+    cta = <StickyCTA><Button full onClick={publish} data-demo="ls-publish">Publish</Button></StickyCTA>
   } else {
     body = (
       <div className="pk-done">
@@ -225,7 +228,7 @@ export function ListingFlow() {
     )
     cta = (
       <StickyCTA aside={<Button variant="secondary" size="L" onClick={() => navigate(`/library/item/${publishedId}`, { replace: true })}>View</Button>}>
-        <Button variant="share" full onClick={() => navigate('/library/loans?tab=lending', { replace: true, state: { dir: 'back' } })}>Done</Button>
+        <Button full onClick={() => navigate('/library/loans?tab=lending', { replace: true, state: { dir: 'back' } })}>Done</Button>
       </StickyCTA>
     )
   }

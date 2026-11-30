@@ -60,7 +60,7 @@ export function IssuePanel({ loan, item, side, owner, borrower }: { loan: Loan; 
       {side === 'owner' && resp === 'offered_fix' && (
         <div className="iss-actions">
           <p className="iss-wait">{borrower.firstName} offered to repair it with NoBroker, no money.</p>
-          <Button variant="share" full icon={CheckCircleIcon} onClick={() => { st().resolveIssue(loan.id, 'repair', 0, 'owner'); toast({ text: 'Agreed. Deposit released.', tone: 'success' }) }}>Accept the fix</Button>
+          <Button full icon={CheckCircleIcon} onClick={() => { st().resolveIssue(loan.id, 'repair', 0, 'owner'); toast({ text: 'Agreed. Deposit released.', tone: 'success' }) }}>Accept the fix</Button>
         </div>
       )}
       {resp === 'disputed' && (

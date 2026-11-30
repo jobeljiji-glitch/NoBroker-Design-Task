@@ -71,7 +71,7 @@ export function IssueScreen() {
         <Card tone="share" className="iss-letgo">
           <span className="iss-letgo__icon"><HandHeartIcon size={24} weight="fill" /></span>
           <span><b>{copy.issue.letGo.title}</b><span className="t-caption"> {copy.issue.letGo.body}</span></span>
-          <Button variant="share" size="M" onClick={() => { useHood.getState().release(loan.id); toast({ text: 'Let go. Deposit released. That\'s neighbourly.', tone: 'success' }); navigate(`/library/loan/${loan.id}`, { replace: true, state: { dir: 'back' } }) }}>Let it go · release deposit</Button>
+          <Button size="M" onClick={() => { useHood.getState().release(loan.id); toast({ text: 'Let go. Deposit released. That\'s neighbourly.', tone: 'success' }); navigate(`/library/loan/${loan.id}`, { replace: true, state: { dir: 'back' } }) }}>Let it go · release deposit</Button>
         </Card>
         <div className="iss-compare"><BeforeAfterSlider before={before} after={after} beforeLabel="At pickup" afterLabel="Returned" /></div>
       </>

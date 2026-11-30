@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router'
 import { ArrowUUpLeftIcon, CalendarPlusIcon, ChatTextIcon, CheckIcon, KeyIcon, WarningCircleIcon } from '@phosphor-icons/react'
 import type { Item, Loan, Resident } from '../../domain/types'
 import { dayTime } from '../../lib/format'
-import { overdueDays } from '../../domain/rules'
+import { nextBookingAfter, overdueDays } from '../../domain/rules'
 import { useClock } from '../../store/hooks'
 import { useHood } from '../../store/useHood'
 import { Button, StickyCTA, useToast } from '../../ui'
@@ -31,7 +31,7 @@ export function BorrowerLaterActions({ loan, item, me, owner }: { loan: Loan; it
           {loan.checks.return ? 'Show my return code' : 'Return it'}
         </Button>
       </div>
-      <ExtendSheet open={sheet === 'extend'} onClose={close} loan={loan} item={item} />
+      <ExtendSheet open={sheet === 'extend'} onClose={close} loan={loan} item={item} owner={owner} />
       <ProblemSheet open={sheet === 'problem'} onClose={close} loan={loan} owner={owner} />
       <MessageSheet open={sheet === 'message'} onClose={close} loan={loan} from={me} to={owner} />
     </>
@@ -52,17 +52,20 @@ export function OwnerLaterActions({ loan, me, borrower }: { loan: Loan; me: Resi
 
   if (loan.state === 'on_loan' && loan.extension?.status === 'pending') {
     const to = loan.extension.newTo
+    const next = nextBookingAfter(loan, st().loans)
+    const nextWho = next && st().residents.find((r) => r.id === next.borrowerId)
+    const booked = next ? `${nextWho?.firstName ?? 'A neighbour'} has it booked from ${dayTime(next.from)}` : 'Nobody has booked it next'
     return (
-      <StickyCTA note={`${borrower.firstName} asked to keep it till ${dayTime(to)}. Asking before the due time counts as on time.`}
-        aside={<Button variant="secondary" size="L" onClick={() => { st().decideExtension(loan.id, false, 'I need it back on the original date'); toast({ text: 'Kept the original date. We told them kindly.' }) }}>Keep date</Button>}>
-        <Button variant="share" full icon={CheckIcon} onClick={() => { st().decideExtension(loan.id, true); toast({ text: 'Extended.', tone: 'success' }) }}>Extend</Button>
+      <StickyCTA note={`${borrower.firstName} asks to keep it till ${dayTime(to)}. ${booked}.`}
+        aside={<Button variant="secondary" size="L" onClick={() => { st().decideExtension(loan.id, false, 'I need it back on the original date'); toast({ text: 'Kept the original date. We told them kindly.' }) }} data-demo="ext-decline">Decline</Button>}>
+        <Button full icon={CheckIcon} onClick={() => { st().decideExtension(loan.id, true); toast({ text: `Extended till ${dayTime(to)}.`, tone: 'success' }) }} data-demo="ext-approve">Approve</Button>
       </StickyCTA>
     )
   }
   if (loan.state === 'on_loan' && overdueDays(loan, now) >= 3) {
     return (
       <div className="loan-bar">
-        <Button variant="share" full icon={ChatTextIcon} onClick={() => { st().sendMessage(loan.id, me.id, `Hi ${borrower.firstName}, hope all's well! Could you drop the ${loan.itemId.replace(/-/g, ' ')} back at the desk when you can?`); toast({ text: 'Sent a friendly note from Hood Library’s template.', tone: 'success' }) }} data-demo="owner-nudge">Send a friendly note</Button>
+        <Button full icon={ChatTextIcon} onClick={() => { st().sendMessage(loan.id, me.id, `Hi ${borrower.firstName}, hope all's well! Could you drop the ${loan.itemId.replace(/-/g, ' ')} back at the desk when you can?`); toast({ text: 'Sent a friendly note from Hood Library’s template.', tone: 'success' }) }} data-demo="owner-nudge">Send a friendly note</Button>
         <Button variant="secondary" full onClick={() => { st().escalate(loan.id); toast({ text: 'Support will help. Nothing is charged; it stays private.' }) }} data-demo="owner-escalate">Ask support to help</Button>
       </div>
     )
@@ -71,7 +74,7 @@ export function OwnerLaterActions({ loan, me, borrower }: { loan: Loan; me: Resi
     return (
       <>
         <div className="loan-bar">
-          {loan.handover === 'doorstep' && <Button variant="share" full icon={KeyIcon} onClick={() => setCode(true)} data-demo="owner-enter-return">Enter {borrower.firstName}'s return code</Button>}
+          {loan.handover === 'doorstep' && <Button full icon={KeyIcon} onClick={() => setCode(true)} data-demo="owner-enter-return">Enter {borrower.firstName}'s return code</Button>}
           <Button variant="secondary" full icon={ChatTextIcon} onClick={() => setMessage(true)}>Message {borrower.firstName}</Button>
         </div>
         <MessageSheet open={message} onClose={() => setMessage(false)} loan={loan} from={me} to={borrower} />
@@ -84,7 +87,7 @@ export function OwnerLaterActions({ loan, me, borrower }: { loan: Loan; me: Resi
     return (
       <StickyCTA note="You can raise an issue within 24 h of the return. After that the deposit is released automatically."
         aside={<Button variant="secondary" size="L" onClick={() => navigate(`/library/loan/${loan.id}/issue`)} data-demo="owner-issue">Issue</Button>}>
-        <Button variant="share" full icon={CheckIcon} onClick={() => { st().release(loan.id); toast({ text: loan.deposit.amount ? 'Deposit released. Thanks for lending!' : 'All done. Thanks for lending!', tone: 'success' }) }} data-demo="owner-release">
+        <Button full icon={CheckIcon} onClick={() => { st().release(loan.id); toast({ text: loan.deposit.amount ? 'Deposit released. Thanks for lending!' : 'All done. Thanks for lending!', tone: 'success' }) }} data-demo="owner-release">
           {loan.deposit.amount ? 'Looks good · release' : 'Looks good'}
         </Button>
       </StickyCTA>

@@ -10,7 +10,7 @@ import { dayKey } from '../../lib/dateKeys'
 import { day, ms, relative } from '../../lib/format'
 import { useClock } from '../../store/hooks'
 import { useHood } from '../../store/useHood'
-import { Avatar, Button, Card, EmptyState, Img, Screen, Tag, TopBar } from '../../ui'
+import { Avatar, Button, Card, EmptyState, Img, Screen, Sheet, Tag, TopBar, useToast } from '../../ui'
 import { useBack } from '../shell/nav'
 import { useMeHere } from '../shell/phoneRole'
 import './ask.css'
@@ -23,6 +23,8 @@ export function AskLive() {
   const { id } = useParams()
   const navigate = useNavigate()
   const location = useLocation()
+  const toast = useToast()
+  const [help, setHelp] = useState<0 | 1 | 2>(0)
   const back = useBack('/library/ask')
   const me = useMeHere()
   const now = useClock()
@@ -63,11 +65,31 @@ export function AskLive() {
         {replied
           ? <p className="ask-done"><CheckCircleIcon size={18} weight="fill" /> You replied. {asker?.firstName} sees "a neighbour in Tower {me.tower} has one".</p>
           : <div className="ask-lend">
-              <Button variant="share" full onClick={() => navigate(`/library/lend/new?fromAsk=${ask.id}${myItem ? `&item=${myItem.id}` : ''}`)} data-demo="ask-i-have-one">
-                {myItem?.status === 'listed' ? 'Lend it' : myItem ? 'Add photos & lend' : 'I have one'}
-              </Button>
-              <span className="t-caption t-muted">{myItem?.status === 'lazy' ? `You ticked a ${myItem.short ?? myItem.title} in "what I could lend". It takes about a minute.` : 'A 60-second listing, prefilled from this Ask.'}</span>
+              {myItem
+                ? <Button full onClick={() => navigate(`/library/lend/new?fromAsk=${ask.id}&item=${myItem.id}`)} data-demo="ask-i-have-one">
+                    {myItem.status === 'listed' ? 'I have one · lend it' : 'I have one · add photos'}
+                  </Button>
+                : <Button full onClick={() => setHelp(1)} data-demo="ask-can-help">Can you help?</Button>}
+              <span className="t-caption t-muted">{myItem?.status === 'lazy' ? `You ticked a ${myItem.short ?? myItem.title} in "what I could lend". It takes about a minute.` : myItem ? `Your ${myItem.short ?? myItem.title} is on your shelf.` : 'Nothing on your shelf matches. If you own one, it takes about a minute to add.'}</span>
             </div>}
+        <Sheet open={help > 0} onClose={() => setHelp(0)} title={help === 1 ? 'Do you have one?' : 'Add it to your shelf'}>
+          {help === 1 ? (
+            <div className="ask-help">
+              <p className="t-body t-muted">{asker?.firstName} needs it {day(ask.from)} – {day(ask.to)}. Nobody sees that you looked.</p>
+              <Button full onClick={() => setHelp(2)}>Yes, I have one</Button>
+              <Button full variant="secondary" onClick={() => { setHelp(0); toast({ text: 'No worries. Thanks for looking.' }) }}>Not this time</Button>
+            </div>
+          ) : (
+            <div className="ask-help">
+              <ol className="ask-help__steps">
+                <li><CameraIcon size={18} /> 1–3 photos, or a sample to start</li>
+                <li><HouseLineIcon size={18} /> A rough value and your rules (deposit is suggested)</li>
+              </ol>
+              <p className="t-caption t-muted">{asker?.firstName} sees "a neighbour in Tower {me.tower} has one" until you say yes.</p>
+              <Button full onClick={() => navigate(`/library/lend/new?fromAsk=${ask.id}`)} data-demo="ask-add-shelf">Add it to my shelf</Button>
+            </div>
+          )}
+        </Sheet>
       </Screen>
     )
   }

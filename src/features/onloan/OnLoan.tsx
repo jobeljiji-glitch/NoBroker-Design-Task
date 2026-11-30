@@ -30,7 +30,7 @@ export function DuePanel({ loan, item, owner, now, side }: { loan: Loan; item: I
         <span className="t-micro t-muted">{over ? 'Was due' : 'Due back'}</span>
         <span className="t-h2">{whenPhrase(loan.to, now)}</span>
         <span className="t-caption t-muted">{loan.handover === 'desk' ? `Tower ${owner.tower} desk, 7 am–11 pm` : `At ${owner.flat}`}</span>
-        {loan.extension?.status === 'pending' && <span className="t-caption due-panel__ext">Extension asked till {dayTime(loan.extension.newTo)}</span>}
+        {loan.extension?.status === 'pending' && <span className="t-caption due-panel__ext">{side === 'borrower' ? `Waiting for ${owner.firstName} · asked till ${dayTime(loan.extension.newTo)}` : `Asked to keep it till ${dayTime(loan.extension.newTo)}`}</span>}
       </div>
       {side === 'borrower' && item.ownerNote && (
         <p className="due-panel__tip"><LightbulbIcon size={16} weight="fill" /> {owner.firstName}'s tip: “{item.ownerNote}”</p>
@@ -40,35 +40,41 @@ export function DuePanel({ loan, item, owner, now, side }: { loan: Loan; item: I
 }
 
 /* ---------------------------------------------------------------- Extend (E24/E25) */
-export function ExtendSheet({ open, onClose, loan, item }: { open: boolean; onClose: () => void; loan: Loan; item: Item }) {
+export function ExtendSheet({ open, onClose, loan, item, owner }: { open: boolean; onClose: () => void; loan: Loan; item: Item; owner: Resident }) {
   const toast = useToast()
   const [result, setResult] = useState<{ decision: string; message: string }>()
+  const [pick, setPick] = useState(0)
   const options = [1, 2].map((n) => addHours(loan.to, 24 * n))
-  const pick = (to: string) => {
-    const r = useHood.getState().requestExtension(loan.id, to)
+  const close = () => { setResult(undefined); setPick(0); onClose() }
+  const ask = () => {
+    const r = useHood.getState().requestExtension(loan.id, options[pick])
     if (!r.ok) { toast({ text: r.message, tone: 'warning' }); return }
     setResult({ decision: r.decision, message: r.message })
   }
   return (
-    <Sheet open={open} onClose={() => { setResult(undefined); onClose() }} title={result ? undefined : 'Keep it a bit longer?'}>
+    <Sheet open={open} onClose={close} title={result ? undefined : 'Keep it a bit longer?'}>
       {!result ? (
         <div className="ext">
-          <p className="t-body t-muted">{copy.extend.onTimeNote} {item.short ? `The ${item.short}` : 'It'} is lent for up to {plural(item.maxDays, 'day')} at a time.</p>
-          {options.map((to, i) => (
-            <button key={to} className="ext__opt" onClick={() => pick(to)} data-demo={`extend-${i + 1}`}>
-              <b>+{plural(i + 1, 'day')}</b>
-              <span className="t-caption t-muted">Return by {dayTime(to)}</span>
-            </button>
-          ))}
+          <p className="t-body t-muted">{owner.firstName} decides. {copy.extend.onTimeNote}</p>
+          <div className="ext__opts" role="radiogroup" aria-label="How much longer">
+            {options.map((to, i) => (
+              <button key={to} role="radio" aria-checked={pick === i} className={clsx('ext__opt', pick === i && 'is-selected')} onClick={() => setPick(i)} data-demo={`extend-${i + 1}`}>
+                <b>+{plural(i + 1, 'day')}</b>
+                <span className="t-caption t-muted">Return by {dayTime(to)}</span>
+              </button>
+            ))}
+          </div>
+          <p className="t-caption t-muted">{item.short ? `The ${item.short}` : 'It'} is lent for up to {plural(item.maxDays, 'day')} at a time.</p>
+          <Button full onClick={ask} data-demo="extend-ask">Ask {owner.firstName}</Button>
         </div>
       ) : (
         <motion.div className="ext ext--done" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
           <span className={clsx('ext__icon', result.decision === 'approved' ? 'is-ok' : result.decision === 'denied' ? 'is-no' : 'is-wait')}>
             {result.decision === 'approved' ? <CheckCircleIcon size={40} weight="fill" /> : <SealCheckIcon size={40} weight="fill" />}
           </span>
-          <h3 className="t-h2">{result.decision === 'approved' ? 'Extended' : result.decision === 'denied' ? 'Can\'t extend this time' : 'Asked the owner'}</h3>
+          <h3 className="t-h2">{result.decision === 'approved' ? 'Extended' : result.decision === 'denied' ? 'Can’t extend this time' : `Asked ${owner.firstName}`}</h3>
           <p className="t-body t-muted">{result.message}</p>
-          <Button full onClick={() => { setResult(undefined); onClose() }}>OK</Button>
+          <Button full onClick={close}>OK</Button>
         </motion.div>
       )}
     </Sheet>

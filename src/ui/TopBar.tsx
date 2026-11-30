@@ -12,14 +12,16 @@ export interface TopBarProps {
   large?: boolean
   eyebrow?: string
   transparent?: boolean
+  /** iOS-style back label (module root: "NoBrokerHood"). */
+  backLabel?: string
 }
 
-export function TopBar({ title, subtitle, onBack, right, large, eyebrow, transparent }: TopBarProps) {
+export function TopBar({ title, subtitle, onBack, right, large, eyebrow, transparent, backLabel }: TopBarProps) {
   if (large) {
     return (
       <header className={clsx('topbar topbar--large', transparent && 'topbar--transparent')}>
         <div className="topbar__row">
-          {onBack ? <BackButton onClick={onBack} /> : <span />}
+          {onBack ? <BackButton onClick={onBack} label={backLabel} /> : <span />}
           <div className="topbar__right">{right}</div>
         </div>
         <div className="topbar__hero">
@@ -44,7 +46,14 @@ export function TopBar({ title, subtitle, onBack, right, large, eyebrow, transpa
   )
 }
 
-function BackButton({ onClick }: { onClick: () => void }) {
+function BackButton({ onClick, label }: { onClick: () => void; label?: string }) {
+  if (label) {
+    return (
+      <button className="topbar__back-label" onClick={onClick} aria-label={`Back to ${label}`}>
+        <CaretLeftIcon size={22} /> {label}
+      </button>
+    )
+  }
   return (
     <button className="icon-btn icon-btn--plain topbar__back" onClick={onClick} aria-label="Back">
       <CaretLeftIcon size={24} />

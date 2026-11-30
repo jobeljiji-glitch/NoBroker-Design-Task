@@ -33,8 +33,6 @@
 .item-offer { display: flex; align-items: center; gap: 12px; }
 .item-offer__icon { width: 40px; height: 40px; border-radius: 12px; background: var(--info-50); color: var(--info); display: grid; place-items: center; flex-shrink: 0; }
 .item-offer__text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.cta-aside { display: flex; flex-direction: column; max-width: 140px; }
-.cta-aside b { font-size: 16px; line-height: 20px; }
 
 /* Owner sheet */
 .owner-sheet { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding-top: 4px; }

@@ -53,3 +53,12 @@
 .upi__key--fn { display: grid; place-items: center; color: var(--ink-700); }
 .upi--done { align-items: center; text-align: center; padding: 16px 0 24px; }
 .upi__tick { color: var(--success); }
+.book-urgent { width: 100%; align-items: center; }
+.book-urgent__text { flex: 1; }
+.book-urgent__switch { flex-shrink: 0; width: 40px; height: 24px; border-radius: 12px; background: var(--line); position: relative; transition: background-color var(--dur-fast) var(--ease); }
+.book-urgent__switch i { position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(16,24,40,.2); transition: transform var(--dur-fast) var(--ease); }
+.book-urgent__switch.is-on { background: var(--brand); }
+.book-urgent__switch.is-on i { transform: translateX(16px); }
+.book-return { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 14px; background: var(--bg-soft); }
+.book-return > span { display: flex; flex-direction: column; }
+.book-return b { font-size: 15px; line-height: 20px; }

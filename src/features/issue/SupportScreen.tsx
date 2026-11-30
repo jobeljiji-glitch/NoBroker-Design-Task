@@ -33,7 +33,7 @@ export function SupportScreen() {
 
   return (
     <Screen tone="soft" top={<TopBar title="Neutral review" subtitle="Hood Library support" onBack={back} />}
-      bottom={!done ? <StickyCTA note="Prototype: applies support's decision now (normally within 48 h)."><Button variant="share" full icon={CheckCircleIcon} onClick={() => { useHood.getState().resolveIssue(loan.id, 'deposit', pct, 'support'); toast({ text: 'Decision applied. Both of you have been told.', tone: 'success' }) }} data-demo="support-apply">Apply decision</Button></StickyCTA> : undefined}>
+      bottom={!done ? <StickyCTA note="Prototype: applies support's decision now (normally within 48 h)."><Button full icon={CheckCircleIcon} onClick={() => { useHood.getState().resolveIssue(loan.id, 'deposit', pct, 'support'); toast({ text: 'Decision applied. Both of you have been told.', tone: 'success' }) }} data-demo="support-apply">Apply decision</Button></StickyCTA> : undefined}>
       <div className="sup-photos">
         <figure><img src={asset(before)} alt="At pickup" /><figcaption>At pickup · {borrower.firstName}'s photo</figcaption></figure>
         <figure><img src={asset(after)} alt="Returned" />{loan.issue.pins.map((m, i) => <span key={i} className="pk-pin pk-pin--new" style={{ left: `${m.x * 100}%`, top: `${m.y * 100}%` }}>{i + 1}</span>)}<figcaption>Returned · guard + {borrower.firstName}</figcaption></figure>

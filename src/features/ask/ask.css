@@ -29,3 +29,7 @@
 .ask-done { display: flex; gap: 8px; align-items: center; margin-top: 16px; padding: 12px; border-radius: 12px; background: var(--success-50); font-size: var(--fs-caption); color: var(--ink-900); }
 .ask-done svg { color: var(--success); flex-shrink: 0; }
 .ask-lend { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; text-align: center; }
+.ask-help { display: flex; flex-direction: column; gap: 10px; padding-bottom: 8px; }
+.ask-help__steps { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.ask-help__steps li { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border-radius: 12px; background: var(--bg-soft); font-size: 15px; color: var(--ink-900); }
+.ask-help__steps svg { color: var(--brand); flex-shrink: 0; }

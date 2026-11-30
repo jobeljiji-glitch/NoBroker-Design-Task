@@ -170,7 +170,7 @@ export const escalate = (d: HoodData, loanId: string): Out => step<object>(d, lo
 })
 
 export type ExtensionOutcome = 'approved' | 'denied' | 'pending'
-/** E24/E25: decided automatically when possible; otherwise the owner gets it. */
+/** E24/E25 (P15 B1): the lender decides; only their opt-in preset or a hard clash with the next booking decides for them. */
 export const requestExtension = (d: HoodData, loanId: string, newTo: string): Out<{ decision: ExtensionOutcome; message: string }> => step<{ decision: ExtensionOutcome; message: string }>(d, loanId, (loan) => {
   const c = loanCtx(d, loan)
   if (!c.item) return fail(d, 'NOT_FOUND', 'Item not found')

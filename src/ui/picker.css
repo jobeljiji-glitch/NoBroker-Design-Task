@@ -84,3 +84,12 @@
 .ba__pin--known { background: var(--info); }
 .ba__pin--new { background: var(--warning); }
 .cam__btn { white-space: nowrap; }
+/* Read-only availability strip (item detail) */
+.cal-strip--read { list-style: none; margin-top: 0; margin-bottom: 0; }
+.cal-strip--read .cal-strip__day { cursor: default; }
+.cal-strip--read .cal-strip__day.is-free .cal-strip__note { color: var(--success); }
+.cal-legend { display: flex; align-items: center; gap: 6px; color: var(--ink-500); }
+.cal-legend span { width: 12px; height: 12px; border-radius: 4px; display: inline-block; }
+.cal-legend__free { background: var(--bg-soft); box-shadow: inset 0 -3px 0 var(--success); }
+.cal-legend__off { margin-left: 10px; background: repeating-linear-gradient(135deg, var(--bg-soft) 0 3px, #DADDE2 3px 6px); }
+.cal-strip--read .cal-strip__day.is-free { box-shadow: inset 0 -3px 0 var(--success); }

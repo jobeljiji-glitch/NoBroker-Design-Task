@@ -55,7 +55,7 @@ export function ExploreScreen() {
   }
 
   return (
-    <Screen top={<TopBar large onBack={back} eyebrow={society.name} title={copy.brand.module} subtitle={`${listed.length} things to borrow from neighbours`} right={<BellButton />} />}>
+    <Screen top={<TopBar large onBack={back} backLabel="NoBrokerHood" eyebrow={society.name} title={copy.brand.module} subtitle={`${listed.length} things to borrow from neighbours`} right={<BellButton />} />}>
       <div className="ptr" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onPointerLeave={onUp}>
         <motion.div className="ptr__hint" animate={{ height: refreshing ? 36 : pull, opacity: refreshing || pull > 8 ? 1 : 0 }} transition={{ duration: pull === 0 ? 0.2 : 0 }}>
           <ArrowDownIcon size={16} style={{ transform: `rotate(${pull >= PULL || refreshing ? 180 : 0}deg)` }} />
@@ -116,7 +116,7 @@ export function ExploreScreen() {
             <span className="lead-card__text">
               <span className="t-h2">{copy.explore.askCta.title}</span>
               <span className="t-caption t-muted">{copy.explore.askCta.body}</span>
-              <Button variant="share" size="M" onClick={() => navigate('/library/ask/new')}>{copy.explore.askCta.cta}</Button>
+              <Button size="M" onClick={() => navigate('/library/ask/new')}>{copy.explore.askCta.cta}</Button>
             </span>
           </div>
         </Card>

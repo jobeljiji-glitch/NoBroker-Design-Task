@@ -11,7 +11,7 @@ import type { Item } from '../../domain/types'
 import { copy } from '../../content/copy'
 import { addDays, dayKey, diffDays, type DayKey } from '../../lib/dateKeys'
 import { day, inr, plural } from '../../lib/format'
-import { Button, Card, EmptyState, IconButton, InfoRow, OwnerCard, RangeCalendar, Screen, Section, StickyCTA, Tag, TopBar, useToast } from '../../ui'
+import { Button, Card, EmptyState, IconButton, InfoRow, OwnerCard, AvailabilityStrip, Screen, Section, StickyCTA, Tag, TopBar, useToast } from '../../ui'
 import { useBack } from '../shell/nav'
 import { ItemTile, useDiscoverCtx, useRangeParam } from '../explore/discoverKit'
 import { OwnerSheet } from './OwnerSheet'
@@ -127,7 +127,7 @@ export function ItemScreen() {
         <Notice icon={UsersThreeIcon} title={can.reason ?? 'Not available to borrow'} body="That's the owner's setting for this item, not a judgement about you. Similar things below." />
       )}
       {range.keys.from && !avail.free && item.status === 'listed' && can.ok && (
-        <Notice icon={CalendarBlankIcon} title={`Booked on your dates · ${avail.label.replace('Available', 'free')}`} body="Greyed days below are taken. Pick other days, or get a ping when it's free." />
+        <Notice icon={CalendarBlankIcon} title={`Booked on your dates · ${avail.label.replace('Available', 'free')}`} body="Striped days below are taken. Try other days, or get a ping when it's free." />
       )}
 
       {/* ---- Availability ---- */}
@@ -137,7 +137,7 @@ export function ItemScreen() {
             <span className="item-avail__dot" />
             {range.keys.from ? (avail.free ? `Available on your dates · ${plural(days, 'day')}` : avail.label) : avail.free ? `Available today · up to ${plural(item.maxDays, 'day')}` : avail.label}
           </p>
-          <RangeCalendar now={now} value={range.keys} onChange={pickDates} unavailable={unavailable} maxDays={item.maxDays} variant="strip" />
+          <AvailabilityStrip now={now} unavailable={unavailable} />
         </Section>
       )}
 

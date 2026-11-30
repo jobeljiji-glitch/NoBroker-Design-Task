@@ -173,10 +173,28 @@ describe('extensions (E24 / E25)', () => {
     s().pickup(id, loan(id).codes.pickup)
     return id
   }
-  it('auto-approves when nobody else has booked it', () => {
+  it('goes to the lender by default, even when nobody has booked it (P15 B1)', () => {
+    const id = start()
+    const r = s().requestExtension(id, '2026-12-08T10:00:00+05:30')
+    expect(r).toMatchObject({ ok: true, decision: 'pending' })
+    expect(loan(id).to).toBe(MON_20)
+    expect(titles('srinivasan')).toContain('Riya asked to keep the drill longer')
+    s().decideExtension(id, true)
+    expect(loan(id).to).toBe('2026-12-08T10:00:00+05:30')
+    expect(loan(id).extension?.status).toBe('approved')
+  })
+  it('the lender can decline; the borrower keeps the original date', () => {
+    const id = start()
+    s().requestExtension(id, '2026-12-08T10:00:00+05:30')
+    s().decideExtension(id, false, 'I need it back on the original date')
+    expect(loan(id)).toMatchObject({ to: MON_20, extension: { status: 'denied' } })
+  })
+  it('auto-approves only with the lender preset on, and tells the lender', () => {
+    store.setState({ items: s().items.map((i) => (i.id === 'drill' ? { ...i, autoExtend: true } : i)) })
     const id = start()
     const r = s().requestExtension(id, '2026-12-08T10:00:00+05:30')
     expect(r).toMatchObject({ ok: true, decision: 'approved' })
+    expect(titles('srinivasan')).toContain('Riya extended the drill')
     expect(loan(id).to).toBe('2026-12-08T10:00:00+05:30')
     expect(loan(id).extension?.status).toBe('approved')
   })
@@ -190,7 +208,8 @@ describe('extensions (E24 / E25)', () => {
     if (r.ok) expect(r.message).toBe('Asha in A-702 has it booked from Tue 10:00. Return by then, or ask to swap?')
     expect(loan(id)).toMatchObject({ to: MON_20, extension: { status: 'denied' } })
   })
-  it('goes to the owner when it would exceed their max days', () => {
+  it('with the preset on, still goes to the owner when it would exceed their max days', () => {
+    store.setState({ items: s().items.map((i) => (i.id === 'drill' ? { ...i, autoExtend: true } : i)) })
     const id = start()
     const r = s().requestExtension(id, '2026-12-09T20:00:00+05:30')
     expect(r).toMatchObject({ ok: true, decision: 'pending' })
@@ -291,11 +310,13 @@ describe('return and close (R6, R14)', () => {
 })
 
 describe('demo 4.1', () => {
-  it('one more day on the drill (Sat 10:00 → Tue 20:00) is auto-approved', () => {
+  it('Riya asks for one more day (Sat 10:00 → Tue 20:00); Srinivasan approves in one tap', () => {
     const id = bookDrill('doorstep')
     s().jumpTo(SAT_10)
     s().pickup(id, loan(id).codes.pickup)
-    expect(s().requestExtension(id, '2026-12-08T20:00:00+05:30')).toMatchObject({ ok: true, decision: 'approved' })
+    expect(s().requestExtension(id, '2026-12-08T20:00:00+05:30')).toMatchObject({ ok: true, decision: 'pending' })
+    expect(s().decideExtension(id, true)).toMatchObject({ ok: true })
+    expect(loan(id).to).toBe('2026-12-08T20:00:00+05:30')
   })
 })
 

@@ -71,6 +71,8 @@ export interface Item {
   maxDays: 1 | 2 | 3 | 5 | 7;
   who: WhoCanBorrow;
   approval: ApprovalMode;
+  /** Lender preset (P15 B1): approve extensions automatically when nobody has booked it next. Default off. */
+  autoExtend?: boolean;
   handover: Handover[];
   availability: AvailabilityRule;
   away?: { from: string; to: string };

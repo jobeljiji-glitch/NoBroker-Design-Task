@@ -90,14 +90,14 @@ export function NbhHome() {
             <CaretRightIcon size={18} className="nbh-card__chev" />
           </Card>
         ) : (
-          <Card tone="white" className="nbh-card" onClick={() => navigate('/library')}>
-            <span className="nbh-card__icon nbh-card__icon--brand"><UsersThreeIcon size={22} weight="fill" /></span>
-            <span className="nbh-card__text">
-              <span className="t-body-strong">{copy.brand.strap}</span>
-              <span className="t-caption t-muted">Collect at your tower desk with a code, like a parcel.</span>
-            </span>
-            <CaretRightIcon size={18} className="nbh-card__chev" />
-          </Card>
+          <section className="nbh-how" aria-label="How Hood Library works">
+            <h2 className="t-micro t-muted nbh-sec">How Hood Library works</h2>
+            <ol className="nbh-how__steps">
+              <li><span className="nbh-how__n">1</span><b>Find it nearby</b><span>Or ask the society</span></li>
+              <li><span className="nbh-how__n">2</span><b>Collect at the desk</b><span>With a code, like a parcel</span></li>
+              <li><span className="nbh-how__n">3</span><b>Return it</b><span>Deposit released</span></li>
+            </ol>
+          </section>
         )}
 
         <h2 className="t-micro t-muted nbh-sec">Notices</h2>

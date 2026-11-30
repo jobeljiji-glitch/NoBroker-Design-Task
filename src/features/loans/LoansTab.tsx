@@ -4,7 +4,6 @@ import { useHood } from '../../store/useHood'
 import { Button, EmptyState, Screen, Section, Segmented, TopBar } from '../../ui'
 import { copy } from '../../content/copy'
 import { BellButton } from '../shell/LibraryTabs'
-import { useBack } from '../shell/nav'
 import { useMeHere } from '../shell/phoneRole'
 import { LoanCard } from './LoanCard'
 import { ShelfSections } from '../lend/ShelfSections'
@@ -13,7 +12,6 @@ import type { Side } from './loanView'
 /** My Loans tab: Borrowing | Lending, each split into what needs you, active and past. P09/P10 build the detail flows. */
 export function LoansTab() {
   const navigate = useNavigate()
-  const back = useBack('/')
   const me = useMeHere()
   const [params, setParams] = useSearchParams()
   const side: Side = params.get('tab') === 'lending' ? 'lending' : 'borrowing'
@@ -33,7 +31,7 @@ export function LoansTab() {
   const activeCount = (sd: Side) => mine[sd].filter((l) => l.state !== 'closed').length
 
   return (
-    <Screen top={<TopBar large onBack={back} title="My Loans" subtitle="Everything you've borrowed and lent, one timeline each." right={<BellButton />} />}>
+    <Screen top={<TopBar large title="My Loans" subtitle="Everything you've borrowed and lent, one timeline each." right={<BellButton />} />}>
       <Segmented
         id="loans-side"
         value={side}

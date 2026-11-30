@@ -15,6 +15,7 @@ import { loadScenario, scenarios } from './scenarios'
 const s = (): HoodState => useHood.getState()
 const SAT_10 = '2026-12-05T10:00:00+05:30'
 const MON_20 = '2026-12-07T20:00:00+05:30'
+const EXT_TO = '2026-12-08T20:00:00+05:30'
 
 export const allSteps: DemoStep[] = demoScript.flatMap((c) => c.steps)
 export const stepIndex = (id: string | undefined) => Math.max(0, allSteps.findIndex((st) => st.id === id))
@@ -99,15 +100,18 @@ export function doForMe(step: DemoStep): { role: DemoRole; route: string } | und
       return { role: 'riya', route: `/library/loan/${id()}/pickup?step=code` }
     }
     case 'pickupDrill':
+      prep('pickupChecked')
       ensure('on_loan')
       return { role: 'riya', route: `/library/loan/${id()}` }
-    case 'extendDrill': {
-      ensure('on_loan')
-      jumpForward('2026-12-06T19:00:00+05:30')
-      const l = drillLoan()
-      if (l && l.extension?.status !== 'approved') s().requestExtension(l.id, '2026-12-08T20:00:00+05:30')
-      return { role: 'riya', route: `/library/loan/${id()}` }
-    }
+    case 'askExtension':
+      prep('extensionAsked')
+      return { role: 'riya', route: '/library/loan/' + id() }
+    case 'approveExtension':
+      prep('extensionApproved')
+      return { role: 'srinivasan', route: '/library/loan/' + id() }
+    case 'returnCheck':
+      prep('returnChecked')
+      return { role: 'riya', route: '/library/loan/' + id() + '/return?step=code' }
     case 'returnDrill':
       ensure('returned')
       return { role: 'riya', route: `/library/loan/${id()}` }
@@ -134,27 +138,52 @@ export function doForMe(step: DemoStep): { role: DemoRole; route: string } | und
   return undefined
 }
 
-/** Enter a step: prerequisites, clock, focus, route, pulse. */
-export function enterStep(step: DemoStep): void {
-  if (step.needs) ensure(step.needs)
-  if (step.clock) withMutedBanners(() => jumpForward(step.clock as string))
-  s().setDemo({ step: step.id })
-  s().setRole(step.role)
-  const loan = drillLoan()
-  if (step.route) requestRoute(step.role, step.route.replace('LOAN', loan?.id ?? ''))
-  if (step.target) pulse(step.role, step.target)
+/** Quiet setup so Next alone always leaves the drill loan where the step expects it. */
+function prep(what: NonNullable<DemoStep['prep']>): void {
+  withMutedBanners(() => {
+    if (what === 'returnChecked') prep('extensionApproved')
+    const need = what === 'pickupChecked' ? 'at_desk' : 'on_loan'
+    ensure(need)
+    const l = drillLoan()
+    if (!l) return
+    if (what === 'pickupChecked') { if (l.state === 'at_desk' && !l.checks.pickup) s().savePickupCheck(l.id, check(s().clock)); return }
+    if (l.state !== 'on_loan') return
+    if (what === 'extensionAsked' || what === 'extensionApproved') {
+      jumpForward('2026-12-06T19:00:00+05:30')
+      if (!l.extension) s().requestExtension(l.id, EXT_TO)
+      const now = drillLoan()
+      if (what === 'extensionApproved' && now?.extension?.status === 'pending') s().decideExtension(now.id, true)
+      return
+    }
+    jumpForward('2026-12-08T18:30:00+05:30')
+    const cur = drillLoan()
+    if (cur && !cur.checks.return) s().saveReturnCheck(cur.id, check(s().clock, true))
+  })
 }
 
-/** Pulse the target inside one phone (falls back to the whole page for the guard card). */
-export function pulse(role: DemoRole, selector: string, delay = 700): void {
-  window.setTimeout(() => {
-    const scope = document.querySelector(`[data-phone="${role}"]`) ?? document
-    const el = scope.querySelector(selector) ?? document.querySelector(selector)
-    if (!el) return
-    el.classList.remove('demo-pulse')
-    void (el as HTMLElement).offsetWidth
-    el.classList.add('demo-pulse')
-    el.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
-    window.setTimeout(() => el.classList.remove('demo-pulse'), 4400)
-  }, delay)
+/** Enter a step: prerequisites, clock, focus, route(s). Scenario steps load their scenario on entry. */
+export function enterStep(step: DemoStep): void {
+  if (step.needs) ensure(step.needs)
+  if (step.prep) prep(step.prep)
+  if (step.clock) withMutedBanners(() => jumpForward(step.clock as string))
+  s().setDemo({ step: step.id })
+  if (step.action?.startsWith('scenario:')) { doForMe(step); s().setDemo({ step: step.id }); return }
+  s().setRole(step.role)
+  const loan = drillLoan()
+  const fill = (r: string) => r.replace('LOAN', loan?.id ?? '')
+  if (step.alsoRoute) requestRoute(step.alsoRoute.role, fill(step.alsoRoute.route))
+  if (step.route) requestRoute(step.role, fill(step.route))
+}
+
+/** Start (or restart) the guided tour from a fresh seed: every phone back to its first screen. */
+export function startTour(): void {
+  withMutedBanners(() => s().reset())
+  for (const r of ['riya', 'srinivasan', 'ramesh'] as const) requestRoute(r, r === 'srinivasan' ? '/library/loans?tab=lending' : r === 'ramesh' ? '/guard' : '/')
+  s().setDemo({ mode: 'guided' })
+  enterStep(allSteps[0])
+}
+
+/** Leave the tour: free explore, no bubbles. The data stays as it is. */
+export function skipTour(): void {
+  s().setDemo({ mode: 'free', step: '' })
 }

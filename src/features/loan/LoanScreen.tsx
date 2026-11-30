@@ -113,7 +113,7 @@ export function LoanScreen() {
             <span className="lead-card__text">
               <span className="t-body-strong">The owner suggested other dates</span>
               <span className="t-caption t-muted">{keyLabel(sug.from)} – {keyLabel(sug.to)}. One tap to ask again.</span>
-              <Button variant="share" size="M" onClick={() => navigate(`/library/item/${item.id}/book?from=${sug.from}&to=${sug.to}`)}>Ask for these dates</Button>
+              <Button size="M" onClick={() => navigate(`/library/item/${item.id}/book?from=${sug.from}&to=${sug.to}`)}>Ask for these dates</Button>
             </span>
           </div>
         </Card>

@@ -29,7 +29,7 @@ export const copy = {
   book: {
     desk: { title: 'Security desk', badge: 'Recommended', body: 'No need to meet. Collect any time 7 am–11 pm on day 1.' },
     doorstep: { title: 'Doorstep', body: 'Meet at their door in a slot they offer.' },
-    urgent: 'Need it within the hour? Doorstep only.',
+    urgent: 'Switch to doorstep, within the hour.',
     consent: 'By requesting, you agree to return it on time and in the condition you got it.',
     cta: 'Request to borrow',
     ctaInstant: 'Book instantly',
@@ -58,7 +58,7 @@ export const copy = {
     overdue3owner: (name: string) => `${name} hasn't returned it yet. We've reminded them. Want us to send a friendly note, or get support involved?`,
   },
   extend: {
-    auto: 'Extended. Nobody else has booked it.',
+    auto: 'Extended. Nobody else has booked it, and the owner approves these automatically.',
     blocked: (name: string, flat: string, when: string) => `${name} in ${flat} has it booked from ${when}. Return by then, or ask to swap?`,
     onTimeNote: 'Asking before the due time counts as on time.',
   },
@@ -124,7 +124,7 @@ export const copy = {
     extDenied: (name: string, flat: string, when: string) => ({ title: 'Can\'t extend this time', body: `${name} in ${flat} has it booked from ${when}. Return by then, or ask to swap?` }),
     extOwnerDenied: (it: string) => ({ title: 'Extension not possible', body: `The owner needs the ${it} back on the original date.` }),
     extToOwner: (name: string, it: string, to: string) => ({ title: `${name} asked to keep the ${it} longer`, body: `Until ${to}. Approve or keep the original date.` }),
-    extOwnerAutoNote: (name: string, it: string, to: string) => ({ title: `${name} extended the ${it}`, body: `Now due ${to}. It was free, so we approved it for you.` }),
+    extOwnerAutoNote: (name: string, it: string, to: string) => ({ title: `${name} extended the ${it}`, body: `Now due ${to}. Nobody had booked it, so your auto-approve preset said yes.` }),
     problem: (name: string, it: string) => ({ title: `${name} reported a problem with the ${it}`, body: 'Reported early and honestly. Tap to see the note.' }),
     returnedDesk: (name: string, it: string, desk: string) => ({ title: `The ${it} is back at ${desk}`, body: `${name} returned it. Collect it any time, and check it within 24 h.` }),
     returnedDoor: (name: string, it: string) => ({ title: `${name} returned the ${it}`, body: 'Check it within 24 h. The deposit is released automatically after that.' }),

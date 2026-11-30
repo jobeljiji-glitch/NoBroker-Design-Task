@@ -22,7 +22,7 @@ export function ManageBar({ item }: { item: Item }) {
       <StickyCTA note={paused ? 'Paused. Neighbours can\'t see it in Explore.' : item.away ? `Away ${keyLabel(item.away.from.slice(0, 10))} – ${keyLabel(item.away.to.slice(0, 10))}` : 'This is on your shelf. Neighbours see it exactly like this.'}
         aside={<IconButton icon={TrashIcon} label="Remove listing" tone="soft" onClick={() => setRemove(true)} />}>
         {paused
-          ? <Button variant="share" full icon={PlayIcon} onClick={() => { st().pauseItem(item.id, false); st().setAway(item.id, undefined); toast({ text: 'Back on the shelf.', tone: 'success' }) }}>Resume lending</Button>
+          ? <Button full icon={PlayIcon} onClick={() => { st().pauseItem(item.id, false); st().setAway(item.id, undefined); toast({ text: 'Back on the shelf.', tone: 'success' }) }}>Resume lending</Button>
           : <Button variant="secondary" full icon={PauseIcon} onClick={() => setPause(true)}>Pause or set away dates</Button>}
       </StickyCTA>
       <Sheet open={pause} onClose={() => setPause(false)} title="Away for a while?"

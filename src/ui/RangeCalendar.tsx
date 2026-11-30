@@ -118,3 +118,29 @@ export function RangeCalendar({ now, value, onChange, unavailable, maxDays, vari
     </div>
   )
 }
+
+/**
+ * Read-only availability (P15 B2): the next two weeks, free or booked, with a legend.
+ * Nothing here is tappable; dates are picked in the booking sheet only.
+ */
+export function AvailabilityStrip({ now, unavailable, days = 14 }: { now: string; unavailable?: (k: DayKey) => string | undefined; days?: number }) {
+  const today = dayKey(now)
+  const list = Array.from({ length: days }, (_, i) => {
+    const k = addDays(today, i)
+    return { k, reason: unavailable?.(k) }
+  })
+  return (
+    <div className="cal">
+      <ul className="cal-strip cal-strip--read" aria-label="Availability, next two weeks">
+        {list.map((c) => (
+          <li key={c.k} className={clsx('cal-strip__day', c.reason ? 'is-off' : 'is-free')} aria-label={`${keyLabel(c.k)}, ${c.reason ?? 'free'}`}>
+            <span className="cal-strip__wd">{c.k === today ? 'Today' : WEEKDAYS_SHORT[weekdayOf(c.k)]}</span>
+            <span className="cal-strip__d tnum">{dateOf(c.k)}</span>
+            <span className="cal-strip__note">{c.reason ?? 'Free'}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="cal-legend t-caption" aria-hidden><span className="cal-legend__free" /> Free <span className="cal-legend__off" /> Booked or away</p>
+    </div>
+  )
+}

@@ -8,13 +8,11 @@ import { useHood } from '../../store/useHood'
 import { AskCard, Button, Card, Screen, Section, TopBar } from '../../ui'
 import { copy } from '../../content/copy'
 import { BellButton } from '../shell/LibraryTabs'
-import { useBack } from '../shell/nav'
 import { useMeHere } from '../shell/phoneRole'
 
 /** Ask tab root: ask the society, your Asks, and Asks you can help with (R10 order). P06 builds the composer and live view. */
 export function AskTab() {
   const navigate = useNavigate()
-  const back = useBack('/')
   const me = useMeHere()
   const now = useClock()
   const asks = useHood((s) => s.asks)
@@ -44,7 +42,7 @@ export function AskTab() {
   }
 
   return (
-    <Screen top={<TopBar large onBack={back} title="Ask" subtitle="Can't find it? Neighbours who have one get a quiet ping." right={<BellButton />} />}>
+    <Screen top={<TopBar large title="Ask" subtitle="Can't find it? Neighbours who have one get a quiet ping." right={<BellButton />} />}>
       <Card tone="brand">
         <div className="lead-card">
           <span className="lead-card__icon lead-card__icon--brand"><ChatsCircleIcon size={24} weight="fill" /></span>
@@ -102,7 +100,7 @@ export function AskTab() {
 
       {others.length > 0 && (
         <Section title={copy.lender.inbox.other} className="explore-sec">
-          <div className="stack-list">{others.map((a) => card(a, { secondary: 'I have one', onSecondary: () => navigate(`/library/lend/new?fromAsk=${a.id}`) }))}</div>
+          <div className="stack-list">{others.map((a) => card(a, { secondary: 'Can you help?', onSecondary: () => navigate(`/library/ask/${a.id}`) }))}</div>
         </Section>
       )}
     </Screen>
