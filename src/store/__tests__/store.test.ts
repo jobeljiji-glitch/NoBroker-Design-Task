@@ -326,3 +326,35 @@ describe('lender controls (E36)', () => {
     expect(s().removeItem('codenames').ok).toBe(true)
   })
 })
+
+describe('E32 damage claim (R9)', () => {
+  const toReview = () => {
+    const id = bookDrill('doorstep')
+    s().jumpTo(SAT_10)
+    s().pickup(id, loan(id).codes.pickup)
+    s().jumpTo(MON_20)
+    s().returnItem(id, loan(id).codes.return)
+    return id
+  }
+  it('owner proposes 25 %, borrower disputes, support settles: ₹200 claimed, ₹600 released', () => {
+    const id = toReview()
+    expect(s().reportIssue(id, { kind: 'damage', note: 'Cracked case lid', pins: [{ photo: 0, x: 0.4, y: 0.5, note: 'Crack' }], proposed: { kind: 'deposit', depositPercent: 25 } }).ok).toBe(true)
+    expect(loan(id).state).toBe('issue_open')
+    expect(titles('riya')).toContain('The owner raised an issue about the drill')
+    s().respondToIssue(id, 'disputed', 'The crack was there at pickup')
+    s().resolveIssue(id, 'deposit', 25, 'support')
+    expect(loan(id)).toMatchObject({ state: 'closed', closedReason: 'resolved', deposit: { status: 'partly_released', releasedAmount: 600 } })
+  })
+  it('borrower makes it right with no money', () => {
+    const id = toReview()
+    s().reportIssue(id, { kind: 'part_missing', note: 'Depth gauge missing', pins: [], proposed: { kind: 'replace_part' } })
+    s().respondToIssue(id, 'offered_fix')
+    s().resolveIssue(id, 'replace_part', 0, 'owner')
+    expect(loan(id).deposit.status).toBe('released')
+  })
+  it('E30 escalation notifies the borrower calmly', () => {
+    const id = bookDrill()
+    s().escalate(id)
+    expect(titles('riya')).toContain('Hood Library support is helping with the drill')
+  })
+})

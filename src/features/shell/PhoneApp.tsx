@@ -13,6 +13,8 @@ import { ReviewScreen } from '../book/ReviewScreen'
 import { LoanScreen } from '../loan/LoanScreen'
 import { PickupScreen } from '../pickup/PickupScreen'
 import { ReturnScreen } from '../onloan/ReturnScreen'
+import { IssueScreen } from '../issue/IssueScreen'
+import { SupportScreen } from '../issue/SupportScreen'
 import { AskTab } from '../ask/AskTab'
 import { AskComposer } from '../ask/AskComposer'
 import { AskLive } from '../ask/AskLive'
@@ -26,6 +28,7 @@ import { LibraryTabs } from './LibraryTabs'
 import { PhoneRoleContext } from './phoneRole'
 import { RoutePending } from './RoutePending'
 import { ScreenStack } from './ScreenStack'
+import { useRouteRequests } from './navBus'
 import './shell.css'
 
 /**
@@ -62,13 +65,22 @@ export function PhoneApp({ role }: { role: DemoRole }) {
               <Route path="/library/loan/:id" element={<LoanScreen />} />
               <Route path="/library/loan/:id/pickup" element={<PickupScreen />} />
               <Route path="/library/loan/:id/return" element={<ReturnScreen />} />
+              <Route path="/library/loan/:id/issue" element={<IssueScreen />} />
+              <Route path="/library/loan/:id/support" element={<SupportScreen />} />
               <Route path="/library/lend/request/:id" element={<LoanScreen />} />
               <Route path="*" element={<RoutePending />} />
             </Routes>
           )}
         />
         <PhoneBanner role={role} />
+        <RouteRequests role={role} />
       </LayoutGroup>
     </PhoneRoleContext.Provider>
   )
+}
+
+/** Applies route requests from the demo panel to this phone. */
+function RouteRequests({ role }: { role: DemoRole }) {
+  useRouteRequests(role)
+  return null
 }

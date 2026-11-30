@@ -11,6 +11,8 @@ import { useClock } from '../../store/hooks'
 import { pickData, useHood } from '../../store/useHood'
 import { Avatar, LockScreenPush, Switch, useToast } from '../../ui'
 import { GuardDesk } from '../guard/GuardDesk'
+import { loadScenario, scenarios } from '../../demo/scenarios'
+import { requestRoute } from '../shell/navBus'
 import { ROLE_ORDER, ROLES, type StageLayout } from './roles'
 import { resetDemo } from './resetDemo'
 
@@ -134,6 +136,20 @@ export function DemoPanel({ layout, onRolePicked }: { layout: StageLayout; onRol
             </li>
           ))}
         </ol>
+      </section>
+
+      <section className="panel__sec">
+        <h3 className="t-micro t-muted">When things go wrong · one click each</h3>
+        <ul className="scen">
+          {scenarios.map((sc) => (
+            <li key={sc.id}>
+              <button className="scen__btn" onClick={() => { loadScenario(sc, requestRoute); onRolePicked?.() }} data-demo={`scenario-${sc.id}`}>
+                <span className="scen__code">{sc.code}</span>
+                <span className="scen__text"><b>{sc.title}</b><span>{sc.line}</span>{sc.hint && <em>{sc.hint}</em>}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
       </section>
 
       {offscreen && <OffscreenPush who={offscreen} />}

@@ -34,7 +34,7 @@ export function PickupScreen() {
   const item = useHood((s) => s.items.find((i) => i.id === loan?.itemId))
   const owner = useHood((s) => s.residents.find((r) => r.id === loan?.ownerId))
   const saved = loan?.checks.pickup
-  const [step, setStep] = useState<Step>(() => (params.get('step') === 'code' && saved ? 'code' : 'photos'))
+  const [step, setStep] = useState<Step>(() => (params.get('step') === 'code' && saved ? 'code' : params.get('step') === 'check' ? 'check' : 'photos'))
   const [slot, setSlot] = useState(0)
   const [shots, setShots] = useState<(Capture | undefined)[]>([])
   const [included, setIncluded] = useState<Record<string, boolean>>(() => Object.fromEntries((item?.included ?? []).map((x) => [x, true])))

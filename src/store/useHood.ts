@@ -29,6 +29,7 @@ export interface HoodActions {
   savePickupCheck: (loanId: string, check: PhotoCheck) => A.Result
   saveReturnCheck: (loanId: string, check: PhotoCheck) => A.Result
   sendMessage: (loanId: string, fromId: string, text: string) => A.Result
+  escalate: (loanId: string) => A.Result
   switchToDoorstep: (loanId: string) => A.Result
   requestExtension: (loanId: string, newTo: string) => A.Result<{ decision: A.ExtensionOutcome; message: string }>
   decideExtension: (loanId: string, approve: boolean, reason?: string) => A.Result
@@ -100,6 +101,7 @@ function hoodCreator(set: SetFn, get: GetFn): HoodState {
     savePickupCheck: wrap(A.savePickupCheck),
     saveReturnCheck: wrap(A.saveReturnCheck),
     sendMessage: wrap(A.sendMessage),
+    escalate: wrap(A.escalate),
     switchToDoorstep: wrap(A.switchToDoorstep),
     requestExtension: wrap(A.requestExtension),
     decideExtension: wrap(A.decideExtension),

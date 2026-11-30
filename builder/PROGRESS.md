@@ -14,6 +14,7 @@
 | P09 | Done | Due ring, extend (E24/E25), problem (E26), templated messages, return check + before/after, guard return/collect, owner review + release, closed screen, stickers |
 | P06 | Done | Ask composer + reach preview, Ask live (radar, anonymous replies, quick listing → book), R10 Ask tab sections, E8 thank-you, stud finder photos |
 | P10 | Done | Starter-30, quick listing (photos/details/rules/when/preview) from an Ask or a tick, E6 block, shelf + ticked-not-listed + earnings, pause/away/remove |
+| P11 | Done | 14 one-click edge-case scenarios in the panel, E32 damage ladder (let go → fix → deposit preset → neutral review), E26/E30 owner states, phone nav bus |
 | P03 | Done | P03 done: 64 images from Wikimedia Commons (credits in public/img/CREDITS.md), illustrated avatars; drill and sewing text matched to photos. |
 
 ## P01 · Foundations (done)
@@ -162,3 +163,16 @@
 
 **Decisions**
 - P10's acceptance mentions Asha's sewing-machine Ask, but the seed (and demo chapter 7) uses **Asha's 2-person tent Ask** answered with Srinivasan's ticked trekking tent. Kept the tent so chapter 7 and the seed agree.
+
+## P11 · Edge cases as playable scenarios (done)
+**Built**
+- `src/demo/scenarios.ts`: 14 scenarios that reset the world, play the store actions quietly (`withMutedBanners`), focus the right person and open the right screen: **E2** booked (ladder) · **E4** restricted (Tower D badminton) · **E9** declined with suggested dates · **E10** silent owner → backup · **E12** UPI fallback · **E16** not at desk · **E17** no-show · **E18** missing accessory (opens the checklist) · **E20** wrong code (type 0000 on the guard tablet) · **E25** extension blocked by Asha's booking · **E26** problem reported (owner view) · **E29** overdue day 1 · **E30** overdue day 3 (owner: "Send a friendly note" / "Ask support to help") · **E32** damage claim.
+- `features/shell/navBus.ts`: the panel can navigate any phone (MemoryRouter or HashRouter); requests wait until that phone mounts. P12's guided steps use it too.
+- **E32 / R9 damage ladder**: owner `/library/loan/:id/issue`: **Let it go · release deposit** first (warm copy), then evidence (new damage / part missing / doesn't work; tap the return photo to pin; R8 rule; video for "doesn't work"), then remedy: **make it right** (repair / replace part / replace item, no money) or **settle from the deposit** (Minor 10 % · Part 25 % · Major 50 % · Lost 100 %, never more than the deposit). Borrower sees the claim with a before/after slider and pins → **Accept** / **Make it right instead** / **Ask for a neutral review**; owner can accept a fix; **neutral review** screen (`/support`) shows pickup vs return side by side, how support decides, and the decision (25 % → ₹200 to Srinivasan, ₹600 back to Riya). Resolved loans show a private settlement card.
+- Store: `escalate` (E30, calm notice to the borrower); +3 tests (**88 pass**). Problem reports show on both sides of the loan. Issue push now opens the borrower's loan screen.
+- Panel: "When things go wrong · one click each" list with codes, one-line descriptions and hints.
+- Checked at 1440×900: all 14 scenarios load in one click, the full E32 ladder settles to ₹200 / ₹600, Reset restores the seed (2 loans). No console errors.
+
+**Decisions**
+- Overdue "Day N" counts calendar days after the due day so it matches the due ring.
+- Support's decision is simulated in the prototype ("Apply decision"); copy says 48 h.

@@ -162,6 +162,13 @@ export const sendMessage = (d: HoodData, loanId: string, fromId: string, text: s
   return [notify(putLoan(d, l), { to, title: `${name} · ${c.it}`, body: text, link: loanLink(loan.id) }), { ok: true }]
 })
 
+/** E30: the owner asks Hood Library support to step in (private; never public, never the RWA). */
+export const escalate = (d: HoodData, loanId: string): Out => step<object>(d, loanId, (loan) => {
+  const c = loanCtx(d, loan)
+  const l: Loan = { ...loan, timeline: [...loan.timeline, { at: d.clock, actor: 'owner', type: 'note', note: 'Asked Hood Library support to help' }] }
+  return [notify(putLoan(d, l), { to: loan.borrowerId, ...copy.notify.supportStepIn(c.it), link: loanLink(loan.id) }), { ok: true }]
+})
+
 export type ExtensionOutcome = 'approved' | 'denied' | 'pending'
 /** E24/E25: decided automatically when possible; otherwise the owner gets it. */
 export const requestExtension = (d: HoodData, loanId: string, newTo: string): Out<{ decision: ExtensionOutcome; message: string }> => step<{ decision: ExtensionOutcome; message: string }>(d, loanId, (loan) => {
@@ -224,7 +231,7 @@ export const release = (d: HoodData, loanId: string): Out => step(d, loanId, (lo
 export const reportIssue = (d: HoodData, loanId: string, issue: Omit<Issue, 'raisedAt'>): Out => step(d, loanId, (loan) => {
   const l = M.reportIssue(loan, issue, d.clock)
   const c = loanCtx(d, l)
-  return [notify(putLoan(d, l), { to: l.borrowerId, ...copy.notify.issueRaised(c.it), link: `/library/loan/${l.id}/issue` }), { ok: true }]
+  return [notify(putLoan(d, l), { to: l.borrowerId, ...copy.notify.issueRaised(c.it), link: loanLink(l.id) }), { ok: true }]
 })
 
 const RESPONSE_TEXT = { accepted: 'Accepted your proposal.', disputed: 'Asked for a neutral review.', offered_fix: 'Offered to make it right without money.' } as const

@@ -8,8 +8,16 @@ import type { Notification } from '../domain/types'
 type Listener = (n: Notification) => void
 const listeners = new Set<Listener>()
 
+let muted = 0
 export function emitBanner(n: Notification): void {
+  if (muted) return
   listeners.forEach((l) => l(n))
+}
+
+/** Run store changes without in-app banners (loading a demo scenario shouldn't spray pushes). */
+export function withMutedBanners<T>(fn: () => T): T {
+  muted++
+  try { return fn() } finally { muted-- }
 }
 
 export function onBanner(listener: Listener): () => void {

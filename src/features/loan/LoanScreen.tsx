@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router'
-import { CalendarBlankIcon, ChatsCircleIcon, DoorOpenIcon, LifebuoyIcon, MapPinIcon } from '@phosphor-icons/react'
+import { CalendarBlankIcon, ChatsCircleIcon, DoorOpenIcon, LifebuoyIcon, MapPinIcon, WarningCircleIcon } from '@phosphor-icons/react'
 import { findBackup, ownerDisplay, stepper } from '../../domain/rules'
 import { availabilityOf } from '../../domain/discover'
 import { dayKey, keyLabel } from '../../lib/dateKeys'
@@ -15,8 +15,10 @@ import { eventLabel, story, suggestion, type Side } from './loanStory'
 import { BorrowerActions, OwnerActions } from './LoanActions'
 import { RequesterCard } from './RequesterCard'
 import { ClosedPanel, DuePanel, ReturnReview } from '../onloan/OnLoan'
+import { IssuePanel } from '../issue/IssuePanel'
 import { BorrowerLaterActions, LATER_STATES, OwnerLaterActions } from '../onloan/LaterActions'
 import './loan.css'
+import '../issue/issue.css'
 
 /**
  * Loan detail: the single source of truth for one loan, from either side (spec 8).
@@ -83,6 +85,10 @@ export function LoanScreen() {
     >
       <StatusHero icon={s.icon} tone={s.tone} eyebrow={s.eyebrow} title={s.title} subtitle={s.subtitle} time={s.time} />
 
+      {loan.issue && <IssuePanel loan={loan} item={item} side={side} owner={owner} borrower={borrower} />}
+      {loan.problem && loan.state !== 'closed' && (
+        <Card tone="warning" className="loan-sec"><div className="problem-card"><WarningCircleIcon size={20} /><span><b>{side === 'owner' ? `${borrower.firstName} reported a problem` : 'You reported a problem'}</b><span className="t-caption" style={{ display: 'block' }}>“{loan.problem.note}” · reported early, which counts in their favour.</span></span></div></Card>
+      )}
       {loan.state === 'on_loan' && <DuePanel loan={loan} item={item} owner={owner} now={now} side={side} />}
       {side === 'owner' && loan.state === 'returned' && (
         <div className="loan-sec"><OtpBlock code={loan.codes.collect} label="Collect code" sub={`Show it at Tower ${owner.tower} desk to take it back off shelf ${loan.shelfSlot ?? ''}`} validity="Single use · only you can see it" tone="share" /></div>

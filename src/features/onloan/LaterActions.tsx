@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router'
 import { ArrowUUpLeftIcon, CalendarPlusIcon, ChatTextIcon, CheckIcon, KeyIcon, WarningCircleIcon } from '@phosphor-icons/react'
 import type { Item, Loan, Resident } from '../../domain/types'
 import { dayTime } from '../../lib/format'
+import { overdueDays } from '../../domain/rules'
+import { useClock } from '../../store/hooks'
 import { useHood } from '../../store/useHood'
 import { Button, StickyCTA, useToast } from '../../ui'
 import { CodeEntrySheet } from '../loan/CodeEntrySheet'
@@ -42,6 +44,7 @@ export function BorrowerLaterActions({ loan, item, me, owner }: { loan: Loan; it
  */
 export function OwnerLaterActions({ loan, me, borrower }: { loan: Loan; me: Resident; borrower: Resident }) {
   const toast = useToast()
+  const now = useClock()
   const navigate = useNavigate()
   const [message, setMessage] = useState(false)
   const [code, setCode] = useState(false)
@@ -54,6 +57,14 @@ export function OwnerLaterActions({ loan, me, borrower }: { loan: Loan; me: Resi
         aside={<Button variant="secondary" size="L" onClick={() => { st().decideExtension(loan.id, false, 'I need it back on the original date'); toast({ text: 'Kept the original date. We told them kindly.' }) }}>Keep date</Button>}>
         <Button variant="share" full icon={CheckIcon} onClick={() => { st().decideExtension(loan.id, true); toast({ text: 'Extended.', tone: 'success' }) }}>Extend</Button>
       </StickyCTA>
+    )
+  }
+  if (loan.state === 'on_loan' && overdueDays(loan, now) >= 3) {
+    return (
+      <div className="loan-bar">
+        <Button variant="share" full icon={ChatTextIcon} onClick={() => { st().sendMessage(loan.id, me.id, `Hi ${borrower.firstName}, hope all's well! Could you drop the ${loan.itemId.replace(/-/g, ' ')} back at the desk when you can?`); toast({ text: 'Sent a friendly note from Hood Library’s template.', tone: 'success' }) }} data-demo="owner-nudge">Send a friendly note</Button>
+        <Button variant="secondary" full onClick={() => { st().escalate(loan.id); toast({ text: 'Support will help. Nothing is charged; it stays private.' }) }} data-demo="owner-escalate">Ask support to help</Button>
+      </div>
     )
   }
   if (loan.state === 'on_loan') {

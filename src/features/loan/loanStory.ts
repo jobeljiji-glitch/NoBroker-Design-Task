@@ -5,7 +5,8 @@ import {
   SealCheckIcon, WarningIcon, XCircleIcon,
 } from '@phosphor-icons/react'
 import type { Item, Loan, LoanEvent, Resident } from '../../domain/types'
-import { isDueSoon, isOverdue, overdueDays, REQUEST_HOLD_HOURS } from '../../domain/rules'
+import { isDueSoon, isOverdue, REQUEST_HOLD_HOURS } from '../../domain/rules'
+import { dayKey, diffDays } from '../../lib/dateKeys'
 import { addHours, dayTime, ms, time, whenPhrase } from '../../lib/format'
 import { copy } from '../../content/copy'
 import type { HeroTone } from '../../ui'
@@ -55,7 +56,8 @@ export function story({ loan, item, owner, borrower, side, now }: StoryCtx): Sto
       const soon = isDueSoon(loan, now)
       const due = whenPhrase(loan.to, now)
       if (over) {
-        const n = overdueDays(loan, now)
+        // calendar days since the due day (Mon due → Tue is day 1), matching the due ring
+        const n = Math.max(1, diffDays(dayKey(loan.to), dayKey(now)))
         return borrowerSide
           ? { icon: ClockCountdownIcon, tone: 'warning', eyebrow: `Overdue · day ${n}`, title: `Was due ${due}`, subtitle: n >= 3 ? `${owner.firstName} would like it back. Return it at ${desk}, or tell us if something's wrong.` : copy.nudges.overdue1(it, desk) }
           : { icon: ClockCountdownIcon, tone: 'warning', eyebrow: `Overdue · day ${n}`, title: `With ${borrower.firstName}, was due ${due}`, subtitle: n >= 3 ? copy.nudges.overdue3owner(borrower.firstName) : 'We\'ve sent a friendly reminder. Nothing for you to do yet.' }
