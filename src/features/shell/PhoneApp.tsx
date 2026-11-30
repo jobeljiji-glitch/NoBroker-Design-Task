@@ -11,6 +11,7 @@ import { ItemScreen } from '../item/ItemScreen'
 import { BookScreen } from '../book/BookScreen'
 import { ReviewScreen } from '../book/ReviewScreen'
 import { LoanScreen } from '../loan/LoanScreen'
+import { PickupScreen } from '../pickup/PickupScreen'
 import { AskTab } from '../ask/AskTab'
 import { LoansTab } from '../loans/LoansTab'
 import { ProfileTab } from '../profile/ProfileTab'
@@ -50,6 +51,7 @@ export function PhoneApp({ role }: { role: DemoRole }) {
               <Route path="/library/item/:id/book" element={<BookScreen />} />
               <Route path="/library/item/:id/review" element={<ReviewScreen />} />
               <Route path="/library/loan/:id" element={<LoanScreen />} />
+              <Route path="/library/loan/:id/pickup" element={<PickupScreen />} />
               <Route path="/library/lend/request/:id" element={<LoanScreen />} />
               <Route path="*" element={<RoutePending />} />
             </Routes>

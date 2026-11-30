@@ -57,7 +57,7 @@ export function ExploreScreen() {
   return (
     <Screen top={<TopBar large onBack={back} eyebrow={society.name} title={copy.brand.module} subtitle={`${listed.length} things to borrow from neighbours`} right={<BellButton />} />}>
       <div className="ptr" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onPointerLeave={onUp}>
-        <motion.div className="ptr__hint" animate={{ height: refreshing ? 36 : pull, opacity: refreshing || pull > 8 ? 1 : 0 }} transition={{ duration: start.current === null ? 0.2 : 0 }}>
+        <motion.div className="ptr__hint" animate={{ height: refreshing ? 36 : pull, opacity: refreshing || pull > 8 ? 1 : 0 }} transition={{ duration: pull === 0 ? 0.2 : 0 }}>
           <ArrowDownIcon size={16} style={{ transform: `rotate(${pull >= PULL || refreshing ? 180 : 0}deg)` }} />
           <span className="t-caption">{refreshing ? 'Checking the shelf…' : pull >= PULL ? 'Release to refresh' : 'Pull to refresh'}</span>
         </motion.div>

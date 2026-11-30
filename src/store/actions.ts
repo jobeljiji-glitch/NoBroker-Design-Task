@@ -121,6 +121,31 @@ export const pickup = (d: HoodData, loanId: string, code: string, check?: PhotoC
   return [runScheduler(next), { ok: true }]
 })
 
+/**
+ * The borrower's pickup check (photos, checklist, new marks), saved before the code is shown,
+ * so the guard's "Handed over" keeps it. New marks and missing parts reach the owner instantly (R8, E18).
+ */
+export const savePickupCheck = (d: HoodData, loanId: string, check: PhotoCheck): Out => step<object>(d, loanId, (loan) => {
+  if (!['approved', 'at_desk'].includes(loan.state)) return fail(d, 'INVALID', 'Pickup is already done')
+  const c = loanCtx(d, loan)
+  const before = loan.checks.pickup
+  let next = putLoan(d, { ...loan, checks: { ...loan.checks, pickup: check } })
+  const known = new Set((before?.newMarks ?? []).map((m) => m.note))
+  const mark = check.newMarks.find((m) => !known.has(m.note))
+  if (mark) next = notify(next, { to: loan.ownerId, ...copy.notify.newMark(c.borrowerName, mark.note), link: loanLink(loan.id) })
+  const missing = Object.entries(check.included).filter(([k, v]) => !v && before?.included[k] !== false).map(([k]) => k)
+  if (missing.length) next = notify(next, { to: loan.ownerId, ...copy.notify.missingAtPickup(c.borrowerName, missing.join(', ')), link: loanLink(loan.id) })
+  return [next, { ok: true }]
+})
+
+/** E16: item not at the desk yet at pickup time → switch to the owner's doorstep slot. */
+export const switchToDoorstep = (d: HoodData, loanId: string): Out => step<object>(d, loanId, (loan) => {
+  if (loan.state !== 'approved' || loan.handover !== 'desk') return fail(d, 'INVALID', 'Only before the drop-off')
+  const c = loanCtx(d, loan)
+  const l: Loan = { ...loan, handover: 'doorstep', slotLabel: `${day(d.clock)}, ${time(addHours(d.clock, 0.5))}–${time(addHours(d.clock, 1))}`, timeline: [...loan.timeline, { at: d.clock, actor: 'borrower', type: 'note', note: 'Switched to doorstep (not at the desk yet)' }] }
+  return [notify(putLoan(d, l), { to: loan.ownerId, ...copy.notify.switchedDoorstep(c.borrowerName, c.it), link: loanLink(loan.id) }), { ok: true }]
+})
+
 export type ExtensionOutcome = 'approved' | 'denied' | 'pending'
 /** E24/E25: decided automatically when possible; otherwise the owner gets it. */
 export const requestExtension = (d: HoodData, loanId: string, newTo: string): Out<{ decision: ExtensionOutcome; message: string }> => step<{ decision: ExtensionOutcome; message: string }>(d, loanId, (loan) => {

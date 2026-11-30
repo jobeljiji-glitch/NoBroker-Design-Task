@@ -235,3 +235,31 @@ describe('Ask replies', () => {
     expect(s().tickStarter('riya', 'iron')).toMatchObject({ ok: true, ticked: false })
   })
 })
+
+describe('pickup check (R8, E16, E18)', () => {
+  const check = { at: SAT_10, photos: [], included: { Drill: true, 'Carry case': false }, newMarks: [{ photo: 0, x: 0.3, y: 0.4, note: 'Scratch on the case lid' }] }
+  it('saving the check notifies the owner of new marks and missing parts before handover', () => {
+    const id = bookDrill()
+    s().drop(id, loan(id).codes.drop)
+    expect(s().savePickupCheck(id, check).ok).toBe(true)
+    expect(titles('srinivasan')).toContain('Riya noted a mark at pickup')
+    expect(titles('srinivasan')).toContain('Riya noted something missing')
+    expect(loan(id).state).toBe('at_desk')
+  })
+  it('the guard handover keeps the saved check', () => {
+    const id = bookDrill()
+    s().drop(id, loan(id).codes.drop)
+    s().savePickupCheck(id, check)
+    s().jumpTo(SAT_10)
+    s().pickup(id, loan(id).codes.pickup)
+    expect(loan(id).state).toBe('on_loan')
+    expect(loan(id).checks.pickup?.newMarks[0].note).toBe('Scratch on the case lid')
+  })
+  it('E16: not at the desk yet → switch to doorstep, owner told', () => {
+    const id = bookDrill()
+    s().jumpTo(SAT_10)
+    expect(s().switchToDoorstep(id).ok).toBe(true)
+    expect(loan(id).handover).toBe('doorstep')
+    expect(titles('srinivasan')).toContain('Riya is waiting for the drill')
+  })
+})

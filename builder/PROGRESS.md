@@ -10,6 +10,7 @@
 | P04 | Done | NBH home, Library tabs + stack transitions, notifications inbox, banners, role switcher in store, demo-panel clock, live guard desk |
 | P05 | Done | Explore (bundles, asking strip, pull-to-refresh), search + filters + E1, category, bundle multi-pick, item detail (all variants), owner sheet |
 | P07 | Done | Book (dates/handover/slots/need-it-now), review + deposit + UPI mock and E12 fallback, loan detail both sides, approve/decline/suggest, E10/E14/E15 |
+| P08 | Done | Desk drop via guard, pickup check (ghost photos, All there, marks), pickup code, handover + success, doorstep code entry, E16/E18/E20/E23 |
 | P03 | Done | P03 done: 64 images from Wikimedia Commons (credits in public/img/CREDITS.md), illustrated avatars; drill and sewing text matched to photos. |
 
 ## P01 · Foundations (done)
@@ -108,3 +109,16 @@
 - The UPI PIN authorises the block at request time; the block is placed only on approval ("Nothing is held unless they say yes").
 - "Suggest other dates" is a decline with a suggestion (keeps R4 anonymity and the simple state machine).
 - Stepper labels are 10 px, no wrap, so six steps fit at 360 px.
+
+## P08 · Collect (done)
+**Built**
+- Store: `savePickupCheck` (the borrower's check is saved before the code is shown, so the guard's "Handed over" keeps it; **new marks and missing parts notify the owner instantly**, R8/E18) and `switchToDoorstep` (E16). Machine `pickup` keeps a saved check. +3 store tests (**78 pass**).
+- **Owner drop-off**: drop code card on the owner's loan screen (R6, single use, only shown to them) → **guard desk** (panel card in the two-phone layout, Ramesh's phone otherwise) lists Library tasks with real codes: Drop-off → code → 1 photo → "Received · प्राप्त" + shelf slot (LIB-B1); Pickup → code → "Handed over · सौंप दिया". Wrong code shakes with a calm amber message (E20; was red).
+- **Pickup check** (`/library/loan/:id/pickup`, from "I'm at the desk" / "I'm at the door"): 3-step progress header; **photos** per R3 (tools/electronics/outdoor 3, everything else 1) with the owner's photo as a 30 % ghost, corner guides, live camera (`getUserMedia`, rear camera), "Use sample photo" (drill uses the matched pickup photos) and **"Gallery"** file picker (E23), thumbnails auto-advance; **"All there ✓"** in one tap with "Something's missing?" to edit → **E18** dialog (take it, noted / don't take it = free cancel); **marks**: tap the photo to pin (Scratch/Dent/Stain/Crack/Loose part), owner's known marks shown as amber pins (E19); then the **pickup code** with "Waiting for the guard…" → when the loan goes on_loan, **success** with light confetti (≤1.2 s, off with reduced motion), "Return by Mon, 7 Dec at 8 pm" and the owner's tip.
+- **Doorstep**: borrower shows/reads the code; the owner taps "Enter Riya's pickup code" (code pad sheet, wrong code shakes) → on loan.
+- **E16**: at pickup time with the item not yet dropped: amber "On its way to the desk" + "Switch to doorstep" (owner notified); owner sees "Riya is ready to collect". **E17** no-show uses the P02 scheduler and the closed-state copy.
+- Checked at 1440×900 (whole chain: approve → guard drop → Riya check with a new mark → wrong code → right code → "It's yours", owner pushes live) and 360×800 (1-photo item, E18, E16): no console errors.
+
+**Decisions**
+- R6 beats 04/P08: codes don't rotate (one single-use code per handover).
+- Desktop uses sample photos by default (the shutter opens the camera when available). A real-phone HTTPS check of the live camera is still to do in P14.

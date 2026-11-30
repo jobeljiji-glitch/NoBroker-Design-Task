@@ -6,7 +6,7 @@ import {
 } from '@phosphor-icons/react'
 import type { Item, Loan, LoanEvent, Resident } from '../../domain/types'
 import { isDueSoon, isOverdue, overdueDays, REQUEST_HOLD_HOURS } from '../../domain/rules'
-import { addHours, dayTime, time, whenPhrase } from '../../lib/format'
+import { addHours, dayTime, ms, time, whenPhrase } from '../../lib/format'
 import { copy } from '../../content/copy'
 import type { HeroTone } from '../../ui'
 
@@ -37,6 +37,11 @@ export function story({ loan, item, owner, borrower, side, now }: StoryCtx): Sto
         return borrowerSide
           ? { icon: DoorOpenIcon, tone: 'success', eyebrow: loan.instant ? 'Booked' : 'Approved', title: `Meet ${owner.firstName} at ${owner.flat}`, subtitle: `${loan.slotLabel}. Show your pickup code at the door.` }
           : { icon: DoorOpenIcon, tone: 'share', eyebrow: 'Approved', title: `${borrower.firstName} comes to your door`, subtitle: `${loan.slotLabel}. Ask for their pickup code.` }
+      }
+      if (ms(now) >= ms(loan.from)) {
+        return borrowerSide
+          ? { icon: HourglassMediumIcon, tone: 'warning', eyebrow: 'Not at the desk yet', title: 'On its way to the desk', subtitle: `${copy.loan.notAtDesk} If you need it now, switch to ${owner.firstName}'s doorstep.` }
+          : { icon: PackageIcon, tone: 'warning', eyebrow: 'Pickup time', title: `${borrower.firstName} is ready to collect`, subtitle: 'Drop it at your desk when you can, and show the drop code to the guard.' }
       }
       return borrowerSide
         ? { icon: CheckCircleIcon, tone: 'success', eyebrow: loan.instant ? 'Booked' : 'Approved', title: `Collect ${whenPhrase(loan.from, now)}`, subtitle: `At ${desk}. ${owner.firstName} drops it off before then, so you never need to meet. We'll tell you when it's on the shelf.` }

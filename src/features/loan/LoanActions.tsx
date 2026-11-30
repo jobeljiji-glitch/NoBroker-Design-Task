@@ -1,5 +1,8 @@
 import { useState } from 'react'
-import { CalendarPlusIcon, CheckIcon } from '@phosphor-icons/react'
+import { useNavigate } from 'react-router'
+import { CalendarPlusIcon, CheckIcon, DoorOpenIcon, KeyIcon, PackageIcon } from '@phosphor-icons/react'
+import { ms } from '../../lib/format'
+import { CodeEntrySheet } from './CodeEntrySheet'
 import clsx from 'clsx'
 import type { Loan, Resident } from '../../domain/types'
 import { addDays, dayKey } from '../../lib/dateKeys'
@@ -17,6 +20,7 @@ export function OwnerActions({ loan, borrower }: { loan: Loan; borrower: Residen
   const [decline, setDecline] = useState(false)
   const [suggest, setSuggest] = useState(false)
   const [cancel, setCancel] = useState(false)
+  const [code, setCode] = useState(false)
   const [reason, setReason] = useState<string>()
   const [range, setRange] = useState<DayRange>({ from: addDays(dayKey(loan.to), 1), to: addDays(dayKey(loan.to), 2) })
   const st = () => useHood.getState()
@@ -59,6 +63,7 @@ export function OwnerActions({ loan, borrower }: { loan: Loan; borrower: Residen
     return (
       <>
         <div className="loan-bar">
+          {loan.handover === 'doorstep' && <Button variant="share" full icon={KeyIcon} onClick={() => setCode(true)} data-demo="owner-enter-pickup">Enter {borrower.firstName}'s pickup code</Button>}
           <Button variant="tertiary" size="M" full onClick={() => setCancel(true)}>Can't lend it after all?</Button>
         </div>
         <Dialog open={cancel} onClose={() => setCancel(false)} title="Cancel this loan?"
@@ -67,6 +72,8 @@ export function OwnerActions({ loan, borrower }: { loan: Loan; borrower: Residen
             <Button variant="secondary" size="M" onClick={() => setCancel(false)}>Keep it</Button>
             <Button variant="destructive" size="M" onClick={() => { st().cancel(loan.id, 'owner'); setCancel(false) }}>Cancel loan</Button>
           </>} />
+        <CodeEntrySheet open={code} onClose={() => setCode(false)} title={`${borrower.firstName}'s pickup code`} hint={`Ask ${borrower.firstName} to read the code on their screen.`}
+          onSubmit={(c) => { const r = st().pickup(loan.id, c); if (r.ok) toast({ text: `Handed over. Enjoy the goodwill!`, tone: 'success' }); return r.ok }} />
       </>
     )
   }
@@ -76,6 +83,9 @@ export function OwnerActions({ loan, borrower }: { loan: Loan; borrower: Residen
 /** Borrower's bar: cancel while requested/approved for free; after the drop, with a one-line note (E14). */
 export function BorrowerActions({ loan, owner }: { loan: Loan; owner: Resident }) {
   const toast = useToast()
+  const navigate = useNavigate()
+  const now = useClock()
+  const canDoor = useHood((s) => s.items.find((i) => i.id === loan.itemId)?.handover.includes('doorstep') ?? false)
   const [open, setOpen] = useState(false)
   const [note, setNote] = useState<string>()
   if (!['requested', 'approved', 'at_desk'].includes(loan.state)) return null
@@ -84,7 +94,20 @@ export function BorrowerActions({ loan, owner }: { loan: Loan; owner: Resident }
   return (
     <>
       <div className="loan-bar">
-        {loan.state === 'approved' && (
+        {loan.state === 'at_desk' && (
+          <Button full icon={PackageIcon} onClick={() => navigate(`/library/loan/${loan.id}/pickup${loan.checks.pickup ? '?step=code' : ''}`)} data-demo="at-desk">
+            {loan.checks.pickup ? 'Show my pickup code' : `I'm at the desk`}
+          </Button>
+        )}
+        {loan.state === 'approved' && loan.handover === 'doorstep' && (
+          <Button full icon={DoorOpenIcon} onClick={() => navigate(`/library/loan/${loan.id}/pickup${loan.checks.pickup ? '?step=code' : ''}`)} data-demo="at-door">
+            {loan.checks.pickup ? 'Show my pickup code' : `I'm at ${owner.firstName}'s door`}
+          </Button>
+        )}
+        {loan.state === 'approved' && loan.handover === 'desk' && ms(now) >= ms(loan.from) && canDoor && (
+          <Button variant="secondary" full icon={DoorOpenIcon} onClick={() => { useHood.getState().switchToDoorstep(loan.id); toast({ text: `Asked ${owner.firstName} for a doorstep handover.`, tone: 'success' }) }}>Switch to doorstep</Button>
+        )}
+        {loan.state === 'approved' && loan.handover === 'desk' && ms(now) < ms(loan.from) && (
           <Button variant="secondary" full icon={CalendarPlusIcon} onClick={() => toast({ text: 'Added to your calendar with the desk location.', tone: 'success' })}>Add to calendar</Button>
         )}
         <Button variant="tertiary" size="M" full onClick={() => setOpen(true)} data-demo="borrower-cancel">{label}</Button>

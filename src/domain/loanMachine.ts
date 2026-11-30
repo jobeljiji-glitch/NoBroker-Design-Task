@@ -74,7 +74,7 @@ export function dropAtDesk(loan: Loan, code: string, now: string, shelfSlot: str
 export function pickup(loan: Loan, code: string, now: string, check?: PhotoCheck): Loan {
   must(loan, loan.handover === 'desk' ? ['at_desk'] : ['approved'], 'pick up');
   checkCode(code, loan.codes.pickup);
-  return ev({ ...loan, state: 'on_loan', pickedUpAt: now, checks: { ...loan.checks, pickup: check } }, { at: now, actor: loan.handover === 'desk' ? 'guard' : 'owner', type: 'picked_up' });
+  return ev({ ...loan, state: 'on_loan', pickedUpAt: now, checks: { ...loan.checks, pickup: check ?? loan.checks.pickup } }, { at: now, actor: loan.handover === 'desk' ? 'guard' : 'owner', type: 'picked_up' });
 }
 
 /** E17: desk = not collected within 24 h of start; doorstep = 2 h after slot start. */

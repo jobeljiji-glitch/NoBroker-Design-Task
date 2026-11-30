@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowCounterClockwiseIcon, CameraIcon, CheckIcon, ImageIcon } from '@phosphor-icons/react'
+import { ArrowCounterClockwiseIcon, CameraIcon, CheckIcon, ImageIcon, ImagesIcon } from '@phosphor-icons/react'
 import { AnimatePresence, motion } from 'motion/react'
 import clsx from 'clsx'
 import { asset } from '../lib/asset'
@@ -30,7 +30,7 @@ export function PhotoCapture({ ghost, sample, slotLabel, onCapture, value }: {
       setStream(s)
       setCamError(null)
     } catch {
-      setCamError('Camera not available here. Use the sample photo instead.')
+      setCamError('No camera here (or it was blocked). Use the sample photo or pick one from your gallery.')
     }
   }
 
@@ -88,7 +88,16 @@ export function PhotoCapture({ ghost, sample, slotLabel, onCapture, value }: {
             <button className={clsx('cam__shutter', stream && 'is-live')} onClick={stream ? shoot : openCamera} aria-label={stream ? 'Take photo' : 'Open camera'}>
               {stream ? <span /> : <CameraIcon size={26} weight="fill" />}
             </button>
-            <span className="cam__btn cam__btn--ghost" aria-hidden />
+            <label className="cam__btn">
+              <ImagesIcon size={20} /> Gallery
+              <input type="file" accept="image/*" className="sr-only" onChange={(e) => {
+                const file = e.target.files?.[0]
+                if (!file) return
+                const r = new FileReader()
+                r.onload = () => typeof r.result === 'string' && onCapture({ src: r.result, matchedGhost: false, sample: false })
+                r.readAsDataURL(file)
+              }} />
+            </label>
           </>
         )}
       </div>
