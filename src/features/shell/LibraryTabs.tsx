@@ -1,5 +1,5 @@
 import { useLocation, useNavigate, useOutlet } from 'react-router'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, m as motion } from 'motion/react'
 import { BellSimpleIcon, ChatsCircleIcon, CompassIcon, HandshakeIcon, UserIcon } from '@phosphor-icons/react'
 import { IconButton, TabBar, type TabItem } from '../../ui'
 import { useAsksICanHelp, useOwnerActionCount, useUnreadCount } from '../../store/hooks'

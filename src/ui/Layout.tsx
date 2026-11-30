@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import type { Icon } from '@phosphor-icons/react'
 import { CaretRightIcon } from '@phosphor-icons/react'
-import { motion } from 'motion/react'
+import { m as motion } from 'motion/react'
 import clsx from 'clsx'
 import './controls.css'
 

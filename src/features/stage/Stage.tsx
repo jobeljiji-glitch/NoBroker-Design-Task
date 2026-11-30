@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { HashRouter, MemoryRouter } from 'react-router'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, m as motion } from 'motion/react'
 import { SlidersHorizontalIcon } from '@phosphor-icons/react'
 import type { DemoRole } from '../../domain/types'
 import { useClock, useClockTicker } from '../../store/hooks'
@@ -10,10 +10,15 @@ import { useHashPath } from '../../lib/useHashPath'
 import { useElementSize } from '../../lib/useElementSize'
 import { Sheet, Surface } from '../../ui'
 import { DeviceFrame } from './DeviceFrame'
-import { DemoPanel } from './DemoPanel'
 import { PhoneApp } from '../shell/PhoneApp'
 import { FRAME_H, FRAME_W, layoutFor, ROLES } from './roles'
 import './stage.css'
+
+const LazyPanel = lazy(() => import('./DemoPanel').then((m) => ({ default: m.DemoPanel })))
+/** The demo panel loads after the phone (it's not needed for first paint). */
+function DemoPanel(props: Parameters<typeof LazyPanel>[0]) {
+  return <Suspense fallback={null}><LazyPanel {...props} /></Suspense>
+}
 
 const PANEL_W = 360
 const PAD = 24
@@ -43,12 +48,12 @@ export function Stage() {
 }
 
 function StageLayout({ w, h, clock }: { w: number; h: number; clock: string }) {
-  // Wait for the first measurement, so phones mount once in the right layout (deep links, route requests).
-  if (!w) return null
-  const layout = layoutFor(w)
   const focus = useHood((s) => s.prefs.currentRole)
   const setRole = useHood((s) => s.setRole)
   const dimOthers = useHood((s) => (s.prefs.demoMode ?? 'guided') === 'guided' && !!s.prefs.demoStep && s.prefs.currentRole !== 'ramesh')
+  // Wait for the first measurement, so phones mount once in the right layout (deep links, route requests).
+  if (!w) return null
+  const layout = layoutFor(w)
   if (layout === 'dual') {
     const scale = fitScale((w - PAD * 2 - PANEL_W - GAP * 2) / 2, h)
     return (

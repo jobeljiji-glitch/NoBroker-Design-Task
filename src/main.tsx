@@ -13,3 +13,12 @@ createRoot(document.getElementById('root')!).render(
     <App />
   </StrictMode>,
 )
+
+// Fade out the static boot screen from index.html once React has painted.
+requestAnimationFrame(() => {
+  const boot = document.getElementById('boot')
+  if (!boot) return
+  boot.style.opacity = '0'
+  boot.style.pointerEvents = 'none'
+  window.setTimeout(() => { boot.style.visibility = 'hidden' }, 400)
+})

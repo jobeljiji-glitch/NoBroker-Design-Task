@@ -4,7 +4,7 @@
 
 **Live prototype:** https://jobeljiji-glitch.github.io/NoBroker-Design-Task/
 
-![Hood Library: the NoBrokerHood home with a new Library tile, and My Loans](public/og.png)
+![Hood Library: Riya reviews a drill request with the deposit held, not paid; Srinivasan approves it; the guided demo explains why](public/og.png)
 
 > Concept prototype for a design assignment (NoBroker, Product Designer 1, IIT Bombay 2026). Not an official NoBroker product. All people, flats and data are fictional and simulated in the browser.
 
@@ -16,7 +16,14 @@
 | 768–1279 px | One phone with a role switcher (Riya · Srinivasan · Ramesh the guard). |
 | Phone | The app runs full screen. Tap the small **Demo** pill for the panel. |
 
-The **demo panel** holds the guided chapters (Discover → Book → Collect → Use and extend → Return and close → When things go wrong → Lender in 60 seconds) and a **simulated clock**: pause it, jump +1 h or +1 day, or skip to the next moment (pickup time, due time) to see reminders and state changes without waiting. **Reset demo** restores the starting state. Everything is stored locally in your browser, so nothing you do reaches a server.
+The **demo panel** runs a **guided demo**: 22 steps in 7 chapters (Context → Discover → Book → Collect → Use and extend → Return and close → When things go wrong → Lender in 60 seconds). Each step says what's happening and **why** (the decision behind it), highlights where to tap, and has **Do it for me**, which performs that step on the right phone (including the other person's part and the guard's). Press **Next** (or →) to follow along without touching the phones, or do everything by hand. Any step can be opened directly, e.g. [`#/?step=3.2`](https://jobeljiji-glitch.github.io/NoBroker-Design-Task/#/?step=3.2) for the photo check at pickup.
+
+The panel also has:
+- a **simulated clock**: pause it, jump +1 h or +1 day, or skip to the next moment (pickup time, due time) to see reminders and state changes without waiting;
+- **When things go wrong**: 14 one-click scenarios (booked dates, restricted item, anonymous decline, silent owner, bank without UPI Reserve Pay, item not at the desk, missed pickup, missing accessory, wrong code, extension blocked, problem reported, overdue day 1 and day 3, damage claim with a neutral review);
+- the guard's **desk tablet** (enter real codes, take the one photo), a **Research in 60 seconds** summary, and **Reset demo**.
+
+Everything is stored locally in your browser, so nothing you do reaches a server.
 
 Other pages:
 - [`/#/wireframes`](https://jobeljiji-glitch.github.io/NoBroker-Design-Task/#/wireframes): annotated greyscale wireframes of the lender journey (listing an item in about 60 seconds), with a PNG download for each frame.
@@ -48,8 +55,9 @@ Other decisions you'll see in the prototype:
 - Vite, React 19 and TypeScript (strict)
 - `react-router` with a HashRouter, because GitHub Pages has no SPA fallback
 - `zustand` with `persist` for local state, plus a simulated clock the whole app reads from
-- `motion` for animation, Phosphor icons, Inter Variable, `date-fns`
-- `vitest` for the loan state machine and the pricing, deposit and availability rules
+- `motion` (lazy-loaded features) for animation, Phosphor icons, Inter Variable, `date-fns`; screens load on demand
+- Lighthouse (mobile, DevTools throttling): performance 93, accessibility 100
+- `vitest` (88 tests) for the loan state machine, the store and scheduler, search and availability, booking defaults, deposits and edge cases
 
 ```
 src/

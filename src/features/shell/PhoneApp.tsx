@@ -1,33 +1,36 @@
+import { lazy, Suspense } from 'react'
 import { Route, Routes } from 'react-router'
 import { LayoutGroup } from 'motion/react'
 import type { DemoRole } from '../../domain/types'
 import { NbhHome } from '../home/NbhHome'
 import { GuardHome } from '../guard/GuardHome'
 import { ExploreScreen } from '../explore/ExploreScreen'
-import { SearchScreen } from '../explore/SearchScreen'
-import { CategoryScreen } from '../explore/CategoryScreen'
-import { BundleScreen } from '../explore/BundleScreen'
-import { ItemScreen } from '../item/ItemScreen'
-import { BookScreen } from '../book/BookScreen'
-import { ReviewScreen } from '../book/ReviewScreen'
-import { LoanScreen } from '../loan/LoanScreen'
-import { PickupScreen } from '../pickup/PickupScreen'
-import { ReturnScreen } from '../onloan/ReturnScreen'
-import { IssueScreen } from '../issue/IssueScreen'
-import { SupportScreen } from '../issue/SupportScreen'
 import { AskTab } from '../ask/AskTab'
-import { AskComposer } from '../ask/AskComposer'
-import { AskLive } from '../ask/AskLive'
-import { StarterScreen } from '../lend/StarterScreen'
-import { ListingFlow } from '../lend/ListingFlow'
 import { LoansTab } from '../loans/LoansTab'
 import { ProfileTab } from '../profile/ProfileTab'
-import { NotificationsScreen } from '../notifications/NotificationsScreen'
 import { PhoneBanner } from './PhoneBanner'
 import { LibraryTabs } from './LibraryTabs'
 import { PhoneRoleContext } from './phoneRole'
 import { RoutePending } from './RoutePending'
 import { ScreenStack } from './ScreenStack'
+
+// Screens beyond the home and tab roots load on demand (first paint stays small).
+const SearchScreen = lazy(() => import('../explore/SearchScreen').then((m) => ({ default: m.SearchScreen })))
+const CategoryScreen = lazy(() => import('../explore/CategoryScreen').then((m) => ({ default: m.CategoryScreen })))
+const BundleScreen = lazy(() => import('../explore/BundleScreen').then((m) => ({ default: m.BundleScreen })))
+const ItemScreen = lazy(() => import('../item/ItemScreen').then((m) => ({ default: m.ItemScreen })))
+const BookScreen = lazy(() => import('../book/BookScreen').then((m) => ({ default: m.BookScreen })))
+const ReviewScreen = lazy(() => import('../book/ReviewScreen').then((m) => ({ default: m.ReviewScreen })))
+const LoanScreen = lazy(() => import('../loan/LoanScreen').then((m) => ({ default: m.LoanScreen })))
+const PickupScreen = lazy(() => import('../pickup/PickupScreen').then((m) => ({ default: m.PickupScreen })))
+const ReturnScreen = lazy(() => import('../onloan/ReturnScreen').then((m) => ({ default: m.ReturnScreen })))
+const IssueScreen = lazy(() => import('../issue/IssueScreen').then((m) => ({ default: m.IssueScreen })))
+const SupportScreen = lazy(() => import('../issue/SupportScreen').then((m) => ({ default: m.SupportScreen })))
+const AskComposer = lazy(() => import('../ask/AskComposer').then((m) => ({ default: m.AskComposer })))
+const AskLive = lazy(() => import('../ask/AskLive').then((m) => ({ default: m.AskLive })))
+const StarterScreen = lazy(() => import('../lend/StarterScreen').then((m) => ({ default: m.StarterScreen })))
+const ListingFlow = lazy(() => import('../lend/ListingFlow').then((m) => ({ default: m.ListingFlow })))
+const NotificationsScreen = lazy(() => import('../notifications/NotificationsScreen').then((m) => ({ default: m.NotificationsScreen })))
 import { useRouteRequests } from './navBus'
 import './shell.css'
 
@@ -43,6 +46,7 @@ export function PhoneApp({ role }: { role: DemoRole }) {
       <LayoutGroup id={`phone-${role}`}>
         <ScreenStack
           render={(location) => (
+            <Suspense fallback={<ScreenFallback />}>
             <Routes location={location}>
               <Route path="/" element={role === 'ramesh' ? <GuardHome /> : <NbhHome />} />
               <Route path="/guard" element={<GuardHome />} />
@@ -71,6 +75,7 @@ export function PhoneApp({ role }: { role: DemoRole }) {
               <Route path="/library/lend/request/:id" element={<LoanScreen />} />
               <Route path="*" element={<RoutePending />} />
             </Routes>
+            </Suspense>
           )}
         />
         <PhoneBanner role={role} />
@@ -85,4 +90,9 @@ export function PhoneApp({ role }: { role: DemoRole }) {
 function RouteRequests({ role }: { role: DemoRole }) {
   useRouteRequests(role)
   return null
+}
+
+/** Shown for a moment while a screen's code loads. */
+function ScreenFallback() {
+  return <div className="screen-fallback" aria-busy="true" />
 }

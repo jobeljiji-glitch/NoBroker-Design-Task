@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
-import { motion } from 'motion/react'
+import { m as motion } from 'motion/react'
 import { CheckCircleIcon, CheckIcon, MapPinSimpleIcon, PlusIcon, WarningCircleIcon, XIcon } from '@phosphor-icons/react'
 import clsx from 'clsx'
 import type { KnownMark, PhotoCheck } from '../../domain/types'

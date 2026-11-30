@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, m as motion } from 'motion/react'
 import { ArrowLeftIcon, ArrowRightIcon, BookOpenTextIcon, LightbulbIcon, MagicWandIcon, PlayIcon, XIcon } from '@phosphor-icons/react'
 import clsx from 'clsx'
 import { demoScript } from '../../demo/script'

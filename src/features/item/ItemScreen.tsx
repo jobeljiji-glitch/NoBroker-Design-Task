@@ -94,7 +94,7 @@ export function ItemScreen() {
           </span>
         }
       >
-        <Button full icon={can.instant ? LightningIcon : CalendarBlankIcon} onClick={() => navigate(bookHref)} data-demo="choose-dates">
+        <Button full icon={range.keys.from ? undefined : can.instant ? LightningIcon : CalendarBlankIcon} onClick={() => navigate(bookHref)} data-demo="choose-dates">
           {range.keys.from ? (can.instant ? 'Book these dates' : 'Request these dates') : 'Choose dates'}
         </Button>
       </StickyCTA>

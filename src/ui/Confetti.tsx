@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { motion, useReducedMotion } from 'motion/react'
+import { m as motion, useReducedMotion } from 'motion/react'
 
 const COLORS = ['var(--brand)', 'var(--share)', '#F5B544', 'var(--info)', '#FF8FA0']
 

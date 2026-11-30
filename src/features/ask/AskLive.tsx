@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router'
-import { animate, AnimatePresence, motion } from 'motion/react'
+import { animate, AnimatePresence, m as motion } from 'motion/react'
 import { CameraIcon, ChatsCircleIcon, CheckCircleIcon, HouseLineIcon } from '@phosphor-icons/react'
 import { availabilityOf, rangeIso } from '../../domain/discover'
 import { ownerDisplay } from '../../domain/rules'

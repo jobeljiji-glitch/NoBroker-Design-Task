@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { AnimatePresence, motion, useDragControls, type PanInfo } from 'motion/react'
+import { AnimatePresence, m as motion, useDragControls, type PanInfo } from 'motion/react'
 import { XIcon } from '@phosphor-icons/react'
 import clsx from 'clsx'
 import { SurfacePortal } from './Surface'

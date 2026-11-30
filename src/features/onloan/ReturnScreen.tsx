@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
-import { motion } from 'motion/react'
+import { m as motion } from 'motion/react'
 import { CheckCircleIcon } from '@phosphor-icons/react'
 import clsx from 'clsx'
 import type { PhotoCheck } from '../../domain/types'

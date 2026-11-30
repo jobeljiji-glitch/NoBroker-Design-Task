@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowCounterClockwiseIcon, CameraIcon, CheckIcon, ImageIcon, ImagesIcon } from '@phosphor-icons/react'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, m as motion } from 'motion/react'
 import clsx from 'clsx'
 import { asset } from '../lib/asset'
 import './picker.css'

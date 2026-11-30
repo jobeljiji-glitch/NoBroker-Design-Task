@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { motion } from 'motion/react'
+import { m as motion } from 'motion/react'
 import { BackspaceIcon } from '@phosphor-icons/react'
 import clsx from 'clsx'
 import { Sheet } from '../../ui'

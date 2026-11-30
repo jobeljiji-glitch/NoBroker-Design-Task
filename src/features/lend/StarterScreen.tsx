@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { motion } from 'motion/react'
+import { m as motion } from 'motion/react'
 import { CheckIcon, XIcon } from '@phosphor-icons/react'
 import clsx from 'clsx'
 import { categories, starter30 } from '../../data/seed'

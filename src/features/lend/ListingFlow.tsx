@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
-import { motion } from 'motion/react'
+import { m as motion } from 'motion/react'
 import { CheckCircleIcon, InfoIcon, PlusIcon, ProhibitIcon, XIcon } from '@phosphor-icons/react'
 import clsx from 'clsx'
 import { categories, LAZY_PHOTOS, starter30 } from '../../data/seed'

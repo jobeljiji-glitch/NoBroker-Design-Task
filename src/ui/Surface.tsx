@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, m as motion } from 'motion/react'
 import { CheckCircleIcon, InfoIcon, WarningCircleIcon } from '@phosphor-icons/react'
 import clsx from 'clsx'
 import './surface.css'

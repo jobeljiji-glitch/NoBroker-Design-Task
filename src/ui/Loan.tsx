@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import type { Icon } from '@phosphor-icons/react'
 import { CheckIcon, InfoIcon, ShieldCheckIcon, CheckCircleIcon, StorefrontIcon, DoorOpenIcon, LockSimpleIcon } from '@phosphor-icons/react'
-import { motion } from 'motion/react'
+import { m as motion } from 'motion/react'
 import clsx from 'clsx'
 import './loan.css'
 

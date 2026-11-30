@@ -16,6 +16,7 @@
 | P10 | Done | Starter-30, quick listing (photos/details/rules/when/preview) from an Ask or a tick, E6 block, shelf + ticked-not-listed + earnings, pause/away/remove |
 | P11 | Done | 14 one-click edge-case scenarios in the panel, E32 damage ladder (let go → fix → deposit preset → neutral review), E26/E30 owner states, phone nav bus |
 | P12 | Done | Guided demo runner + panel (22 steps, Do it for me, ←/→, #/?step=, focus/dim, lock-screen previews, guard emphasis), Free explore, Research in 60 s, GitHub |
+| P14 | Done | Perf (lazy screens + LazyMotion + boot screen), reduced motion, 44 px targets, responsive sweep 360–440, copy fixes, new og.png, README; final guided runs clean |
 | P03 | Done | P03 done: 64 images from Wikimedia Commons (credits in public/img/CREDITS.md), illustrated avatars; drill and sewing text matched to photos. |
 
 ## P01 · Foundations (done)
@@ -191,3 +192,23 @@
 **Decisions**
 - "Do it for me" never skips ahead on its own: the reviewer presses Next, so narration and screen stay in sync.
 - The URL hash is only read (single-phone layouts use it as the router).
+
+## P14 · Polish, QA and release (done)
+**Done**
+- **Performance**: every screen except the home and tab roots is lazy-loaded; the demo panel loads after the phone; `motion` uses `LazyMotion` + `m` components with features loaded after first paint (`src/lib/motionFeatures.ts`); a static boot screen in `index.html` paints before the JS and fades out on mount. Main JS 309 → 213 kB gzipped. Images were already lazy and async-decoded.
+- **Lighthouse, mobile** (production preview): **DevTools throttling: performance 93, accessibility 100**, FCP/LCP 1.5 s, CLS 0. The simulated (lantern) score on localhost reads 82–85 because the unthrottled local trace finishes the JS before the first paint; on a real network the boot screen paints first.
+- **Motion**: `MotionConfig reducedMotion="user"` app-wide (plus the CSS rule); confetti is off with reduced motion.
+- **Accessibility**: no unnamed controls on any main route; compact controls (S buttons, segmented tabs, search clear, listing progress) get 44 px hit areas without changing their look; status always icon + text + colour.
+- **Responsive sweep** at 360×800, 390×844, 402×874, 440×956 across 23 routes: one overflow found and fixed (the item CTA "Request these dates" at 360 px); sticky bars sit above the home indicator everywhere; no horizontal scroll. Desktop 1440×900 and 1024×768 checked.
+- **Copy**: pluralised the category count; earlier steps fixed tone (amber, not red, for wrong codes), R14 24 h wording, and R4 anonymity everywhere.
+- **Open Graph**: `public/og.png` regenerated from the final two-phone stage (all images loaded): Riya's review with "₹800 held via UPI Reserve Pay", Srinivasan's request card with "Returned on time 3/3", and the guided step 2.3 with decision D10; alt text updated. Favicons were already in place.
+- **README**: guided demo, deep links, 14 scenarios, perf and test numbers.
+- **Final runs from a fresh Reset**: desktop 1440×900 through all 22 steps with "Do it for me" (drill closed, sticker sent, Asha's tent listed); phone 390×844 through all steps with Next only; `/#/kit` and `/#/wireframes` render. **Zero console errors.** Lint: no errors (a few React Compiler memo warnings).
+
+## Final punch list (what's left / known issues)
+- **Live camera on a real phone over HTTPS** (ghost overlay with `getUserMedia`) is still untested on a device; desktop and headless runs use the sample photos and gallery picker.
+- Lighthouse simulated score on localhost is 82–85 (see above); re-run against the live Pages URL to confirm ≥ 90.
+- The main bundle is still ~213 kB gzipped (React, react-router, Phosphor); a route-level split of react-router or swapping to inline SVGs would cut it further.
+- P10's acceptance named Asha's sewing-machine Ask; the seed and demo use her **tent** Ask (chapter 7).
+- Support's neutral review is simulated ("Apply decision"); real support tooling is out of scope.
+- `src/features/wireframes/` is owned by another session and was not touched here.

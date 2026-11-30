@@ -65,7 +65,8 @@
 .sticky-cta__row { display: flex; align-items: center; gap: 12px; }
 .sticky-cta__aside { flex-shrink: 0; }
 .sticky-cta__main { flex: 1; min-width: 0; display: flex; gap: 8px; }
-.sticky-cta__main > .btn { flex: 1; }
+.sticky-cta__main > .btn { flex: 1; min-width: 0; }
+.sticky-cta__main > .btn .btn__content { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 
 /* ================= Top bar ================= */
 .topbar {
@@ -250,3 +251,8 @@
 .divider--inset { margin-left: 52px; }
 
 @keyframes shimmer { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+
+/* 44 px tap targets for compact controls, without changing how they look (WCAG 2.5.5) */
+.btn--S::after, .segmented__opt::after, .search-field__clear::after, button.pk-progress__seg::after { content: ''; position: absolute; inset: -4px -2px; }
+button.pk-progress__seg::after { inset: -10px 0; }
+.segmented__opt, .search-field__clear, button.pk-progress__seg { position: relative; }

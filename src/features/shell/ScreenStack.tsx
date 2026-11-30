@@ -1,6 +1,6 @@
 import { createContext, useContext, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useLocation, useNavigationType, type Location } from 'react-router'
-import { AnimatePresence, motion, type Variants } from 'motion/react'
+import { AnimatePresence, m as motion, type Variants } from 'motion/react'
 import { HistoryDepthContext, presentationFor, type NavState, type Presentation } from './nav'
 
 /** forward/back = push/pop slide · up/down = modal slide · none = tab switch (no stack move). */

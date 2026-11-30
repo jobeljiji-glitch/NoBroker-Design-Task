@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { animate, motion } from 'motion/react'
+import { animate, m as motion } from 'motion/react'
 import { CheckCircleIcon, LightbulbIcon, SealCheckIcon, WrenchIcon, XIcon } from '@phosphor-icons/react'
 import clsx from 'clsx'
 import { serviceOffers } from '../../data/seed'

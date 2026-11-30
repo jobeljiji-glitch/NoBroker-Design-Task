@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router'
 import { categories } from '../../data/seed'
 import { applyFilters, sortItems, type DiscoverFilters, type SortKey } from '../../domain/discover'
 import { Button, EmptyState, Screen, Section, TopBar } from '../../ui'
+import { plural } from '../../lib/format'
 import { useBack } from '../shell/nav'
 import { FilterBar, ItemTile, useDiscoverCtx, useRangeParam } from './discoverKit'
 
@@ -25,7 +26,7 @@ export function CategoryScreen() {
   const away = inCat.filter((i) => i.status === 'paused')
 
   return (
-    <Screen top={<TopBar title={cat?.label ?? 'Category'} subtitle={`${inCat.filter((i) => i.status === 'listed').length} things in Palm Grove`} onBack={back} />}>
+    <Screen top={<TopBar title={cat?.label ?? 'Category'} subtitle={`${plural(inCat.filter((i) => i.status === 'listed').length, 'thing')} in Palm Grove`} onBack={back} />}>
       <div className="filter-wrap"><FilterBar filters={filters} onFilters={setFilters} sort={sort} onSort={setSort} dates={range.keys} onDates={range.set} /></div>
       {shown.length > 0
         ? <div className="stack-list">{shown.map((i) => <ItemTile key={i.id} item={i} variant="compact" range={range.iso} rangeQuery={range.query} />)}</div>

@@ -1,6 +1,6 @@
 import type { Icon } from '@phosphor-icons/react'
 import { ArrowRightIcon, BellSimpleIcon, ChatTeardropTextIcon, UsersThreeIcon } from '@phosphor-icons/react'
-import { motion } from 'motion/react'
+import { m as motion } from 'motion/react'
 import clsx from 'clsx'
 import { Avatar, Img } from './Img'
 import { Button } from './Button'

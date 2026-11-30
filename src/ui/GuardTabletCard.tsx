@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { BackspaceIcon, CameraIcon, CheckCircleIcon, PackageIcon, ShieldCheckIcon, ArrowLeftIcon } from '@phosphor-icons/react'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, m as motion } from 'motion/react'
 import clsx from 'clsx'
 import { copy } from '../content/copy'
 import './misc.css'
