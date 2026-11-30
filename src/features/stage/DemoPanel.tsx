@@ -1,9 +1,10 @@
 import {
-  ArrowCounterClockwiseIcon, ClockIcon, FastForwardIcon, InfoIcon, PauseIcon, PlayIcon, SquaresFourIcon, TreeStructureIcon,
+  ArrowCounterClockwiseIcon, ClockIcon, FastForwardIcon, GithubLogoIcon, InfoIcon, PauseIcon, PlayIcon, SquaresFourIcon, TreeStructureIcon,
 } from '@phosphor-icons/react'
 import clsx from 'clsx'
 import { copy } from '../../content/copy'
-import { demoScript } from '../../demo/script'
+import { allSteps } from '../../demo/runner'
+import { GuidedPanel, ResearchButton } from './GuidedPanel'
 import { nextMoment } from '../../store/actions'
 import type { DemoRole } from '../../domain/types'
 import { dayTime, time, HOUR, DAY } from '../../lib/format'
@@ -95,6 +96,15 @@ export function DemoPanel({ layout, onRolePicked }: { layout: StageLayout; onRol
   const role = useHood((s) => s.prefs.currentRole)
   const pick = (r: DemoRole) => { useHood.getState().setRole(r); onRolePicked?.() }
   const offscreen: 'riya' | 'srinivasan' | undefined = layout === 'dual' ? undefined : role === 'srinivasan' ? 'riya' : 'srinivasan'
+  const demoStep = useHood((s) => s.prefs.demoStep)
+  const guided = useHood((s) => (s.prefs.demoMode ?? 'guided') === 'guided')
+  const guardStep = guided && !!allSteps.find((x) => x.id === demoStep)?.guardCard
+  const guard = !(layout !== 'dual' && role === 'ramesh') && (
+    <section className={clsx('panel__sec', ((layout === 'dual' && role === 'ramesh') || guardStep) && 'is-focused')}>
+      <h3 className="t-micro t-muted">Guard tablet · Tower B desk</h3>
+      <GuardDesk />
+    </section>
+  )
   return (
     <div className="panel">
       <header className="panel__head">
@@ -105,6 +115,10 @@ export function DemoPanel({ layout, onRolePicked }: { layout: StageLayout; onRol
         </div>
       </header>
       <p className="panel__concept t-caption"><InfoIcon size={14} /> {copy.brand.concept}</p>
+
+      <GuidedPanel onStep={onRolePicked} />
+
+      {guardStep && guard}
 
       <section className="panel__sec">
         <h3 className="t-micro t-muted">{layout === 'dual' ? 'In focus' : 'Whose phone'}</h3>
@@ -117,26 +131,9 @@ export function DemoPanel({ layout, onRolePicked }: { layout: StageLayout; onRol
         <ClockControls />
       </section>
 
-      <section className="panel__sec">
-        <h3 className="t-micro t-muted">Scenarios</h3>
-        <UpiToggle />
-      </section>
+      {offscreen && <OffscreenPush who={offscreen} />}
 
-      <section className="panel__sec">
-        <h3 className="t-micro t-muted">Chapters · guided steps arrive in P12</h3>
-        <ol className="panel__chapters">
-          {demoScript.map((ch, i) => (
-            <li key={ch.id} className={clsx('panel__chapter', i === 0 && 'is-current')}>
-              <span className="panel__num tnum">{ch.id}</span>
-              <span className="panel__ch-text">
-                <span className="t-body-strong">{ch.title}</span>
-                <span className="t-caption t-muted">{ch.steps.length} {ch.steps.length === 1 ? 'step' : 'steps'}</span>
-              </span>
-              {i === 0 && <PlayIcon size={16} weight="fill" className="panel__play" />}
-            </li>
-          ))}
-        </ol>
-      </section>
+      {!guardStep && guard}
 
       <section className="panel__sec">
         <h3 className="t-micro t-muted">When things go wrong · one click each</h3>
@@ -150,20 +147,14 @@ export function DemoPanel({ layout, onRolePicked }: { layout: StageLayout; onRol
             </li>
           ))}
         </ul>
+        <UpiToggle />
       </section>
 
-      {offscreen && <OffscreenPush who={offscreen} />}
-
-      {!(layout !== 'dual' && role === 'ramesh') && (
-        <section className={clsx('panel__sec', layout === 'dual' && role === 'ramesh' && 'is-focused')}>
-          <h3 className="t-micro t-muted">Guard tablet · Tower B desk</h3>
-          <GuardDesk />
-        </section>
-      )}
-
       <footer className="panel__foot">
-        <a className="panel__link" href="#/kit"><SquaresFourIcon size={16} /> Design system</a>
+        <ResearchButton />
         <a className="panel__link" href="#/wireframes"><TreeStructureIcon size={16} /> Lender wireframes</a>
+        <a className="panel__link" href="#/kit"><SquaresFourIcon size={16} /> Design system</a>
+        <a className="panel__link" href="https://github.com/jobeljiji-glitch/NoBroker-Design-Task" target="_blank" rel="noreferrer"><GithubLogoIcon size={16} /> GitHub</a>
         <button className="panel__link panel__reset" onClick={resetDemo}><ArrowCounterClockwiseIcon size={16} /> Reset demo</button>
       </footer>
     </div>

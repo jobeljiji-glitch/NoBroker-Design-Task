@@ -21,6 +21,9 @@ export interface UiPrefs {
   recent?: Record<string, string[]>
   /** Demo (E12): the borrower's bank doesn't support UPI Reserve Pay. */
   upiFallback?: boolean
+  /** Guided demo: current step id and mode. */
+  demoStep?: string
+  demoMode?: 'guided' | 'free'
 }
 
 export interface HoodData {

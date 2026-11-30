@@ -15,6 +15,7 @@
 | P06 | Done | Ask composer + reach preview, Ask live (radar, anonymous replies, quick listing → book), R10 Ask tab sections, E8 thank-you, stud finder photos |
 | P10 | Done | Starter-30, quick listing (photos/details/rules/when/preview) from an Ask or a tick, E6 block, shelf + ticked-not-listed + earnings, pause/away/remove |
 | P11 | Done | 14 one-click edge-case scenarios in the panel, E32 damage ladder (let go → fix → deposit preset → neutral review), E26/E30 owner states, phone nav bus |
+| P12 | Done | Guided demo runner + panel (22 steps, Do it for me, ←/→, #/?step=, focus/dim, lock-screen previews, guard emphasis), Free explore, Research in 60 s, GitHub |
 | P03 | Done | P03 done: 64 images from Wikimedia Commons (credits in public/img/CREDITS.md), illustrated avatars; drill and sewing text matched to photos. |
 
 ## P01 · Foundations (done)
@@ -176,3 +177,17 @@
 **Decisions**
 - Overdue "Day N" counts calendar days after the due day so it matches the due ring.
 - Support's decision is simulated in the prototype ("Apply decision"); copy says 48 h.
+
+## P12 · Guided demo (done)
+**Built**
+- `src/demo/runner.ts`: `enterStep` (prerequisites → clock → focus phone → route via the nav bus with `LOAN` replaced → pulse target) and `doForMe` for every script action (ask, prefill booking, request, approve, drop, pickup check, pickup, extend, return, collect + release, sticker, starter ticks, answer Asha's Ask, chapter-6 scenarios). `ensure(stage)` moves the drill loan forward quietly, so **any step works from a deep link or after skipped steps**, and "Next" alone walks the whole story.
+- Script data (`script.ts`): routes, pulse targets and `needs` per step.
+- Panel: **Guided / Free explore**; intro card; step card with chapter, progress (n / 22), whose phone, title, narration, **Why** with decision IDs, lock-screen preview, guard hint; **Back · Do it for me · Next**, "Where do I tap?" re-pulse, chapter grid with done/current; **← →** keys; **`#/?step=3.2`** deep links (on load and on hash change). The guard tablet moves up and is outlined on guard steps.
+- Stage (R12): the step's phone is in focus, the other dims (hover to peek). Mobile: same panel in the Demo sheet; Next/Do-it close the sheet so the phone is visible.
+- Footer: **Research in 60 s** modal (problem, five insights → moves, decisions to look for), lender wireframes, design system, **GitHub**, Reset.
+- Stage renders nothing until it's measured, so phones mount once in the right layout (route requests and deep links land).
+- Checked at 1440×900: Start → Next ×21 with "Do it for me" (drill closed, sticker sent, Asha's tent listed) and Next only (drill still reaches closed), deep link `#/?step=4.1` on a fresh load (Sunday 19:00, Riya on the loan), 402×874 Demo sheet steps. No console errors.
+
+**Decisions**
+- "Do it for me" never skips ahead on its own: the reviewer presses Next, so narration and screen stay in sync.
+- The URL hash is only read (single-phone layouts use it as the router).

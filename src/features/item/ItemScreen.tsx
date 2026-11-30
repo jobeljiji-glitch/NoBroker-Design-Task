@@ -142,7 +142,7 @@ export function ItemScreen() {
       )}
 
       <Section className="item-sec">
-        <OwnerCard owner={owner} revealed={mine} onClick={() => setOwnerOpen(true)} />
+        <div data-demo="owner-card"><OwnerCard owner={owner} revealed={mine} onClick={() => setOwnerOpen(true)} /></div>
       </Section>
 
       <Section title="How it works" className="item-sec">

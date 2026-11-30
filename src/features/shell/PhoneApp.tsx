@@ -39,6 +39,7 @@ export function PhoneApp({ role }: { role: DemoRole }) {
   return (
     <PhoneRoleContext.Provider value={role}>
       {/* Namespaces motion layoutIds (tab pill, segmented thumb) per phone. */}
+      <div className="phone-root" data-phone={role}>
       <LayoutGroup id={`phone-${role}`}>
         <ScreenStack
           render={(location) => (
@@ -75,6 +76,7 @@ export function PhoneApp({ role }: { role: DemoRole }) {
         <PhoneBanner role={role} />
         <RouteRequests role={role} />
       </LayoutGroup>
+      </div>
     </PhoneRoleContext.Provider>
   )
 }

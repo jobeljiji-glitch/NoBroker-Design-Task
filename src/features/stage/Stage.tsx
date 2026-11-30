@@ -43,16 +43,19 @@ export function Stage() {
 }
 
 function StageLayout({ w, h, clock }: { w: number; h: number; clock: string }) {
+  // Wait for the first measurement, so phones mount once in the right layout (deep links, route requests).
+  if (!w) return null
   const layout = layoutFor(w)
   const focus = useHood((s) => s.prefs.currentRole)
   const setRole = useHood((s) => s.setRole)
+  const dimOthers = useHood((s) => (s.prefs.demoMode ?? 'guided') === 'guided' && !!s.prefs.demoStep && s.prefs.currentRole !== 'ramesh')
   if (layout === 'dual') {
     const scale = fitScale((w - PAD * 2 - PANEL_W - GAP * 2) / 2, h)
     return (
       <div className="stage stage--dual">
         <div className="stage__phones" style={{ gap: GAP }}>
           {(['riya', 'srinivasan'] as const).map((id) => (
-            <div key={id} className={`device-focus${focus === id ? ' is-focused' : ''}`} onPointerDownCapture={() => { if (focus !== id) setRole(id) }}>
+            <div key={id} className={`device-focus${focus === id ? ' is-focused' : dimOthers ? ' is-dim' : ''}`} onPointerDownCapture={() => { if (focus !== id) setRole(id) }}>
               <DeviceFrame scale={scale} time={clock} label={<RoleLabel role={id} />}>
                 <MemoryRouter initialEntries={[ROLES[id].initialRoute]}>
                   <PhoneApp role={id} />
