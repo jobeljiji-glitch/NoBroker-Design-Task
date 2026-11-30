@@ -207,7 +207,7 @@
 
 ## Final punch list (what's left / known issues)
 - **Live camera on a real phone over HTTPS** (ghost overlay with `getUserMedia`) is still untested on a device; desktop and headless runs use the sample photos and gallery picker.
-- Lighthouse simulated score on localhost is 82–85 (see above); re-run against the live Pages URL to confirm ≥ 90.
+- ~~Confirm Lighthouse on the live URL~~ → **live Pages URL, mobile, default throttling: performance 90, accessibility 100** (FCP 2.0 s, LCP 2.1 s, CLS 0). Live link verified logged out: both phones, guided demo, og.png 200, no console errors.
 - The main bundle is still ~213 kB gzipped (React, react-router, Phosphor); a route-level split of react-router or swapping to inline SVGs would cut it further.
 - P10's acceptance named Asha's sewing-machine Ask; the seed and demo use her **tent** Ask (chapter 7).
 - Support's neutral review is simulated ("Apply decision"); real support tooling is out of scope.
