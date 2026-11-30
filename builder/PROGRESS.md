@@ -12,6 +12,7 @@
 | P07 | Done | Book (dates/handover/slots/need-it-now), review + deposit + UPI mock and E12 fallback, loan detail both sides, approve/decline/suggest, E10/E14/E15 |
 | P08 | Done | Desk drop via guard, pickup check (ghost photos, All there, marks), pickup code, handover + success, doorstep code entry, E16/E18/E20/E23 |
 | P09 | Done | Due ring, extend (E24/E25), problem (E26), templated messages, return check + before/after, guard return/collect, owner review + release, closed screen, stickers |
+| P06 | Done | Ask composer + reach preview, Ask live (radar, anonymous replies, quick listing → book), R10 Ask tab sections, E8 thank-you, stud finder photos |
 | P03 | Done | P03 done: 64 images from Wikimedia Commons (credits in public/img/CREDITS.md), illustrated avatars; drill and sewing text matched to photos. |
 
 ## P01 · Foundations (done)
@@ -139,3 +140,12 @@
 **Decisions**
 - Demo 4.1 needs "one more day" to auto-approve, but Sat 10:00 → Tue 20:00 is over the drill's 3-day max. Rule: extensions up to **1 day beyond max days** are auto-approved when nobody's booked it (the common ask, and the reason extensions exist); longer ones still go to the owner.
 - Deposit auto-release stays at 24 h after return (R14), shown on both sides.
+
+## P06 · Ask the society (done)
+**Built**
+- Store: `replyToAsk` upgrades an earlier "I have one" to *listed* when the owner adds photos (asker gets "The stud finder is ready to book"); `matchAskReply` (Ask → matched, **E8** other repliers get "Thanks, Riya found one"); `closeAsk`. The simulated first replier finishes a quick listing ~9 s after the Ask (`ASK_LISTING_DELAY_MS`, only when demo photos exist in `LAZY_PHOTOS`). +1 test (**82 pass**).
+- **Composer** (`/library/ask/new`, slides up; prefilled from the E1 empty search, query and dates): big text field, suggested category chips (`guessCategory`), dates strip (search dates or next weekend), Happy to pay / Deposit OK switches, live preview "Will reach 34 neighbours who own tools… You won't see who they are", CTA "Ask 34 neighbours", consent-style privacy line.
+- **Ask live** (`/library/ask/:id`): radar animation + count-up of neighbours asked, reply cards that spring in, anonymous until matched (**R4**: "A neighbour in Tower B has one", lent N times), "Adding photos…" → photo + "Available on your dates" + **See it and book** (dates carried, R3), Close this Ask, E7 hint after 6 h with no replies. Someone else's Ask shows the lender view: "Lend it" / "Add photos & lend" / "I have one" (→ P10 quick listing).
+- **Ask tab** sections per **R10**: You have this · You might have this · Your Asks · Other asks.
+- Assets: Bosch GMS 120 stud finder photos (Wikimedia Commons, CC BY-SA 4.0, credited) so the Ask → listing has a real photo; seed stud finder now "Stud, metal and wire detector · Bosch GMS 120".
+- Checked at 402×874: search "stud finder" → Ask 34 neighbours → 2 replies → listing appears → book → requested; Deepak thanked. No console errors.

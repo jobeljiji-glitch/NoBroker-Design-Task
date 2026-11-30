@@ -279,9 +279,15 @@ export function replyToAsk(d: HoodData, askId: string, residentId: string, itemI
   const who = findResident(d, residentId)
   if (!ask || !who) return fail(d, 'NOT_FOUND', 'Ask not found')
   if (ask.state === 'closed') return fail(d, 'INVALID', 'This Ask is closed')
-  if (ask.replies.some((r) => r.residentId === residentId)) return [d, { ok: true }]
   const item = itemId ? findItem(d, itemId) : undefined
   const listed = item?.status === 'listed'
+  const prior = ask.replies.find((r) => r.residentId === residentId)
+  if (prior) {
+    // "I have one" earlier, now listed with photos → the asker can book
+    if (!(listed && prior.kind === 'has_unlisted')) return [d, { ok: true }]
+    const upd: HoodData = { ...d, asks: d.asks.map((x) => (x.id === askId ? { ...x, replies: x.replies.map((r) => (r.residentId === residentId ? { ...r, itemId, kind: 'has_listed' as const, at: d.clock } : r)) } : x)) }
+    return [notify(upd, { to: ask.byId, ...copy.notify.askListed(item ? shortName(item) : 'item', who.tower), link: `/library/ask/${askId}`, kind: 'ask' }), { ok: true }]
+  }
   const reply = { residentId, itemId, at: d.clock, kind: listed ? 'has_listed' as const : 'has_unlisted' as const }
   const next: HoodData = { ...d, asks: d.asks.map((a) => (a.id === askId ? { ...a, replies: [...a.replies, reply] } : a)) }
   const it = item ? shortName(item) : ask.text.toLowerCase()
@@ -312,6 +318,22 @@ export function publishItem(d: HoodData, input: PublishInput, fromAskId?: string
   }
   return [next, { ok: true, itemId: id }]
 }
+
+/** The asker picks a reply (E8): the Ask is matched, other repliers get a kind thank-you. */
+export function matchAskReply(d: HoodData, askId: string, itemId: string): Out {
+  const ask = d.asks.find((a) => a.id === askId)
+  if (!ask) return fail(d, 'NOT_FOUND', 'Ask not found')
+  if (ask.state !== 'open') return [d, { ok: true }]
+  const asker = findResident(d, ask.byId)
+  let next: HoodData = { ...d, asks: d.asks.map((a) => (a.id === askId ? { ...a, state: 'matched', matchedItemId: itemId } : a)) }
+  const winner = findItem(d, itemId)?.ownerId
+  for (const r of ask.replies.filter((x) => x.residentId !== winner)) {
+    next = notify(next, { to: r.residentId, ...copy.notify.askThanks(asker?.firstName ?? 'Your neighbour'), link: `/library/ask/${askId}`, kind: 'ask' })
+  }
+  return [next, { ok: true }]
+}
+
+export const closeAsk = (d: HoodData, askId: string): Out => [{ ...d, asks: d.asks.map((a) => (a.id === askId ? { ...a, state: 'closed' } : a)) }, { ok: true }]
 
 /** Starter-30 tile toggle (R10): ticking adds a lazy item (no photos); unticking removes it. */
 export function tickStarter(d: HoodData, residentId: string, key: string): Out<{ ticked: boolean }> {

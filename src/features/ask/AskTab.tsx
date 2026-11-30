@@ -6,6 +6,7 @@ import { relative } from '../../lib/format'
 import { useAsksICanHelp, useClock } from '../../store/hooks'
 import { useHood } from '../../store/useHood'
 import { AskCard, Button, Card, Screen, Section, TopBar } from '../../ui'
+import { copy } from '../../content/copy'
 import { BellButton } from '../shell/LibraryTabs'
 import { useBack } from '../shell/nav'
 import { useMeHere } from '../shell/phoneRole'
@@ -55,18 +56,37 @@ export function AskTab() {
         </div>
       </Card>
 
-      {canHelp.length > 0 && (
-        <Section title="You can help" className="explore-sec">
+      {canHelp.some((h) => h.listed) && (
+        <Section title={copy.lender.inbox.have} className="explore-sec">
           <div className="stack-list">
-            {canHelp.map((h) => {
+            {canHelp.filter((h) => h.listed).map((h) => {
               const a = asks.find((x) => x.id === h.askId)
               const it = items.find((i) => i.id === h.itemId)
               if (!a || !it) return null
               return card(a, {
-                hint: h.listed ? `Your ${it.short ?? it.title} is on your shelf` : `You said you have a ${it.short ?? it.title}`,
-                primary: h.listed ? 'Lend it' : 'Add photos & lend',
-                secondary: 'Not now',
-                onPrimary: () => navigate(`/library/lend/new?fromAsk=${a.id}`),
+                hint: `Your ${it.short ?? it.title} is on your shelf`,
+                primary: 'Lend it',
+                secondary: 'See Ask',
+                onPrimary: () => navigate(`/library/lend/new?fromAsk=${a.id}&item=${it.id}`),
+                onSecondary: () => navigate(`/library/ask/${a.id}`),
+              })
+            })}
+          </div>
+        </Section>
+      )}
+
+      {canHelp.some((h) => !h.listed) && (
+        <Section title={copy.lender.inbox.might} className="explore-sec">
+          <div className="stack-list">
+            {canHelp.filter((h) => !h.listed).map((h) => {
+              const a = asks.find((x) => x.id === h.askId)
+              const it = items.find((i) => i.id === h.itemId)
+              if (!a || !it) return null
+              return card(a, {
+                hint: `You ticked a ${it.short ?? it.title} in "what I could lend"`,
+                primary: 'Add photos & lend',
+                secondary: 'See Ask',
+                onPrimary: () => navigate(`/library/lend/new?fromAsk=${a.id}&item=${it.id}`),
                 onSecondary: () => navigate(`/library/ask/${a.id}`),
               })
             })}
@@ -76,12 +96,12 @@ export function AskTab() {
 
       {mine.length > 0 && (
         <Section title="Your Asks" className="explore-sec">
-          <div className="stack-list">{mine.map((a) => card(a, { primary: 'Open', onPrimary: () => navigate(`/library/ask/${a.id}`) }))}</div>
+          <div className="stack-list">{mine.map((a) => card(a, { primary: a.state === 'matched' ? 'Found one' : 'Open', onPrimary: () => navigate(`/library/ask/${a.id}`) }))}</div>
         </Section>
       )}
 
       {others.length > 0 && (
-        <Section title="Other Asks in your society" className="explore-sec">
+        <Section title={copy.lender.inbox.other} className="explore-sec">
           <div className="stack-list">{others.map((a) => card(a, { secondary: 'I have one', onSecondary: () => navigate(`/library/lend/new?fromAsk=${a.id}`) }))}</div>
         </Section>
       )}

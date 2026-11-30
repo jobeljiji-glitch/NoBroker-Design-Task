@@ -11,10 +11,13 @@ import type { DemoRole, Issue, Notification, PhotoCheck, ResolutionKind } from '
 import * as A from './actions'
 import { emitBanner } from './banners'
 import { initialData, type HoodData } from './world'
+import { LAZY_PHOTOS } from '../data/seed'
 
 export const STORAGE_KEY = 'hood-library-v1'
 /** Simulated Ask replies arrive after these real-time delays (demo feel). */
 export const ASK_REPLY_DELAYS_MS = [3000, 6000] as const
+/** …and the first one finishes a quick listing (photos) after this. */
+export const ASK_LISTING_DELAY_MS = 9000
 
 export interface HoodActions {
   requestLoan: (i: A.RequestInput) => A.Result<{ loanId: string; instant: boolean }>
@@ -38,6 +41,8 @@ export interface HoodActions {
   resolveIssue: (loanId: string, kind: ResolutionKind, depositPercent: number, decidedBy: 'owner' | 'borrower' | 'support') => A.Result
   createAsk: (i: A.AskInput) => A.Result<{ askId: string; matches: { ownerId: string; itemId: string }[] }>
   replyToAsk: (askId: string, residentId: string, itemId?: string) => A.Result
+  matchAskReply: (askId: string, itemId: string) => A.Result
+  closeAsk: (askId: string) => A.Result
   publishItem: (input: A.PublishInput, fromAskId?: string) => A.Result<{ itemId: string }>
   tickStarter: (residentId: string, key: string) => A.Result<{ ticked: boolean }>
   pauseItem: (itemId: string, paused: boolean) => A.Result
@@ -111,10 +116,24 @@ function hoodCreator(set: SetFn, get: GetFn): HoodState {
           const t = setTimeout(() => { timers.delete(t); get().replyToAsk(r.askId, m.ownerId, m.itemId) }, ASK_REPLY_DELAYS_MS[i])
           timers.add(t)
         })
+        // The first neighbour "adds photos" (60-second listing) a few seconds later, if photos exist for the demo.
+        const top = r.matches[0]
+        const it = top && get().items.find((x) => x.id === top.itemId)
+        const photos = it && LAZY_PHOTOS[it.id]
+        if (it && it.status === 'lazy' && photos) {
+          const t = setTimeout(() => {
+            timers.delete(t)
+            const cur = get().items.find((x) => x.id === it.id)
+            if (cur?.status === 'lazy') get().publishItem({ id: cur.id, ownerId: cur.ownerId, title: cur.title, category: cur.category, estValue: cur.estValue, photos }, r.askId)
+          }, ASK_LISTING_DELAY_MS)
+          timers.add(t)
+        }
       }
       return r
     },
     replyToAsk: wrap(A.replyToAsk),
+    matchAskReply: wrap(A.matchAskReply),
+    closeAsk: wrap(A.closeAsk),
     publishItem: wrap(A.publishItem),
     tickStarter: wrap(A.tickStarter),
     pauseItem: wrap(A.pauseItem),

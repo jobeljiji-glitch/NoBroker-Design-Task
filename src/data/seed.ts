@@ -128,8 +128,8 @@ export const items: Item[] = [
   item({ id: 'trek-poles', ownerId: 'srinivasan', title: 'Trekking poles (pair)', category: 'outdoors', size: 'S', photoCount: 0, condition: 'good',
     included: ['2 poles'], estValue: 1500, maxDays: 3, handover: ['desk', 'doorstep'], timesLent: 0, status: 'lazy', starterKey: 'trek-poles', tags: ['trek'] }),
   // Lazy stud finders: nobody has *listed* one (E1 empty search), but asking finds them (chapter 1.2)
-  item({ id: 'stud-finder', ownerId: 'srinivasan', title: 'Stud and wire detector', brandModel: 'Bosch Truvo', category: 'tools', size: 'S', photoCount: 0, condition: 'good',
-    included: ['Detector', '9 V battery'], estValue: 2900, maxDays: 3, handover: ['desk', 'doorstep'], timesLent: 0, status: 'lazy', starterKey: 'stud-finder', tags: ['stud finder', 'wall scanner', 'detector', 'tv mount'] }),
+  item({ id: 'stud-finder', ownerId: 'srinivasan', title: 'Stud, metal and wire detector', brandModel: 'Bosch GMS 120', category: 'tools', size: 'S', photoCount: 0, condition: 'good',
+    included: ['Detector', '9 V battery', 'Wrist strap'], estValue: 5400, maxDays: 3, handover: ['desk', 'doorstep'], timesLent: 0, status: 'lazy', starterKey: 'stud-finder', tags: ['stud finder', 'wall scanner', 'detector', 'tv mount'] }),
   item({ id: 'wall-scanner', ownerId: 'deepak', title: 'Wall scanner', brandModel: 'Stanley', category: 'tools', size: 'S', photoCount: 0, condition: 'well_used',
     included: ['Scanner'], estValue: 1600, maxDays: 2, handover: ['desk', 'doorstep'], timesLent: 0, status: 'lazy', starterKey: 'stud-finder', tags: ['stud finder', 'wall scanner', 'detector'] }),
 ];
@@ -206,3 +206,9 @@ export const notifications: Notification[] = [
 ];
 
 export const demoPeople = { borrower: 'riya', owner: 'srinivasan', guard: 'ramesh' } as const;
+
+/** Photos a lazy item gets when its owner answers an Ask with a quick listing (demo). */
+export const LAZY_PHOTOS: Record<string, string[]> = {
+  'stud-finder': ['img/items/stud-finder-1.webp', 'img/items/stud-finder-2.webp'],
+  'trek-tent': ['img/items/tent-2.webp'],
+}

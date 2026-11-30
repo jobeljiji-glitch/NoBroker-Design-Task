@@ -136,6 +136,8 @@ export const copy = {
     issueRaised: (it: string) => ({ title: `The owner raised an issue about the ${it}`, body: 'See the photos and choose how to make it right. Nothing is charged yet.' }),
     issueResponse: (name: string, r: string) => ({ title: `${name} responded`, body: r }),
     resolved: (released: string) => ({ title: 'Issue resolved', body: `${released} of the deposit released.` }),
+    askListed: (it: string, tower: string) => ({ title: `The ${it} is ready to book`, body: `The neighbour in Tower ${tower} added photos. It's free on your dates.` }),
+    askThanks: (name: string) => ({ title: `Thanks, ${name} found one`, body: 'Another neighbour lent it this time. Your offer made the Library better.' }),
     askReply: (it: string, tower: string, listed: boolean) => ({ title: `A neighbour in Tower ${tower} has a ${it}`, body: listed ? 'It\'s listed and free on your dates. Tap to book.' : 'They\'ll add photos and lend it. Tap to see.' }),
     sticker: (name: string, label: string) => ({ title: `${name} sent you a sticker`, body: `"${label}"` }),
   },

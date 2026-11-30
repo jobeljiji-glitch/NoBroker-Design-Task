@@ -298,3 +298,21 @@ describe('demo 4.1', () => {
     expect(s().requestExtension(id, '2026-12-08T20:00:00+05:30')).toMatchObject({ ok: true, decision: 'approved' })
   })
 })
+
+describe('Ask → listing → match (P06, E8)', () => {
+  beforeEach(() => { vi.useFakeTimers() })
+  afterEach(() => { vi.useRealTimers() })
+  it('Srinivasan replies, lists the stud finder, Riya matches; Deepak is thanked', () => {
+    const r = s().createAsk({ byId: 'riya', text: 'Need a stud finder to mount a TV on Sunday', category: 'tools', from: SAT_10, to: MON_20 })
+    if (!r.ok) throw new Error(r.message)
+    vi.advanceTimersByTime(9000)
+    const ask = s().asks.find((a) => a.id === r.askId)!
+    expect(ask.replies.find((x) => x.residentId === 'srinivasan')).toMatchObject({ kind: 'has_listed', itemId: 'stud-finder' })
+    expect(s().items.find((i) => i.id === 'stud-finder')!.status).toBe('listed')
+    expect(titles('riya')).toContain('The stud finder is ready to book')
+    s().matchAskReply(r.askId, 'stud-finder')
+    expect(s().asks.find((a) => a.id === r.askId)!.state).toBe('matched')
+    expect(titles('deepak')).toContain('Thanks, Riya found one')
+    expect(titles('srinivasan')).not.toContain('Thanks, Riya found one')
+  })
+})

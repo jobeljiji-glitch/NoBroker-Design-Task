@@ -14,6 +14,8 @@ import { LoanScreen } from '../loan/LoanScreen'
 import { PickupScreen } from '../pickup/PickupScreen'
 import { ReturnScreen } from '../onloan/ReturnScreen'
 import { AskTab } from '../ask/AskTab'
+import { AskComposer } from '../ask/AskComposer'
+import { AskLive } from '../ask/AskLive'
 import { LoansTab } from '../loans/LoansTab'
 import { ProfileTab } from '../profile/ProfileTab'
 import { NotificationsScreen } from '../notifications/NotificationsScreen'
@@ -45,6 +47,8 @@ export function PhoneApp({ role }: { role: DemoRole }) {
                 <Route path="profile" element={<ProfileTab />} />
               </Route>
               <Route path="/library/notifications" element={<NotificationsScreen />} />
+              <Route path="/library/ask/new" element={<AskComposer />} />
+              <Route path="/library/ask/:id" element={<AskLive />} />
               <Route path="/library/search" element={<SearchScreen />} />
               <Route path="/library/category/:id" element={<CategoryScreen />} />
               <Route path="/library/bundle/:id" element={<BundleScreen />} />
