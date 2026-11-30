@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router'
 import { BellSimpleIcon, BookOpenTextIcon, CheckSquareOffsetIcon, HandHeartIcon, ShieldCheckIcon, StorefrontIcon } from '@phosphor-icons/react'
 import { copy } from '../../content/copy'
 import { inr, plural } from '../../lib/format'
+import { asset } from '../../lib/asset'
 import { useClock, useUnreadCount } from '../../store/hooks'
 import { useHood } from '../../store/useHood'
 import { Card, ListRow, Screen, Section, TopBar, TrustCard, useToast } from '../../ui'
@@ -19,6 +20,9 @@ export function ProfileTab() {
   const now = useClock()
   const unread = useUnreadCount(me.id)
   const items = useHood((s) => s.items)
+  const loans = useHood((s) => s.loans)
+  const residents = useHood((s) => s.residents)
+  const stickers = useMemo(() => loans.filter((l) => l.ownerId === me.id && l.stickerSent), [loans, me.id])
   const mine = useMemo(() => items.filter((i) => i.ownerId === me.id), [items, me.id])
   const listed = mine.filter((i) => i.status === 'listed').length
   const lazy = mine.filter((i) => i.status === 'lazy').length
@@ -40,6 +44,22 @@ export function ProfileTab() {
             </span>
           </div>
         </Card>
+      )}
+
+      {stickers.length > 0 && (
+        <Section title="Thank-you stickers" className="explore-sec">
+          <div className="profile-stickers">
+            {stickers.map((l) => {
+              const from = residents.find((r) => r.id === l.borrowerId)
+              return (
+                <span key={l.id} className="profile-sticker">
+                  <img src={asset(`img/stickers/${l.stickerSent}.svg`)} alt="" />
+                  <span className="t-caption">{copy.closed.stickers.find((s) => s.id === l.stickerSent)?.label} · {from?.firstName}</span>
+                </span>
+              )
+            })}
+          </div>
+        </Section>
       )}
 
       <Section title="Lending" className="explore-sec">

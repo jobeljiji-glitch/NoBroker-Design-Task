@@ -24,6 +24,8 @@ export interface HoodActions {
   drop: (loanId: string, code: string, guardPhoto?: string) => A.Result<{ shelfSlot: string }>
   pickup: (loanId: string, code: string, check?: PhotoCheck) => A.Result
   savePickupCheck: (loanId: string, check: PhotoCheck) => A.Result
+  saveReturnCheck: (loanId: string, check: PhotoCheck) => A.Result
+  sendMessage: (loanId: string, fromId: string, text: string) => A.Result
   switchToDoorstep: (loanId: string) => A.Result
   requestExtension: (loanId: string, newTo: string) => A.Result<{ decision: A.ExtensionOutcome; message: string }>
   decideExtension: (loanId: string, approve: boolean, reason?: string) => A.Result
@@ -89,6 +91,8 @@ function hoodCreator(set: SetFn, get: GetFn): HoodState {
     drop: wrap(A.drop),
     pickup: wrap(A.pickup),
     savePickupCheck: wrap(A.savePickupCheck),
+    saveReturnCheck: wrap(A.saveReturnCheck),
+    sendMessage: wrap(A.sendMessage),
     switchToDoorstep: wrap(A.switchToDoorstep),
     requestExtension: wrap(A.requestExtension),
     decideExtension: wrap(A.decideExtension),

@@ -164,14 +164,16 @@ export const shortName = (item: Item): string => item.short ?? item.title.toLowe
 /**
  * E24/E25: extension asked by the borrower.
  * Blocked by the next booking → deny (with that booking, for the polite copy).
- * Free and within the owner's rules (max days, away, weekends) → system approves.
- * Otherwise (beyond max days, owner away…) → it goes to the owner.
+ * Free and within the owner's rules, allowing one grace day beyond max days (EXTENSION_GRACE_DAYS:
+ * "one more day" is the common ask and shouldn't need the owner) → system approves.
+ * Otherwise (longer, owner away…) → it goes to the owner.
  */
+export const EXTENSION_GRACE_DAYS = 1;
 export type ExtensionDecision = { kind: 'approve' } | { kind: 'deny'; next: Loan } | { kind: 'owner'; reason: string };
 export function autoExtension(loan: Loan, item: Item, loans: Loan[], newTo: string): ExtensionDecision {
   const next = nextBookingAfter(loan, loans);
   if (next && ms(newTo) + BUFFER_HOURS * HOUR > ms(next.from)) return { kind: 'deny', next };
-  const free = isRangeFree(item, loans.filter((l) => l.id !== loan.id), loan.from, newTo);
+  const free = isRangeFree({ ...item, maxDays: (item.maxDays + EXTENSION_GRACE_DAYS) as Item['maxDays'] }, loans.filter((l) => l.id !== loan.id), loan.from, newTo);
   return free.ok ? { kind: 'approve' } : { kind: 'owner', reason: free.reason ?? 'Needs the owner\'s OK' };
 }
 

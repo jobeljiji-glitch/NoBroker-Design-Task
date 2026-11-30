@@ -11,6 +11,7 @@
 | P05 | Done | Explore (bundles, asking strip, pull-to-refresh), search + filters + E1, category, bundle multi-pick, item detail (all variants), owner sheet |
 | P07 | Done | Book (dates/handover/slots/need-it-now), review + deposit + UPI mock and E12 fallback, loan detail both sides, approve/decline/suggest, E10/E14/E15 |
 | P08 | Done | Desk drop via guard, pickup check (ghost photos, All there, marks), pickup code, handover + success, doorstep code entry, E16/E18/E20/E23 |
+| P09 | Done | Due ring, extend (E24/E25), problem (E26), templated messages, return check + before/after, guard return/collect, owner review + release, closed screen, stickers |
 | P03 | Done | P03 done: 64 images from Wikimedia Commons (credits in public/img/CREDITS.md), illustrated avatars; drill and sewing text matched to photos. |
 
 ## P01 · Foundations (done)
@@ -122,3 +123,19 @@
 **Decisions**
 - R6 beats 04/P08: codes don't rotate (one single-use code per handover).
 - Desktop uses sample photos by default (the shutter opens the camera when available). A real-phone HTTPS check of the live camera is still to do in P14.
+
+## P09 · On loan, extend, return, close (done)
+**Built**
+- Store: `saveReturnCheck` (kept by the guard's / owner's code entry), `sendMessage` (templated only, lands in the other inbox + timeline). Rules: **EXTENSION_GRACE_DAYS = 1** (see decisions). +3 tests (**81 pass**), incl. the whole desk loop: return → wrong collect code → collect → release → lent 15 → sticker.
+- **On loan** (both sides): DueRing from the simulated clock (days/hours/min left or late; amber when due soon/overdue), due line + place, owner's tip. Borrower bar: Extend · Problem · Message + **Return it**. Owner: message; doorstep "Enter Riya's return code"; extension asks get **Extend / Keep date**.
+- **Extend sheet**: +1 / +2 days with new due times → auto-approved (E24), polite block by the next booking (E25), or sent to the owner.
+- **Report a problem** (E26): reason chips + note → "Thanks for telling us early… Srinivasan has been told."
+- **Return check** (`/library/loan/:id/return`): same R3 photo count, ghosted on the *pickup* photos → before/after sliders with known + pickup pins → Cleaned (required for hygiene items, E38) / Charged (battery or tools) / Everything's in the box → return code → guard "Received" (desk) or owner enters it (doorstep) → "Returned. Thank you!" with the auto-release time.
+- **Owner**: desk return shows the **collect code** (R6) for the guard; review shows at-pickup vs returned sliders, ticks, the R8 claim rule and the auto-release time; **Looks good · release** / **Issue** (24 h, R14; issue flow lands in P10/P11).
+- **Closed** (Riya): "Returned on time", animated deposit counter, private on-time record 4/4, 3 illustrated **stickers** (sent to the owner's inbox, shown on their Profile), private "As described?", impact "You saved about ₹3,200", one dismissible R13 offer.
+- Owner deposit card now speaks from the owner's side; closed stepper no longer overshoots.
+- Checked at 1440×900 (full loop with the clock: on loan → +1 day auto-extended → return check → guard return → guard collect → review → release → closed → sticker → Srinivasan lent 15) and 360×800: no overflow, no console errors.
+
+**Decisions**
+- Demo 4.1 needs "one more day" to auto-approve, but Sat 10:00 → Tue 20:00 is over the drill's 3-day max. Rule: extensions up to **1 day beyond max days** are auto-approved when nobody's booked it (the common ask, and the reason extensions exist); longer ones still go to the owner.
+- Deposit auto-release stays at 24 h after return (R14), shown on both sides.

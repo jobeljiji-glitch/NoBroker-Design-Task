@@ -15,7 +15,8 @@ const ease = [0.2, 0.8, 0.2, 1] as const
 export function LoanStepper({ steps, index, variant = 'full', tone = 'brand', times }: {
   steps: string[]; index: number; variant?: 'full' | 'compact'; tone?: 'brand' | 'warning' | 'success'; times?: (string | undefined)[]
 }) {
-  const pct = steps.length > 1 ? (index / (steps.length - 1)) * 100 : 0
+  // index === steps.length means "all done" (closed loans)
+  const pct = steps.length > 1 ? (Math.min(index, steps.length - 1) / (steps.length - 1)) * 100 : 0
   if (variant === 'compact') {
     return (
       <div className={clsx('stepper-c', `stepper--${tone}`)} aria-label={`Step ${index + 1} of ${steps.length}: ${steps[index]}`}>
@@ -99,19 +100,20 @@ export function DueRing({ progress, value, unit, caption, tone = 'on_loan', size
 
 /* ---------------- DepositCard ---------------- */
 export interface LedgerRow { label: string; amount: string; at?: string; tone?: 'held' | 'released' | 'claimed' }
-export function DepositCard({ amount, status, ledger = [], onInfo, bank = 'HDFC Bank ••4821' }: {
-  amount: string; status: 'held' | 'released' | 'partly_released' | 'none'; ledger?: LedgerRow[]; onInfo?: () => void; bank?: string
+export function DepositCard({ amount, status, ledger = [], onInfo, bank = 'HDFC Bank ••4821', subOverride }: {
+  amount: string; status: 'held' | 'released' | 'partly_released' | 'none'; ledger?: LedgerRow[]; onInfo?: () => void; bank?: string; subOverride?: string
 }) {
   const title = status === 'none' ? 'No deposit for this one' : status === 'released' ? `${amount} released` : status === 'partly_released' ? `${amount} partly released` : `${amount} held via UPI Reserve Pay`
   const sub = status === 'none' ? 'Items worth under ₹1,500 never need one.' : status === 'released' ? `Back in your account · ${bank}` : 'Not paid. Released when the owner confirms the return, or automatically 24 h after.'
   const I = status === 'released' ? CheckCircleIcon : ShieldCheckIcon
+  const subText = subOverride ?? sub
   return (
     <div className={clsx('deposit', `deposit--${status}`)}>
       <div className="deposit__head">
         <span className="deposit__icon"><I size={22} weight="fill" /></span>
         <span className="deposit__text">
           <span className="t-body-strong">{title}</span>
-          <span className="t-caption deposit__sub">{sub}</span>
+          <span className="t-caption deposit__sub">{subText}</span>
         </span>
         {onInfo && <button className="icon-btn deposit__info" onClick={onInfo} aria-label="How deposits work"><InfoIcon size={20} /></button>}
       </div>

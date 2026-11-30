@@ -14,6 +14,8 @@ import { useMeHere } from '../shell/phoneRole'
 import { eventLabel, story, suggestion, type Side } from './loanStory'
 import { BorrowerActions, OwnerActions } from './LoanActions'
 import { RequesterCard } from './RequesterCard'
+import { ClosedPanel, DuePanel, ReturnReview } from '../onloan/OnLoan'
+import { BorrowerLaterActions, LATER_STATES, OwnerLaterActions } from '../onloan/LaterActions'
 import './loan.css'
 
 /**
@@ -75,10 +77,18 @@ export function LoanScreen() {
     <Screen
       tone="soft"
       top={<TopBar title={item.short ? item.short[0].toUpperCase() + item.short.slice(1) : item.title} subtitle={side === 'owner' ? 'You\'re lending' : 'You\'re borrowing'} onBack={back} />}
-      bottom={side === 'owner' ? <OwnerActions loan={loan} borrower={borrower} /> : <BorrowerActions loan={loan} owner={owner} />}
+      bottom={LATER_STATES.includes(loan.state)
+        ? (side === 'owner' ? <OwnerLaterActions loan={loan} me={me} borrower={borrower} /> : <BorrowerLaterActions loan={loan} item={item} me={me} owner={owner} />)
+        : (side === 'owner' ? <OwnerActions loan={loan} borrower={borrower} /> : <BorrowerActions loan={loan} owner={owner} />)}
     >
       <StatusHero icon={s.icon} tone={s.tone} eyebrow={s.eyebrow} title={s.title} subtitle={s.subtitle} time={s.time} />
 
+      {loan.state === 'on_loan' && <DuePanel loan={loan} item={item} owner={owner} now={now} side={side} />}
+      {side === 'owner' && loan.state === 'returned' && (
+        <div className="loan-sec"><OtpBlock code={loan.codes.collect} label="Collect code" sub={`Show it at Tower ${owner.tower} desk to take it back off shelf ${loan.shelfSlot ?? ''}`} validity="Single use · only you can see it" tone="share" /></div>
+      )}
+      {side === 'owner' && (loan.state === 'in_review' || loan.state === 'returned') && loan.checks.return && <ReturnReview loan={loan} item={item} />}
+      {side === 'borrower' && loan.state === 'closed' && (loan.closedReason === 'completed' || loan.closedReason === 'resolved') && <ClosedPanel loan={loan} item={item} owner={owner} me={me} />}
       {side === 'owner' && loan.state === 'approved' && loan.handover === 'desk' && (
         <div className="loan-sec"><OtpBlock code={loan.codes.drop} label="Drop code" sub={`Show this to Ramesh at the Tower ${owner.tower} desk`} validity="Single use · only you can see it" tone="share" /></div>
       )}
@@ -160,7 +170,8 @@ export function LoanScreen() {
 
       {(loan.deposit.amount > 0 || loan.price > 0) && !(closedEarly && side === 'owner') && (
         <Section title={side === 'owner' ? 'Deposit (held for you)' : 'Deposit'} className="loan-sec">
-          {loan.deposit.amount > 0 && <DepositCard amount={inr(loan.deposit.amount)} status={loan.deposit.status === 'claimed' ? 'partly_released' : loan.deposit.status} ledger={ledger} />}
+          {loan.deposit.amount > 0 && <DepositCard amount={inr(loan.deposit.amount)} status={loan.deposit.status === 'claimed' ? 'partly_released' : loan.deposit.status} ledger={ledger}
+            subOverride={side === 'owner' ? (loan.deposit.status === 'released' ? `Released back to ${borrower.firstName}. Nothing was claimed.` : `Held in ${borrower.firstName}'s account. If something's damaged, settle it from this, never more.`) : undefined} />}
           {loan.price > 0 && <p className="t-caption t-muted loan-price">Rent {inr(loan.price)}{side === 'owner' ? ' · paid to you after approval' : ' · paid after approval'}</p>}
         </Section>
       )}

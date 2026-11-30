@@ -110,7 +110,7 @@ export function returnItem(loan: Loan, code: string, now: string, check?: PhotoC
   must(loan, ['on_loan'], 'return');
   checkCode(code, loan.codes.return);
   const next: Loan['state'] = loan.handover === 'desk' ? 'returned' : 'in_review';
-  return ev({ ...loan, state: next, returnedAt: now, checks: { ...loan.checks, return: check } }, { at: now, actor: loan.handover === 'desk' ? 'guard' : 'owner', type: 'returned', photo: guardPhoto });
+  return ev({ ...loan, state: next, returnedAt: now, checks: { ...loan.checks, return: check ?? loan.checks.return } }, { at: now, actor: loan.handover === 'desk' ? 'guard' : 'owner', type: 'returned', photo: guardPhoto });
 }
 
 /** R6 Collect code: owner → guard. */

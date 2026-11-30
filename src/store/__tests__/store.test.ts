@@ -263,3 +263,38 @@ describe('pickup check (R8, E16, E18)', () => {
     expect(titles('srinivasan')).toContain('Riya is waiting for the drill')
   })
 })
+
+describe('return and close (R6, R14)', () => {
+  it('desk return keeps the saved check; owner collects; release closes and updates stats', () => {
+    const id = bookDrill()
+    s().drop(id, loan(id).codes.drop)
+    s().jumpTo(SAT_10)
+    s().pickup(id, loan(id).codes.pickup)
+    const check = { at: MON_20, photos: [], included: { Drill: true }, newMarks: [], ticks: { cleaned: true, charged: true } }
+    expect(s().saveReturnCheck(id, check).ok).toBe(true)
+    s().returnItem(id, loan(id).codes.return)
+    expect(loan(id)).toMatchObject({ state: 'returned', checks: { return: { ticks: { cleaned: true } } } })
+    expect(s().collect(id, '0000')).toMatchObject({ ok: false, error: 'CODE_MISMATCH' })
+    s().collect(id, loan(id).codes.collect)
+    expect(loan(id).state).toBe('in_review')
+    s().release(id)
+    expect(loan(id)).toMatchObject({ state: 'closed', closedReason: 'completed', deposit: { status: 'released' } })
+    expect(s().residents.find((r) => r.id === 'srinivasan')!.stats.lent).toBe(15)
+    expect(s().sendSticker(id, 'lifesaver').ok).toBe(true)
+    expect(titles('srinivasan').some((t) => t.includes('Riya'))).toBe(true)
+  })
+  it('templated messages reach the other side', () => {
+    const id = bookDrill()
+    s().sendMessage(id, 'riya', 'Running 30 min late, sorry!')
+    expect(inbox('srinivasan')[0]).toMatchObject({ title: 'Riya · drill', body: 'Running 30 min late, sorry!' })
+  })
+})
+
+describe('demo 4.1', () => {
+  it('one more day on the drill (Sat 10:00 → Tue 20:00) is auto-approved', () => {
+    const id = bookDrill('doorstep')
+    s().jumpTo(SAT_10)
+    s().pickup(id, loan(id).codes.pickup)
+    expect(s().requestExtension(id, '2026-12-08T20:00:00+05:30')).toMatchObject({ ok: true, decision: 'approved' })
+  })
+})

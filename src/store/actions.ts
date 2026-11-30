@@ -146,6 +146,22 @@ export const switchToDoorstep = (d: HoodData, loanId: string): Out => step<objec
   return [notify(putLoan(d, l), { to: loan.ownerId, ...copy.notify.switchedDoorstep(c.borrowerName, c.it), link: loanLink(loan.id) }), { ok: true }]
 })
 
+/** The borrower's return check, saved before the return code is shown (like pickup). */
+export const saveReturnCheck = (d: HoodData, loanId: string, check: PhotoCheck): Out => step<object>(d, loanId, (loan) => {
+  if (loan.state !== 'on_loan') return fail(d, 'INVALID', 'Not on loan')
+  return [putLoan(d, { ...loan, checks: { ...loan.checks, return: check } }), { ok: true }]
+})
+
+/** Templated messages only (no free chat): kind, short, and they land in the other person's inbox. */
+export const sendMessage = (d: HoodData, loanId: string, fromId: string, text: string): Out => step<object>(d, loanId, (loan) => {
+  const c = loanCtx(d, loan)
+  const fromOwner = fromId === loan.ownerId
+  const to = fromOwner ? loan.borrowerId : loan.ownerId
+  const name = fromOwner ? c.ownerName : c.borrowerName
+  const l: Loan = { ...loan, timeline: [...loan.timeline, { at: d.clock, actor: fromOwner ? 'owner' : 'borrower', type: 'note', note: text }] }
+  return [notify(putLoan(d, l), { to, title: `${name} · ${c.it}`, body: text, link: loanLink(loan.id) }), { ok: true }]
+})
+
 export type ExtensionOutcome = 'approved' | 'denied' | 'pending'
 /** E24/E25: decided automatically when possible; otherwise the owner gets it. */
 export const requestExtension = (d: HoodData, loanId: string, newTo: string): Out<{ decision: ExtensionOutcome; message: string }> => step<{ decision: ExtensionOutcome; message: string }>(d, loanId, (loan) => {
