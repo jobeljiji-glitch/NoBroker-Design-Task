@@ -115,11 +115,11 @@ export const items: Item[] = [
   item({ id: 'codenames', ownerId: 'kavya', title: 'Codenames', category: 'books_games', size: 'S', photoCount: 1, condition: 'like_new',
     included: ['Cards', 'Timer'], estValue: 1300, maxDays: 3, handover: ['desk', 'doorstep'], timesLent: 0, tags: ['board game', 'party game'] }),
   item({ id: 'ticket-to-ride', ownerId: 'priya', title: 'Ticket to Ride: India', category: 'books_games', size: 'S', photoCount: 1, condition: 'good',
-    included: ['Board', 'Trains', 'Cards'], estValue: 2800, maxDays: 3, handover: ['desk', 'doorstep'], timesLent: 2, tags: ['board game'] }),
+    included: ['Board', 'Trains', 'Cards'], estValue: 2800, maxDays: 3, handover: ['desk', 'doorstep'], timesLent: 2, status: 'paused', away: { from: '2026-12-02T00:00:00+05:30', to: '2026-12-12T00:00:00+05:30' }, tags: ['board game'] }),
   item({ id: 'jee-books', ownerId: 'deepak', title: 'JEE Main prep books (set of 6)', category: 'books_games', size: 'S', photoCount: 1, condition: 'well_used',
     included: ['6 books'], estValue: 2400, maxDays: 7, handover: ['desk', 'doorstep'], timesLent: 2, tags: ['books', 'exam', 'jee', 'study'] }),
   item({ id: 'badminton', ownerId: 'rohan', title: 'Badminton set, 4 rackets', brandModel: 'Yonex', category: 'fitness', size: 'S', photoCount: 1, condition: 'good',
-    included: ['4 rackets', '6 shuttles', 'Net'], estValue: 2500, maxDays: 3, handover: ['desk', 'doorstep'], timesLent: 1, tags: ['sports', 'badminton'] }),
+    included: ['4 rackets', '6 shuttles', 'Net'], estValue: 2500, maxDays: 3, who: 'tower', handover: ['desk', 'doorstep'], timesLent: 1, tags: ['sports', 'badminton', 'racket'] }), // E4: Tower D only
   item({ id: 'yoga-mats', ownerId: 'sneha', title: '2 yoga mats', category: 'fitness', size: 'S', photoCount: 1, condition: 'good',
     included: ['2 mats'], estValue: 1200, maxDays: 7, handover: ['desk', 'doorstep'], hygiene: true, timesLent: 3, tags: ['yoga', 'fitness'] }),
   // Lazy (ticked in starter-30, no photos yet): used by chapter 7 (Srinivasan answers Asha's Ask)

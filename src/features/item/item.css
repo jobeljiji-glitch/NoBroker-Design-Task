@@ -1,0 +1,51 @@
+/* Item detail */
+.carousel { position: relative; margin: 0 calc(var(--page-x) * -1); }
+.carousel__track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+.carousel__track::-webkit-scrollbar { display: none; }
+.carousel__slide { position: relative; flex: 0 0 100%; scroll-snap-align: start; }
+.carousel__pin { position: absolute; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; border: 2px dashed #fff; box-shadow: 0 0 0 1.5px rgba(178,106,0,.9), 0 2px 8px rgba(0,0,0,.25); }
+.carousel__pin::after { content: ''; position: absolute; inset: 7px; border-radius: 50%; background: #fff; }
+.carousel__count { position: absolute; top: 12px; right: 12px; padding: 2px 8px; border-radius: 999px; background: rgba(28,31,36,.66); color: #fff; font-size: 12px; font-weight: 600; }
+.carousel__dots { position: absolute; left: 0; right: 0; bottom: 8px; display: flex; justify-content: center; gap: 2px; }
+.carousel__dot { width: 22px; height: 22px; display: grid; place-items: center; }
+.carousel__dot::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,.6); box-shadow: 0 0 0 1px rgba(0,0,0,.08); transition: width var(--dur-fast) var(--ease), background-color var(--dur-fast); }
+.carousel__dot.is-on::before { width: 18px; border-radius: 4px; background: #fff; }
+
+.item-head { padding-top: 16px; display: flex; flex-direction: column; gap: 2px; }
+.item-head__tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.item-sec, .section.item-sec { margin-top: 24px; }
+
+.item-notice { display: flex; gap: 12px; margin-top: 16px; padding: 14px; border-radius: var(--r-card); background: var(--warning-50); color: var(--ink-900); }
+.item-notice__icon { color: var(--warning); flex-shrink: 0; margin-top: 1px; }
+.item-notice__text { display: flex; flex-direction: column; gap: 2px; }
+.item-notice__text .t-caption { color: var(--ink-700); }
+
+.item-avail { display: flex; align-items: center; gap: 8px; margin: -4px 0 10px; font-size: var(--fs-caption); font-weight: 600; color: var(--warning); }
+.item-avail.is-free { color: var(--share); }
+.item-avail__dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.item-rules { display: flex; flex-direction: column; gap: 12px; }
+.item-incl { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; }
+.item-incl li { display: flex; align-items: flex-start; gap: 8px; font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--ink-700); }
+.item-incl svg { color: var(--share); flex-shrink: 0; margin-top: 1px; }
+.item-note { font-size: var(--fs-body); line-height: var(--lh-body); color: var(--ink-700); padding-left: 12px; box-shadow: inset 3px 0 0 var(--share-50); }
+.item-marks { display: flex; gap: 6px; margin-top: 10px; }
+.item-marks svg { flex-shrink: 0; color: var(--warning); margin-top: 1px; }
+.item-offer { display: flex; align-items: center; gap: 12px; }
+.item-offer__icon { width: 40px; height: 40px; border-radius: 12px; background: var(--info-50); color: var(--info); display: grid; place-items: center; flex-shrink: 0; }
+.item-offer__text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.cta-aside { display: flex; flex-direction: column; max-width: 140px; }
+.cta-aside b { font-size: 16px; line-height: 20px; }
+
+/* Owner sheet */
+.owner-sheet { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding-top: 4px; }
+.owner-sheet h2 { margin-top: 8px; }
+.owner-sheet__badges { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 6px; }
+.owner-sheet__stats { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+.owner-sheet__stats > span { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 4px; border-radius: 14px; background: var(--bg-soft); }
+.owner-sheet__stats svg { color: var(--share); }
+.owner-sheet__privacy { display: flex; gap: 8px; text-align: left; margin-top: 12px; padding: 12px; border-radius: 12px; background: var(--share-50); color: var(--ink-700); }
+.owner-sheet__privacy svg { flex-shrink: 0; color: var(--share); margin-top: 1px; }
+.owner-sheet__more { margin-top: 20px; display: flex; flex-direction: column; gap: 10px; }
+.owner-sheet__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.owner-sheet__item { display: flex; flex-direction: column; gap: 6px; text-align: left; }
+.owner-sheet__item .t-caption { font-weight: 600; color: var(--ink-700); }

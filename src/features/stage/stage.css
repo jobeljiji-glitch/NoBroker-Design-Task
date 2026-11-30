@@ -92,7 +92,8 @@
 .roles__text span { color: var(--ink-500); }
 
 .demo-pill {
-  position: absolute; right: 12px; bottom: calc(var(--safe-bottom) + 76px); z-index: 30;
+  position: absolute; right: 0; top: 46%; z-index: 30;
+  border-radius: 999px 0 0 999px !important; padding-right: 8px !important;
   display: inline-flex; align-items: center; gap: 6px;
   height: 36px; padding: 0 6px 0 12px; border-radius: 999px;
   background: var(--ink-900); color: #fff; font-size: 13px; font-weight: 600;

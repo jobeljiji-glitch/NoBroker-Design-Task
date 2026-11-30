@@ -45,6 +45,7 @@ export interface HoodActions {
   skipToNextMoment: () => A.Result<{ at: string }>
   setClockRunning: (on: boolean) => void
   setRole: (role: DemoRole) => void
+  addRecentSearch: (residentId: string, q: string) => void
   reset: () => void
 }
 export type HoodState = HoodData & HoodActions
@@ -120,6 +121,11 @@ function hoodCreator(set: SetFn, get: GetFn): HoodState {
     },
     setClockRunning: (on) => set({ prefs: { ...get().prefs, clockRunning: on } }),
     setRole: (role) => set({ prefs: { ...get().prefs, currentRole: role } }),
+    addRecentSearch: (residentId, q) => {
+      const p = get().prefs
+      const mine = [q, ...(p.recent?.[residentId] ?? []).filter((x) => x.toLowerCase() !== q.toLowerCase())].slice(0, 5)
+      set({ prefs: { ...p, recent: { ...p.recent, [residentId]: mine } } })
+    },
     reset: () => {
       timers.forEach(clearTimeout)
       timers.clear()

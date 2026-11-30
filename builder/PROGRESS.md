@@ -8,6 +8,7 @@
 | P02 | Done | Store + scheduler + simulated clock (`src/store/`), in-phone banners, frame-fit fix, `/#/kit` State debug |
 | P03 | Done | Item photos, avatars, stickers, empty-state art, `public/img/CREDITS.md` |
 | P04 | Done | NBH home, Library tabs + stack transitions, notifications inbox, banners, role switcher in store, demo-panel clock, live guard desk |
+| P05 | Done | Explore (bundles, asking strip, pull-to-refresh), search + filters + E1, category, bundle multi-pick, item detail (all variants), owner sheet |
 | P03 | Done | P03 done: 64 images from Wikimedia Commons (credits in public/img/CREDITS.md), illustrated avatars; drill and sewing text matched to photos. |
 
 ## P01 · Foundations (done)
@@ -70,3 +71,22 @@
 **Known issues / left**
 - Item, loan, search, category, Ask detail routes still land on `RoutePending` (P05–P10).
 - Lock-screen push in the panel shows the latest unread for the off-screen person only (P12 does guided pushes).
+
+## P05 · Discover (done)
+**Built**
+- `src/domain/discover.ts` (+14 tests, **67 pass**): search with word-prefix matching and synonym groups ("drilling machine" ↔ drill, gadda ↔ mattress…), availability labels (Available today / From Sun / Available on your dates / Available from Tue / Away till …), filters (dates, free only, desk handover, my tower), sort (nearest tower, most lent), category guess for the E1 reach line.
+- Explore: search entry, "Ready at your desk today" (desk-handover items free for the next day, my tower first), moment bundles row, category grid with counts, "Neighbours are asking" Ask cards (I have one), Ask-the-society card, pull-to-refresh with a one-off skeleton shimmer.
+- Search (`/library/search?q=&from=&to=`): instant results while typing, filter chips with a date sheet (month calendar), sort toggle, recent searches (store `prefs.recent`, per resident), popular chips, "nothing matches these filters" vs **E1** empty state ("Nobody's listed a stud finder yet" → Ask the society with the query and dates prefilled, "34 neighbours own tools").
+- Category page with filters and an "Away for now" section (E3 paused items are hidden from Explore and search, reachable here).
+- Bundle page: collage, the moment copy, multi-pick list (free items preselected), deposit total, "N owners each approve their own" → `/library/item/<first>/book?items=a,b,c&from=&to=` (P07 books them together).
+- Item detail: swipe carousel with dots/counter and known-mark pins, condition/size/price/instant tags, availability strip calendar (booked/away days greyed) that writes `from/to` to the URL (**R3**: carried into booking), owner card → **owner sheet** (R4: "A neighbour in Tower B", tenure, times lent, usual reply, badges, also-lends grid; never name/face/flat before approval), rule rows, what's included, owner note + known marks, hygiene note, **R13 "Or get it done"** offer matched by tags, similar items. Variants: available, **E2** booked on your dates (notice + "Try from Sun" + notify-me bell), **E4** restricted (polite reason, no calendar or CTA, alternatives), **E3** paused ("The owner is away till Sat, 12 Dec"), paid (₹199/day, total for chosen days in the CTA), bulky (doorstep only, reason), hygiene, own item.
+- Seed: badminton set is Tower D only (E4 for Riya); Ticket to Ride is paused till 12 Dec (E3).
+- Mobile Demo pill moved to the right edge (it covered sticky CTAs).
+- Checked at 360×800 (all variants, sheets), 402×874 and 1440×900: no overflow, no console errors.
+
+**Decisions**
+- Availability wording is "Available …" so it never reads as a price next to the "Free" tag.
+- E3 copy says "The owner is away" (not the name) to keep R4 consistent.
+
+**Known issues / left**
+- Booking flow routes (`/book`) land on RoutePending until P07.

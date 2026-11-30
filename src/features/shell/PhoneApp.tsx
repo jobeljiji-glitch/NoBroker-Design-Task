@@ -4,6 +4,10 @@ import type { DemoRole } from '../../domain/types'
 import { NbhHome } from '../home/NbhHome'
 import { GuardHome } from '../guard/GuardHome'
 import { ExploreScreen } from '../explore/ExploreScreen'
+import { SearchScreen } from '../explore/SearchScreen'
+import { CategoryScreen } from '../explore/CategoryScreen'
+import { BundleScreen } from '../explore/BundleScreen'
+import { ItemScreen } from '../item/ItemScreen'
 import { AskTab } from '../ask/AskTab'
 import { LoansTab } from '../loans/LoansTab'
 import { ProfileTab } from '../profile/ProfileTab'
@@ -36,6 +40,10 @@ export function PhoneApp({ role }: { role: DemoRole }) {
                 <Route path="profile" element={<ProfileTab />} />
               </Route>
               <Route path="/library/notifications" element={<NotificationsScreen />} />
+              <Route path="/library/search" element={<SearchScreen />} />
+              <Route path="/library/category/:id" element={<CategoryScreen />} />
+              <Route path="/library/bundle/:id" element={<BundleScreen />} />
+              <Route path="/library/item/:id" element={<ItemScreen />} />
               <Route path="*" element={<RoutePending />} />
             </Routes>
           )}

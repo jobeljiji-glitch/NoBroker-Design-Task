@@ -17,6 +17,8 @@ export interface UiPrefs {
   clockRunning: boolean
   /** Whose phone is in front (single-phone and mobile layouts; focus in the two-phone layout). */
   currentRole: DemoRole
+  /** Recent searches per resident (newest first, max 5). */
+  recent?: Record<string, string[]>
 }
 
 export interface HoodData {

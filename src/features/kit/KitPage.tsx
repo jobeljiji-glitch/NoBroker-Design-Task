@@ -304,9 +304,9 @@ function Items() {
         <Spec name="ItemCard · large" note="carousel">{card('drill', { label: 'Ready at desk today', ready: true })}</Spec>
         <Spec name="ItemCard · large" note="paid, from a later date">{card('projector', { label: 'From Tue 8 Dec' })}</Spec>
         <Spec name="ItemCard · compact" note="list rows">
-          {card('drill', { label: 'Free today', ready: true })}
+          {card('drill', { label: 'Available today', ready: true })}
           <ItemCard variant="compact" photo={item('ladder').photos[0]} title={item('ladder').title} owner={{ name: 'Srinivasan', tower: 'B', hidden: true }} availability={{ label: 'From Sun' }} pricePerDay={0} deposit={item('ladder').deposit} />
-          <ItemCard variant="compact" photo={item('toolkit').photos[0]} title={item('toolkit').title} owner={{ name: 'Deepak', tower: 'B', hidden: true }} availability={{ label: 'Free today', ready: true }} pricePerDay={0} deposit={item('toolkit').deposit} />
+          <ItemCard variant="compact" photo={item('toolkit').photos[0]} title={item('toolkit').title} owner={{ name: 'Deepak', tower: 'B', hidden: true }} availability={{ label: 'Available today', ready: true }} pricePerDay={0} deposit={item('toolkit').deposit} />
         </Spec>
         <Spec name="CategoryTile" wide>
           <div className="kit-cats">{categories.map((c) => <CategoryTile key={c.id} icon={iconByName(c.icon)} label={c.label} count={items.filter((i) => i.category === c.id).length} />)}</div>
