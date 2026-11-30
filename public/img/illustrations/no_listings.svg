@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="180" viewBox="0 0 240 180" role="img" aria-label="Shelf is empty">
+<g fill="none" stroke="#3D434C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M44 120 C30 84 54 44 104 38 C150 32 196 52 204 92 C212 132 180 156 126 156 C82 156 54 146 44 120 Z" fill="#FFF0F2" stroke="none"/><path d="M30 156 H210"/>
+<path d="M54 80 H186 M54 120 H186"/>
+<path d="M60 80 V156 M180 80 V156"/>
+<rect x="74" y="58" width="22" height="22" rx="3" fill="#fff"/>
+<path d="M150 62 L166 62 L170 80 L146 80 Z" fill="#fff"/>
+<rect x="104" y="92" width="40" height="28" rx="14" fill="#fff" stroke-dasharray="5 5"/>
+<path d="M124 99 V113 M117 106 H131" stroke="#FD3753" stroke-width="3"/>
+</g>
+</svg>

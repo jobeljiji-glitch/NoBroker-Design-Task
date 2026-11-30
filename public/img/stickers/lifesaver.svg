@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200" role="img" aria-label="Lifesaver sticker">
+<defs><filter id="s" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#1C1F24" flood-opacity=".18"/></filter></defs>
+<g filter="url(#s)"><circle cx="100" cy="96" r="88" fill="#fff"/></g>
+<circle cx="100" cy="96" r="78" fill="#0E7C6B"/>
+<g transform="translate(100 78)">
+<circle r="40" fill="#fff"/><circle r="19" fill="#0E7C6B"/>
+<path d="M-11 -37 A40 40 0 0 1 11 -37 L5 -18 A19 19 0 0 0 -5 -18 Z M37 -11 A40 40 0 0 1 37 11 L18 5 A19 19 0 0 0 18 -5 Z M11 37 A40 40 0 0 1 -11 37 L-5 18 A19 19 0 0 0 5 18 Z M-37 11 A40 40 0 0 1 -37 -11 L-18 -5 A19 19 0 0 0 -18 5 Z" fill="#FD3753"/>
+<circle r="40" fill="none" stroke="#0A6457" stroke-width="2" opacity=".25"/>
+</g>
+<path d="M36 128 Q100 150 164 128 L160 150 Q100 170 40 150 Z" fill="#fff"/>
+<text x="100" y="152" text-anchor="middle" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-weight="800" font-size="21" fill="#0E7C6B">Lifesaver</text>
+<circle cx="154" cy="44" r="5" fill="#FFD166"/><path d="M44 40 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3 Z" fill="#fff"/>
+</svg>

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200" role="img" aria-label="Neighbour of the year sticker">
+<defs><filter id="s" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#1C1F24" flood-opacity=".18"/></filter></defs>
+<g filter="url(#s)"><circle cx="100" cy="96" r="88" fill="#fff"/></g>
+<circle cx="100" cy="96" r="78" fill="#6A3FB5"/>
+<g transform="translate(100 66)">
+<path d="M-30 -30 H30 V-6 C30 14 16 26 0 26 C-16 26 -30 14 -30 -6 Z" fill="#FFD166"/>
+<path d="M-30 -22 C-46 -22 -46 2 -26 4 M30 -22 C46 -22 46 2 26 4" fill="none" stroke="#FFD166" stroke-width="6" stroke-linecap="round"/>
+<rect x="-6" y="24" width="12" height="12" fill="#E7B43C"/><rect x="-20" y="34" width="40" height="9" rx="3" fill="#FFD166"/>
+<path d="M0 -20 l5 10 11 1.6 -8 7.8 1.9 11 -9.9 -5.2 -9.9 5.2 1.9 -11 -8 -7.8 11 -1.6 Z" fill="#fff"/>
+</g>
+<path d="M28 124 Q100 140 172 124 L168 164 Q100 180 32 164 Z" fill="#fff"/>
+<text x="100" y="148" text-anchor="middle" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-weight="800" font-size="14" fill="#6A3FB5">Neighbour</text>
+<text x="100" y="164" text-anchor="middle" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-weight="800" font-size="12" fill="#6A3FB5">of the year</text>
+<circle cx="152" cy="40" r="5" fill="#fff"/><circle cx="46" cy="52" r="4" fill="#FFD166"/>
+</svg>
