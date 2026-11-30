@@ -28,6 +28,9 @@ interface Geo {
   /** Usable vertical band for the bubble (below the status bar, above the tab bar / home indicator). */
   minY: number
   maxY: number
+  /** Hard limits: status bar / home indicator only (used when the target leaves no room in the band). */
+  hardMinY: number
+  hardMaxY: number
 }
 
 const boxOf = (r: DOMRect): Box => ({ left: r.left, top: r.top, width: r.width, height: r.height })
@@ -55,14 +58,26 @@ function measure(role: DemoRole, selector: string | undefined, layout: StageLayo
     radius = framed ? 55 * scale : 0
     minY = framed ? sr.top + 54 * scale : (strip ? strip.getBoundingClientRect().bottom : sr.top) + 8
     maxY = sr.bottom - (framed ? 34 * scale : 12)
-    const tab = phone.querySelector<HTMLElement>('.tabbar')
-    if (tab) maxY = Math.min(maxY, tab.getBoundingClientRect().top - 8)
+  }
+  const hardMinY = minY, hardMaxY = maxY
+  const el = selector ? (phone ?? document).querySelector<HTMLElement>(selector) : null
+  if (phone) {
+    // The visible band also excludes the screen's fixed bars (top bar, tab bar, sticky CTA)
+    // unless the target is inside one of them. Bars of screens sliding off-screen are ignored.
+    const sr = (phone.closest<HTMLElement>('.surface') ?? phone).getBoundingClientRect()
+    const onScreen = (b: DOMRect) => b.width > 0 && b.left > sr.left - 2 && b.right < sr.right + 2
+    for (const bar of phone.querySelectorAll<HTMLElement>('.topbar')) {
+      const b = bar.getBoundingClientRect()
+      if (onScreen(b) && !bar.contains(el)) minY = Math.max(minY, b.bottom + 8)
+    }
+    for (const bar of phone.querySelectorAll<HTMLElement>('.tabbar, .sticky-cta, .loan-bar')) {
+      const b = bar.getBoundingClientRect()
+      if (onScreen(b) && !bar.contains(el)) maxY = Math.min(maxY, b.top - 8)
+    }
   }
   let target: Box | null = null
-  if (selector) {
-    const scope: ParentNode = phone ?? document
-    const el = scope.querySelector<HTMLElement>(selector)
-    if (el && el.getClientRects().length) {
+  if (el) {
+    if (el.getClientRects().length) {
       const r = el.getBoundingClientRect()
       const clip = screen ?? { left: 0, top: 0, width: window.innerWidth, height: vh }
       const left = Math.max(r.left, clip.left), top = Math.max(r.top, clip.top)
@@ -70,11 +85,15 @@ function measure(role: DemoRole, selector: string | undefined, layout: StageLayo
       if (right - left > 4 && bottom - top > 4) target = round({ left, top, width: right - left, height: bottom - top })
     }
   }
-  return { screen, radius: Math.round(radius), target, minY: Math.round(minY), maxY: Math.round(maxY) }
+  return { screen, radius: Math.round(radius), target, minY: Math.round(minY), maxY: Math.round(maxY), hardMinY: Math.round(hardMinY), hardMaxY: Math.round(hardMaxY) }
 }
 
-/** Scrolls the step's target into the visible band once, if it's hidden below the fold. */
-function revealTarget(role: DemoRole, selector: string, layout: StageLayout) {
+/**
+ * Scrolls the step's target so that it and the bubble both fit in the visible band (below the
+ * status bar, above the tab bar), with the bubble beside the target rather than on it.
+ * Only the screen's own scroller moves.
+ */
+function revealTarget(role: DemoRole, selector: string, layout: StageLayout, bubbleH: number) {
   const scope: ParentNode = (role === 'ramesh' && layout === 'dual') ? document : document.querySelector(`.phone-root[data-phone="${role}"]`) ?? document
   const el = scope.querySelector<HTMLElement>(selector)
   if (!el) return
@@ -86,10 +105,20 @@ function revealTarget(role: DemoRole, selector: string, layout: StageLayout) {
     box = box.parentElement
   }
   if (!box || box === document.body) return
-  const r = el.getBoundingClientRect(), b = box.getBoundingClientRect()
-  if (r.top >= b.top + 8 && r.bottom <= b.bottom - 8) return
-  box.scrollBy({ top: r.top - b.top - (b.height - Math.min(r.height, b.height)) / 2, behavior: 'smooth' })
+  const g = measure(role, selector, layout)
+  const r = el.getBoundingClientRect()
+  const minY = g?.minY ?? box.getBoundingClientRect().top
+  const maxY = Math.min(g?.maxY ?? Infinity, box.getBoundingClientRect().bottom)
+  const visible = r.top >= minY && r.bottom <= maxY
+  const fitsBelow = maxY - (r.bottom + BUBBLE_GAP) >= bubbleH
+  const fitsAbove = r.top - BUBBLE_GAP - minY >= bubbleH
+  if (visible && (fitsBelow || fitsAbove)) return
+  // Put the target at the top of the band so the bubble fits below it (or at least the target shows).
+  const wantTop = minY + 4
+  box.scrollBy({ top: r.top - wantTop, behavior: 'smooth' })
 }
+
+const BUBBLE_GAP = 14
 
 /**
  * Guided demo as coach marks (P15 A2): one speech bubble anchored to the step's target, the target
@@ -169,6 +198,8 @@ function Bubble({ idx, layout }: { idx: number; layout: StageLayout }) {
   const ref = useRef<HTMLDivElement>(null)
   const [geo, setGeo] = useState<Geo | null>(null)
   const [bubbleH, setBubbleH] = useState(180)
+  const heightRef = useRef(180)
+  heightRef.current = bubbleH
   const [why, setWhy] = useState(false)
   const [done, setDone] = useState(false)
   const last = idx === allSteps.length - 1
@@ -184,7 +215,7 @@ function Bubble({ idx, layout }: { idx: number; layout: StageLayout }) {
       raf = requestAnimationFrame(tick)
     }
     tick()
-    const reveal = window.setTimeout(() => { if (step.target) revealTarget(step.role, step.target, layout) }, 650)
+    const reveal = window.setTimeout(() => { if (step.target) revealTarget(step.role, step.target, layout, heightRef.current) }, 650)
     return () => { cancelAnimationFrame(raf); window.clearTimeout(reveal) }
   }, [step.role, step.target, layout])
 
@@ -200,15 +231,23 @@ function Bubble({ idx, layout }: { idx: number; layout: StageLayout }) {
   const GAP = 14
   let top: number
   let arrow: 'up' | 'down' | null = null
+  // Preferred band avoids the screen's bars; if the target leaves no room there, the bubble may sit
+  // over a top bar or sticky bar (hard band) rather than ever covering the target.
+  let lo = geo.minY, hi = geo.maxY
   if (t) {
-    const below = geo.maxY - (t.top + t.height + GAP)
-    const above = t.top - GAP - geo.minY
-    if (below >= bubbleH || (below >= above && above < bubbleH)) { top = t.top + t.height + GAP; arrow = 'up' }
+    const fits = (min: number, max: number) => ({ below: max - (t.top + t.height + GAP) >= bubbleH, above: t.top - GAP - min >= bubbleH })
+    const soft = fits(geo.minY, geo.maxY)
+    const hard = fits(geo.hardMinY, geo.hardMaxY)
+    const pick: 'below' | 'above' | null =
+      soft.below ? 'below' : soft.above ? 'above' : hard.below ? 'below' : hard.above ? 'above' : null
+    if (pick && !soft.below && !soft.above) { lo = geo.hardMinY; hi = geo.hardMaxY }
+    const side = pick ?? (geo.maxY - (t.top + t.height) >= t.top - geo.minY ? 'below' : 'above')
+    if (side === 'below') { top = t.top + t.height + GAP; arrow = 'up' }
     else { top = t.top - GAP - bubbleH; arrow = 'down' }
   } else {
     top = geo.maxY - bubbleH
   }
-  const clamped = Math.min(Math.max(top, geo.minY), geo.maxY - bubbleH)
+  const clamped = Math.min(Math.max(top, lo), hi - bubbleH)
   if (clamped !== top) arrow = null // pushed onto the target: no arrow pointing at the wrong place
   const cx = t ? t.left + t.width / 2 : area.left + area.width / 2
   const left = Math.min(Math.max(cx - width / 2, area.left + 12), area.left + area.width - 12 - width)

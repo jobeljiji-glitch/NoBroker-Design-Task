@@ -16,9 +16,9 @@ export function Screen({ children, top, bottom, tone = 'white' }: { children: Re
   )
 }
 
-export function Section({ title, action, children, className }: { title?: string; action?: ReactNode; children: ReactNode; className?: string }) {
+export function Section({ title, action, children, className, demo }: { title?: string; action?: ReactNode; children: ReactNode; className?: string; demo?: string }) {
   return (
-    <section className={clsx('section', className)}>
+    <section className={clsx('section', className)} data-demo={demo}>
       {(title || action) && (
         <div className="section__head">
           {title && <h2 className="t-h2">{title}</h2>}

@@ -120,7 +120,7 @@ export function PickupScreen() {
             ? item.included.map((x) => <ChecklistRow key={x} label={x} checked={!!included[x]} onToggle={() => toggle(x)} sub={!included[x] ? 'Noted as missing' : undefined} />)
             : <ul className="pk-incl">{item.included.map((x) => <li key={x}><CheckIcon size={16} weight="bold" /> {x}</li>)}</ul>}
         </div>
-        {!editList && <Button variant="tertiary" size="M" onClick={() => setEditList(true)}>Something's missing?</Button>}
+        {!editList && <Button variant="tertiary" size="M" onClick={() => setEditList(true)} data-demo="pk-missing">Something's missing?</Button>}
         {missingNow.length > 0 && <p className="pk-note"><WarningCircleIcon size={16} /> Noted: {missingNow.join(', ')}. {owner.firstName} will see it, so it's never counted against you.</p>}
       </>
     )

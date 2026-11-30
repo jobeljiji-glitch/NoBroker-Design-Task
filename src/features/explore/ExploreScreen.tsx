@@ -66,7 +66,7 @@ export function ExploreScreen() {
           <MagnifyingGlassIcon size={20} /> {copy.explore.search}
         </button>
 
-        <Section title={copy.explore.readyToday} className="explore-sec">
+        <Section title={copy.explore.readyToday} className="explore-sec" demo="ready-today">
           <p className="t-caption t-muted explore-lead">Desk handover in your tower: no need to meet. Collect any time 7 am–11 pm with a code.</p>
           <div className="h-scroll">
             {refreshing

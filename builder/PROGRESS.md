@@ -241,6 +241,20 @@
 - Lock-screen previews are no longer shown in the step bubble (it would get too tall); the app's own banners and the panel's lock-screen section still show them.
 - Desktop and tablet keep the side panel instead of a status-bar Demo button. The strip is phone-only, because a real phone's status bar can't host a button.
 
+## Demo step targets (done)
+An audit script walked all 26 steps at 402×874 with **Next only**. For each step it loads the real target from `allSteps` and checks three things: the ring is there, the bubble overlaps no part of the target, and the target sits fully between the top bar and any tab bar or sticky bar. It ended at **26/26**, with zero console errors. Mismatches found and fixed:
+| Step | Was | Now |
+|---|---|---|
+| 1.1 Certainty first | ring on the search bar | ring on the **"Ready at your desk today"** section (`Section demo="ready-today"`) |
+| 1.1, 1.3 | reveal scroll put the target under the screen's top bar | the visible band now excludes the screen's top bar, tab bar and sticky CTA / loan bar (unless the target is inside one), for both the scroll and the bubble placement |
+| 1.1 | bubble overlapped the tall section | the reveal scroll now places the target so the target and the bubble both fit, instead of centring it |
+| 2.1 Dates and desk | ring on Review | ring on the **handover options** (desk preselected); narration names the prefilled dates |
+| 2.2 Held, not paid | ring on Request to borrow | ring on the **₹800 deposit card** |
+| 3.3 Photos matched | ring on the shutter; bubble covered 3% of the viewfinder | ring on the **viewfinder with the ghost photo**. When the band has no room on either side, the bubble may sit over the sticky bar or top bar (hard band) instead of over the target |
+| 5.1 Before and after | ring on the shutter; narration described the slider, which comes a step later | ring on the viewfinder; narration says the slider and Cleaned/Charged come next |
+| 6.1–6.6 scenarios | no target (bubble at the bottom covering the CTAs) | 6.1 amber hero · 6.2 the owner's note / support buttons · 6.3 "Let it go" first rung · 6.4 "Something's missing?" (new `data-demo="pk-missing"`) · 6.5 the declined hero · 6.6 Request to borrow (narration says to tap it to see the pay-and-refund sheet) |
+Also: the Ask card's primary button ("Lend it", "Add photos & lend") was still teal; it is brand red now (P15 C5).
+
 ## Final punch list (what's left / known issues)
 - **Live camera on a real phone over HTTPS** (ghost overlay with `getUserMedia`) is still untested on a device; desktop and headless runs use the sample photos and gallery picker.
 - ~~Confirm Lighthouse on the live URL~~ → **live Pages URL, mobile, default throttling: performance 90, accessibility 100** (FCP 2.0 s, LCP 2.1 s, CLS 0). Live link verified logged out: both phones, guided demo, og.png 200, no console errors.
