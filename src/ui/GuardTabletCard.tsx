@@ -22,14 +22,14 @@ const KIND: Record<DeskTaskKind, { label: string; verb: string; receive: boolean
 export function GuardTabletCard({ guardName = 'Ramesh Pawar', desk = 'Tower B desk', tasks, onVerify, onDone }: {
   guardName?: string; desk?: string; tasks: DeskTask[]; onVerify: (taskId: string, code: string) => boolean; onDone?: (taskId: string) => void
 }) {
-  const [active, setActive] = useState<string | null>(null)
+  // Snapshot of the task being handled, so the confirmation survives the task leaving the list.
+  const [task, setTask] = useState<DeskTask | null>(null)
   const [code, setCode] = useState('')
   const [step, setStep] = useState<'code' | 'photo' | 'done'>('code')
   const [shake, setShake] = useState(0)
   const [wrong, setWrong] = useState(false)
-  const task = tasks.find((t) => t.id === active)
 
-  const reset = () => { setActive(null); setCode(''); setStep('code'); setWrong(false) }
+  const reset = () => { setTask(null); setCode(''); setStep('code'); setWrong(false) }
   const press = (d: string) => {
     if (!task || code.length >= 4) return
     const next = code + d
@@ -56,7 +56,7 @@ export function GuardTabletCard({ guardName = 'Ramesh Pawar', desk = 'Tower B de
           <span className="t-micro t-muted">Library · {tasks.length} waiting</span>
           {tasks.length === 0 && <p className="t-caption t-muted guard__empty">Nothing waiting at the desk.</p>}
           {tasks.map((t) => (
-            <button key={t.id} className="guard__task" onClick={() => setActive(t.id)}>
+            <button key={t.id} className="guard__task" onClick={() => setTask(t)}>
               <span className="guard__task-icon"><PackageIcon size={18} /></span>
               <span className="guard__task-text">
                 <span className="guard__task-top"><span className="guard__lib">Library</span><b>{KIND[t.kind].label}</b>{t.shelf && <span className="guard__shelf">{t.shelf}</span>}</span>

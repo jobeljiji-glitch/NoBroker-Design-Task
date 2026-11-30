@@ -4,13 +4,14 @@ import { AnimatePresence, motion } from 'motion/react'
 import { SlidersHorizontalIcon } from '@phosphor-icons/react'
 import type { DemoRole } from '../../domain/types'
 import { useClock, useClockTicker } from '../../store/hooks'
+import { useHood } from '../../store/useHood'
 import { time } from '../../lib/format'
 import { useHashPath } from '../../lib/useHashPath'
 import { useElementSize } from '../../lib/useElementSize'
 import { Sheet, Surface } from '../../ui'
 import { DeviceFrame } from './DeviceFrame'
 import { DemoPanel } from './DemoPanel'
-import { PhoneRoutes } from './PhoneRoutes'
+import { PhoneApp } from '../shell/PhoneApp'
 import { FRAME_H, FRAME_W, layoutFor, ROLES } from './roles'
 import './stage.css'
 
@@ -43,21 +44,25 @@ export function Stage() {
 
 function StageLayout({ w, h, clock }: { w: number; h: number; clock: string }) {
   const layout = layoutFor(w)
+  const focus = useHood((s) => s.prefs.currentRole)
+  const setRole = useHood((s) => s.setRole)
   if (layout === 'dual') {
     const scale = fitScale((w - PAD * 2 - PANEL_W - GAP * 2) / 2, h)
     return (
       <div className="stage stage--dual">
         <div className="stage__phones" style={{ gap: GAP }}>
           {(['riya', 'srinivasan'] as const).map((id) => (
-            <DeviceFrame key={id} scale={scale} time={clock} label={<RoleLabel role={id} />}>
-              <MemoryRouter initialEntries={[ROLES[id].initialRoute]}>
-                <PhoneRoutes role={id} />
-              </MemoryRouter>
-            </DeviceFrame>
+            <div key={id} className={`device-focus${focus === id ? ' is-focused' : ''}`} onPointerDownCapture={() => { if (focus !== id) setRole(id) }}>
+              <DeviceFrame scale={scale} time={clock} label={<RoleLabel role={id} />}>
+                <MemoryRouter initialEntries={[ROLES[id].initialRoute]}>
+                  <PhoneApp role={id} />
+                </MemoryRouter>
+              </DeviceFrame>
+            </div>
           ))}
         </div>
         <aside className="stage__panel" style={{ width: PANEL_W, height: FRAME_H * scale + LABEL_H }}>
-          <DemoPanel />
+          <DemoPanel layout="dual" />
         </aside>
       </div>
     )
@@ -67,20 +72,23 @@ function StageLayout({ w, h, clock }: { w: number; h: number; clock: string }) {
 }
 
 function SingleStage({ layout, clock, w, h }: { layout: 'single' | 'mobile'; clock: string; w: number; h: number }) {
-  const [role, setRole] = useState<DemoRole>('riya')
+  const role = useHood((s) => s.prefs.currentRole)
   const path = useHashPath()
   const lastRoute = useRef<Partial<Record<DemoRole, string>>>({})
+  const lastPath = useRef(path)
+  const shownRole = useRef(role)
   const [demoOpen, setDemoOpen] = useState(false)
 
-  useEffect(() => { lastRoute.current[role] = path }, [path, role])
-
-  const switchRole = (r: DemoRole) => {
-    if (r === role) return
-    lastRoute.current[role] = path
-    setRole(r)
-    window.location.hash = '#' + (lastRoute.current[r] ?? ROLES[r].initialRoute)
-    setDemoOpen(false)
-  }
+  // Each role keeps its own place: switching saves where this phone was and restores the other's.
+  useEffect(() => {
+    if (shownRole.current !== role) {
+      lastRoute.current[shownRole.current] = lastPath.current
+      shownRole.current = role
+      window.location.hash = '#' + (lastRoute.current[role] ?? ROLES[role].initialRoute)
+      return
+    }
+    lastPath.current = path
+  }, [role, path])
 
   const phone = (
     <AnimatePresence mode="wait" initial={false}>
@@ -93,7 +101,7 @@ function SingleStage({ layout, clock, w, h }: { layout: 'single' | 'mobile'; clo
         transition={{ duration: 0.24, ease: [0.2, 0.8, 0.2, 1] }}
       >
         <HashRouter>
-          <PhoneRoutes role={role} />
+          <PhoneApp role={role} />
         </HashRouter>
       </motion.div>
     </AnimatePresence>
@@ -109,7 +117,7 @@ function SingleStage({ layout, clock, w, h }: { layout: 'single' | 'mobile'; clo
             <span className="demo-pill__who">{ROLES[role].name}</span>
           </button>
           <Sheet open={demoOpen} onClose={() => setDemoOpen(false)} title="Guided demo">
-            <DemoPanel role={role} onRole={switchRole} />
+            <DemoPanel layout="mobile" onRolePicked={() => setDemoOpen(false)} />
           </Sheet>
         </Surface>
       </div>
@@ -124,7 +132,7 @@ function SingleStage({ layout, clock, w, h }: { layout: 'single' | 'mobile'; clo
         {phone}
       </DeviceFrame>
       <aside className="stage__panel" style={{ width: panelW, height: FRAME_H * scale + LABEL_H }}>
-        <DemoPanel role={role} onRole={switchRole} />
+        <DemoPanel layout="single" />
       </aside>
     </div>
   )

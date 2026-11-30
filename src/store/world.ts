@@ -3,7 +3,7 @@
  * The store (useHood.ts) holds a HoodData and replaces it through these functions,
  * so everything here is testable without React or zustand.
  */
-import type { Ask, Item, Loan, Notification, Resident, Society } from '../domain/types'
+import type { Ask, DemoRole, Item, Loan, Notification, Resident, Society } from '../domain/types'
 import * as M from '../domain/loanMachine'
 import {
   applyOutcome, DESK_PICKUP_WINDOW_HOURS, DOORSTEP_GRACE_HOURS, dropReminderAt, findBackup, isDueSoon, REQUEST_HOLD_HOURS, REVIEW_WINDOW_HOURS, shortName,
@@ -15,6 +15,8 @@ import { DAY, HOUR, inr, ms, weekdayTime, whenPhrase } from '../lib/format'
 export interface UiPrefs {
   /** Simulated clock follows real time (1 min per minute) unless paused. */
   clockRunning: boolean
+  /** Whose phone is in front (single-phone and mobile layouts; focus in the two-phone layout). */
+  currentRole: DemoRole
 }
 
 export interface HoodData {
@@ -45,7 +47,7 @@ export function initialData(): HoodData {
     notifications: clone(seed.notifications),
     fired: {},
     seq: 1,
-    prefs: { clockRunning: true },
+    prefs: { clockRunning: true, currentRole: 'riya' },
   }
 }
 

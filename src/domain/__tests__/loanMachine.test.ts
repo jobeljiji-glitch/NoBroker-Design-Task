@@ -109,8 +109,13 @@ describe('edge transitions', () => {
 });
 
 describe('rules', () => {
-  it('Riya can borrow the drill and instant-book it (3/3 on time)', () => {
-    expect(canBorrow(riya, drill, srini)).toEqual({ ok: true, instant: true });
+  it('Riya can borrow the drill; Srinivasan approves it himself (manual, demo 2.3)', () => {
+    expect(canBorrow(riya, drill, srini)).toEqual({ ok: true, instant: false });
+  });
+  it("Riya can instant-book Deepak's tool kit (3/3 on time)", () => {
+    const toolkit = items.find((i) => i.id === 'toolkit')!;
+    const deepak = residents.find((r) => r.id === 'deepak')!;
+    expect(canBorrow(riya, toolkit, deepak)).toEqual({ ok: true, instant: true });
   });
   it('good-history items are closed to new residents', () => {
     const projector = items.find((i) => i.id === 'projector')!;

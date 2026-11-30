@@ -7,7 +7,7 @@
 import { create } from 'zustand'
 import { createStore } from 'zustand/vanilla'
 import { persist } from 'zustand/middleware'
-import type { Issue, Notification, PhotoCheck, ResolutionKind } from '../domain/types'
+import type { DemoRole, Issue, Notification, PhotoCheck, ResolutionKind } from '../domain/types'
 import * as A from './actions'
 import { emitBanner } from './banners'
 import { initialData, type HoodData } from './world'
@@ -41,7 +41,10 @@ export interface HoodActions {
   markRead: (target: string | { to: string }) => A.Result
   advanceClock: (ms: number) => A.Result
   jumpTo: (iso: string) => A.Result
+  /** Jump to the next scheduled moment (demo panel). Fails when nothing is scheduled. */
+  skipToNextMoment: () => A.Result<{ at: string }>
   setClockRunning: (on: boolean) => void
+  setRole: (role: DemoRole) => void
   reset: () => void
 }
 export type HoodState = HoodData & HoodActions
@@ -109,7 +112,14 @@ function hoodCreator(set: SetFn, get: GetFn): HoodState {
     markRead: wrap(A.markRead),
     advanceClock: wrap(A.advanceClock),
     jumpTo: wrap(A.jumpTo),
+    skipToNextMoment: () => {
+      const at = A.nextMoment(pickData(get()))
+      if (!at) return { ok: false, error: 'NOT_FOUND', message: 'Nothing scheduled right now' }
+      const r = get().jumpTo(at)
+      return r.ok ? { ok: true, at } : r
+    },
     setClockRunning: (on) => set({ prefs: { ...get().prefs, clockRunning: on } }),
+    setRole: (role) => set({ prefs: { ...get().prefs, currentRole: role } }),
     reset: () => {
       timers.forEach(clearTimeout)
       timers.clear()
@@ -122,7 +132,7 @@ function hoodCreator(set: SetFn, get: GetFn): HoodState {
 export const useHood = create<HoodState>()(
   persist<HoodState, [], [], HoodData>((set, get) => hoodCreator(set, get), {
     name: STORAGE_KEY,
-    version: 2,
+    version: 3,
     partialize: pickData,
     // Older saved shapes are simply replaced by the seed.
     migrate: () => initialData() as HoodState,

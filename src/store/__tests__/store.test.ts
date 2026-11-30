@@ -14,10 +14,12 @@ const loan = (id: string) => s().loans.find((l) => l.id === id)!
 const inbox = (to: string) => s().notifications.filter((n) => n.to === to)
 const titles = (to: string) => inbox(to).map((n) => n.title)
 
-/** Riya books Srinivasan's drill (instant: she has 3/3 on-time returns). */
+/** Riya requests Srinivasan's drill (manual approval, demo step 2.3) and he approves it. */
 function bookDrill(handover: 'desk' | 'doorstep' = 'desk') {
   const r = s().requestLoan({ itemId: 'drill', borrowerId: 'riya', from: SAT_10, to: MON_20, handover })
   if (!r.ok) throw new Error(r.message)
+  const a = s().approve(r.loanId)
+  if (!a.ok) throw new Error(a.message)
   return r.loanId
 }
 
@@ -45,19 +47,22 @@ describe('store basics', () => {
 })
 
 describe('booking and handover codes', () => {
-  it('instant-books for a reliable borrower and notifies both sides', () => {
-    const id = bookDrill()
-    expect(loan(id).state).toBe('approved')
-    expect(titles('srinivasan')).toContain('Riya booked your drill')
-    expect(titles('riya')).toContain('Booked! The drill is yours')
-  })
-  it('manual request → owner approves → borrower told where to collect', () => {
+  it("instant-books Deepak's tool kit for a reliable borrower and notifies both sides", () => {
     const r = s().requestLoan({ itemId: 'toolkit', borrowerId: 'riya', from: SAT_10, to: MON_20, handover: 'desk' })
+    expect(r.ok && r.instant).toBe(true)
+    if (!r.ok) return
+    expect(loan(r.loanId).state).toBe('approved')
+    expect(titles('deepak')).toContain('Riya booked your tool kit')
+    expect(titles('riya')).toContain('Booked! The tool kit is yours')
+  })
+  it('manual request (drill) → Srinivasan approves → borrower told where to collect', () => {
+    const r = s().requestLoan({ itemId: 'drill', borrowerId: 'riya', from: SAT_10, to: MON_20, handover: 'desk' })
     expect(r.ok && !r.instant).toBe(true)
     if (!r.ok) return
-    expect(titles('deepak')[0]).toBe('Riya wants to borrow your tool kit')
+    expect(loan(r.loanId).state).toBe('requested')
+    expect(titles('srinivasan')[0]).toBe('Riya wants to borrow your drill')
     expect(s().approve(r.loanId).ok).toBe(true)
-    expect(inbox('riya')[0].body).toBe('Collect the tool kit from Tower B desk, Sat from 10:00.')
+    expect(inbox('riya')[0].body).toBe('Collect the drill from Tower B desk, Sat from 10:00.')
   })
   it('refuses overlapping dates', () => {
     bookDrill()
@@ -179,6 +184,7 @@ describe('extensions (E24 / E25)', () => {
     const id = start()
     const next = s().requestLoan({ itemId: 'drill', borrowerId: 'asha', from: '2026-12-08T10:00:00+05:30', to: '2026-12-09T20:00:00+05:30', handover: 'desk' })
     expect(next.ok).toBe(true)
+    if (next.ok) s().approve(next.loanId)
     const r = s().requestExtension(id, '2026-12-08T20:00:00+05:30')
     expect(r).toMatchObject({ ok: true, decision: 'denied' })
     if (r.ok) expect(r.message).toBe('Asha in A-702 has it booked from Tue 10:00. Return by then, or ask to swap?')

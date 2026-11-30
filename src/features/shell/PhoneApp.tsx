@@ -1,0 +1,47 @@
+import { Route, Routes } from 'react-router'
+import { LayoutGroup } from 'motion/react'
+import type { DemoRole } from '../../domain/types'
+import { NbhHome } from '../home/NbhHome'
+import { GuardHome } from '../guard/GuardHome'
+import { ExploreScreen } from '../explore/ExploreScreen'
+import { AskTab } from '../ask/AskTab'
+import { LoansTab } from '../loans/LoansTab'
+import { ProfileTab } from '../profile/ProfileTab'
+import { NotificationsScreen } from '../notifications/NotificationsScreen'
+import { PhoneBanner } from './PhoneBanner'
+import { LibraryTabs } from './LibraryTabs'
+import { PhoneRoleContext } from './phoneRole'
+import { RoutePending } from './RoutePending'
+import { ScreenStack } from './ScreenStack'
+import './shell.css'
+
+/**
+ * Everything inside one phone. The same tree runs under a MemoryRouter (two-phone stage)
+ * or the HashRouter (single phone). The role decides who "me" is; Ramesh gets the guard app.
+ */
+export function PhoneApp({ role }: { role: DemoRole }) {
+  return (
+    <PhoneRoleContext.Provider value={role}>
+      {/* Namespaces motion layoutIds (tab pill, segmented thumb) per phone. */}
+      <LayoutGroup id={`phone-${role}`}>
+        <ScreenStack
+          render={(location) => (
+            <Routes location={location}>
+              <Route path="/" element={role === 'ramesh' ? <GuardHome /> : <NbhHome />} />
+              <Route path="/guard" element={<GuardHome />} />
+              <Route path="/library" element={<LibraryTabs />}>
+                <Route index element={<ExploreScreen />} />
+                <Route path="ask" element={<AskTab />} />
+                <Route path="loans" element={<LoansTab />} />
+                <Route path="profile" element={<ProfileTab />} />
+              </Route>
+              <Route path="/library/notifications" element={<NotificationsScreen />} />
+              <Route path="*" element={<RoutePending />} />
+            </Routes>
+          )}
+        />
+        <PhoneBanner role={role} />
+      </LayoutGroup>
+    </PhoneRoleContext.Provider>
+  )
+}

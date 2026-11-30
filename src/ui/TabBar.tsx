@@ -14,7 +14,7 @@ export function TabBar<K extends string>({ items, active, onChange, layoutId = '
         return (
           <button key={key} className={clsx('tabbar__tab', on && 'is-active')} onClick={() => onChange(key)} aria-current={on ? 'page' : undefined}>
             <span className="tabbar__icon">
-              {on && <motion.span layoutId={layoutId} className="tabbar__pill" transition={{ type: 'spring', stiffness: 500, damping: 38 }} />}
+              {on && <motion.span key={layoutId} className="tabbar__pill" initial={{ scaleX: 0.5, opacity: 0 }} animate={{ scaleX: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 500, damping: 38 }} />}
               <I size={24} weight={on ? 'fill' : 'regular'} />
               {badge ? <span className="tabbar__badge">{badge}</span> : null}
             </span>

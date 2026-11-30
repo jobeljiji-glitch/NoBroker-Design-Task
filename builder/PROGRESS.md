@@ -6,6 +6,9 @@
 | Foundation (by Claude, chat) | Done | tokens.css, domain types/rules/loan machine (22 tests pass), seed data, copy, demo script, deps in package.json |
 | P01 | Done | UI kit (`src/ui/`), device stage (`src/features/stage/`), `/#/kit` design-system page |
 | P02 | Done | Store + scheduler + simulated clock (`src/store/`), in-phone banners, frame-fit fix, `/#/kit` State debug |
+| P03 | Done | Item photos, avatars, stickers, empty-state art, `public/img/CREDITS.md` |
+| P04 | Done | NBH home, Library tabs + stack transitions, notifications inbox, banners, role switcher in store, demo-panel clock, live guard desk |
+| P03 | Done | P03 done: 64 images from Wikimedia Commons (credits in public/img/CREDITS.md), illustrated avatars; drill and sewing text matched to photos. |
 
 ## P01 · Foundations (done)
 **Built**
@@ -43,9 +46,27 @@
 
 **Left for later / notes**
 - Phone screens are still the P01 previews reading seed data; P04+ switches screens to the hooks. The demo panel's chapters, lock-screen card and guard tablet are still static (P12 wires them to the store and adds the panel clock).
-- **Decide in P07/P12:** the drill is `instant_reliable` and Riya is reliable (3/3), so booking the drill is *instant*, while demo step 2.3 has Srinivasan approve it. Either set the drill to manual approval or rewrite 2.3 as "instant book, Srinivasan just gets told".
+- ~~Decide in P07/P12: drill instant vs manual~~ → decided in P04: drill is `manual` (demo 2.3), Deepak's tool kit is `instant_reliable` (instant-book badge still shows).
 - The simulated clock ticks in real time by default (so the seeded projector request lapses at 20:20 if the demo is left open ~100 min). Pause it from `/#/kit` or via `setClockRunning(false)`.
 
 **Known issues**
 - Main JS chunk ~680 kB (unchanged; P14).
 - Same 4 oxlint `only-export-components` warnings as P01.
+
+## P04 · Shell, navigation, notifications (done)
+**Built**
+- **Decision applied:** drill approval → `manual` (demo step 2.3: Srinivasan approves); Deepak's 46-piece tool kit → `instant_reliable` so instant book still appears. Tests updated (store `bookDrill()` now requests + approves; new tests for the manual drill and instant tool kit). **53 tests pass.**
+- `src/features/shell/`: `PhoneApp` (one phone: role context, `LayoutGroup` per phone, routes, banner), `ScreenStack` (iOS push/pop slide, modal slide-up for book/ask-new/lend flows, tab roots share one screen so tabs crossfade; per-phone history depth so Back works in MemoryRouter phones; scroll memory restored on back and on tab switch), `nav.ts` (presentation per route, `useBack(fallback)`), `LibraryTabs` (Explore · Ask · My Loans · Profile; My Loans badge = requests + extension asks waiting on me, Ask badge = open Asks I can answer, R10), `BellButton` (unread dot), `PhoneBanner` (slides down, swipe up to dismiss, tap opens + marks read), `RoutePending`.
+- `features/home/NbhHome`: NoBrokerHood-style home: society switcher, IST date + greeting from the simulated clock, featured **Library NEW** tile (brand tint, "Borrow from neighbours · 26 things to borrow", item thumbnails), 6 static modules (toast "Part of NoBrokerHood. Not in this prototype."), contextual card (Riya: borrow strap; Srinivasan: "2 neighbours are asking for things you have"), notices, static NBH tab bar.
+- First versions of the tab roots on live store data (later prompts deepen them): Explore (search entry, "Ready at your desk today" with owners anonymous per R4 via `ownerDisplay()`, category grid, Ask CTA), Ask (You can help / Your Asks / Other Asks), My Loans (Borrowing | Lending via `?tab=`, Needs you / Active / Past, `LoanCard` with status chip + compact stepper, R4 wording in `loanView.ts`), Profile (TrustCard, saved-for-neighbours, shelf, settings, concept label).
+- Notifications inbox: Today / Yesterday / Earlier by IST day, icon + tone per type, unread dots, Read all, tap → link.
+- Role: `prefs.currentRole` in the store (persist version 3). ≥ 1280: switcher focuses a phone (label ring; tapping a phone focuses it). 768–1279 and mobile: switcher swaps the phone and each role keeps its own route. Ramesh = guard app.
+- Demo panel: concept label, role switcher, **simulated clock** (day + time, run/pause, +1 h, +1 day, Next moment with its time), chapters placeholder, off-screen person's lock-screen push (single/mobile), **live guard desk** (`features/guard/GuardDesk`: drop/pickup/return/collect tasks for Tower B from the store, real codes, actions on confirm), links, Reset.
+- `GuardTabletCard` keeps a snapshot of the task it's handling, so the "Received" confirmation survives the task leaving the list.
+- Tab bar active pill is a scale-in pill instead of a shared `layoutId` (shared layout drifted during screen slides).
+- Dev only: `window.__hood` exposes the store for automated browser checks.
+- Checked with headless Chromium at 1440×900 (two phones: Riya's request → banner + badge + "Needs you" on Srinivasan's phone live), 1024×768 (role switch Riya → Srinivasan → Ramesh), 402×874 and 360×800 (home, all tabs, bell → inbox): no horizontal scroll, no console errors.
+
+**Known issues / left**
+- Item, loan, search, category, Ask detail routes still land on `RoutePending` (P05–P10).
+- Lock-screen push in the panel shows the latest unread for the off-screen person only (P12 does guided pushes).

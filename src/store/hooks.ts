@@ -2,7 +2,7 @@
 import { useEffect, useMemo } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import type { DemoRole, Item, Loan, Resident } from '../domain/types'
-import { canBorrow, isRangeFree } from '../domain/rules'
+import { canBorrow, isRangeFree, matchAsk } from '../domain/rules'
 import { guard } from '../data/seed'
 import { useHood } from './useHood'
 
@@ -56,4 +56,20 @@ export function useClockTicker(): void {
     const t = setInterval(() => useHood.getState().advanceClock(60_000), 60_000)
     return () => clearInterval(t)
   }, [running])
+}
+
+/** Things waiting on this person as an owner: new requests and extension asks (My Loans tab badge). */
+export const useOwnerActionCount = (residentId: string) =>
+  useHood((s) => s.loans.reduce((n, l) => n + (l.ownerId === residentId && (l.state === 'requested' || l.extension?.status === 'pending') ? 1 : 0), 0))
+
+/** Open Asks from neighbours that this person could answer with something they listed or ticked (R10). */
+export function useAsksICanHelp(residentId: string): { askId: string; itemId: string; listed: boolean }[] {
+  const asks = useHood((s) => s.asks)
+  const items = useHood((s) => s.items)
+  return useMemo(() => asks
+    .filter((a) => a.state === 'open' && a.byId !== residentId && !a.replies.some((r) => r.residentId === residentId))
+    .flatMap((a) => {
+      const mine = matchAsk(a.text, items, a.byId).find((i) => i.ownerId === residentId)
+      return mine ? [{ askId: a.id, itemId: mine.id, listed: mine.status === 'listed' }] : []
+    }), [asks, items, residentId])
 }
